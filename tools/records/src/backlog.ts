@@ -611,6 +611,63 @@ export const BACKLOG: readonly BacklogItem[] = [
   },
   // P2: this month
   {
+    num: 117,
+    title: 'Shared parts for every screen, with nothing visible changed',
+    type: 'Tech debt',
+    detail:
+      'Phase 0 of the design overhaul (GAP-62): pull out Button, Card, Field, Sheet, ListRow, Header, Money and StatusPill, move all 25 screens onto them, and correct the app design doc’s §5.4. Proven by the end-to-end suite on desktop and iPhone, and before-and-after screenshots of every screen in light and dark.',
+    priority: 'P2',
+    effort: 'L',
+    severity: 'Medium',
+    blocker: { kind: 'none' },
+    source: 'Product owner Dec 16',
+    affects: ['GAP-62', 'NFR-UX-05'],
+  },
+  {
+    num: 118,
+    title: 'Foundations: a type scale, surfaces and spring values',
+    type: 'Feature',
+    detail:
+      'Phase 1 (Q63, Q64): IBM Plex in one type scale with letter spacing and line height for each size, following the phone’s text size; surface settings for the bars; the spring values named once (R-SPRING); reduced motion, reduced transparency and more contrast built into the shared parts. An ADR records how motion is built, with the Motion library or a small spring of our own, and amends ADR-0049 for the scale.',
+    priority: 'P2',
+    effort: 'M',
+    severity: 'Low',
+    blocker: { kind: 'items', items: [117] },
+    source: 'Product owner Dec 16',
+    affects: ['NFR-UX-09', 'NFR-UX-10', 'NFR-UX-11'],
+  },
+  {
+    num: 119,
+    title:
+      'The frame of every screen: glass bars, a press that shows, a Capture sheet that follows the finger',
+    type: 'Feature',
+    detail:
+      'Phase 2 (Q64): the tab bar and headers translucent and near solid, and solid when the phone reduces transparency or increases contrast; a press shows at once; the Capture sheet springs up, follows a drag and can be flicked away, with Close kept; pull to refresh stretches and springs back; screens move forward and back the same way (US-UX-08, US-UX-09, US-UX-12).',
+    priority: 'P2',
+    effort: 'L',
+    severity: 'Low',
+    blocker: { kind: 'items', items: [118] },
+    source: 'Product owner Dec 16',
+    affects: ['NFR-UX-09', 'NFR-UX-10'],
+  },
+  {
+    num: 120,
+    title: 'Try a rebuilt receipt review on your iPhone before the main path is rebuilt',
+    type: 'Decision',
+    detail:
+      'The gate before phase 3 (Q65): a prototype of the receipt review you can use on your iPhone, with the taps the main path takes today counted. You decide whether phase 3 goes ahead as drawn, and the tap count it has to beat (NFR-UX-12).',
+    priority: 'P2',
+    effort: 'S',
+    severity: 'Low',
+    blocker: {
+      kind: 'items',
+      items: [119],
+      then: 'Claude builds the prototype and counts the taps; you try it and decide',
+    },
+    source: 'Product owner Dec 16',
+    affects: ['NFR-UX-12'],
+  },
+  {
     num: 102,
     title: 'Form fields with a border you can see',
     type: 'Gap',
@@ -933,6 +990,32 @@ export const BACKLOG: readonly BacklogItem[] = [
   },
 
   // P3: this quarter
+  {
+    num: 121,
+    title: 'The main path rebuilt: Home, the receipt review and an expense, in fewer taps',
+    type: 'Feature',
+    detail:
+      'Phase 3 (Q62, Q65): the native iPhone app is not for a while, so the main path gets the gesture work in full. Corrections open in sheets beside their evidence, Needs you rows can be swiped, with undo (NFR-UX-04), and the taps from capture to submit are fewer than the count #120 sets (US-UX-11).',
+    priority: 'P3',
+    effort: 'L',
+    severity: 'Medium',
+    blocker: { kind: 'items', items: [120] },
+    source: 'Product owner Dec 16',
+    affects: ['NFR-UX-09', 'NFR-UX-12'],
+  },
+  {
+    num: 122,
+    title: 'Every other screen on the type scale and the frame',
+    type: 'Feature',
+    detail:
+      'Phase 4: trips, mileage, reports, card statements, the receipts and expenses lists, the 11 settings screens and sign-in, brought onto the type scale and the frame. Most of it comes with #117 and #118, so the changes are light.',
+    priority: 'P3',
+    effort: 'M',
+    severity: 'Low',
+    blocker: { kind: 'items', items: [119] },
+    source: 'Product owner Dec 16',
+    affects: ['NFR-UX-11'],
+  },
   {
     num: 70,
     title: 'Keep a claim’s category and type names as they were',
@@ -1670,6 +1753,7 @@ export const BACKLOG: readonly BacklogItem[] = [
 
 /** How to order the open work, beyond priority. */
 export const SEQUENCING: readonly string[] = [
+  'The design overhaul you shaped on Dec 16 (Q62–Q65) runs #117, #118 and #119 in order, then stops at #120: a prototype of the receipt review on your iPhone, and your word, before #121 rebuilds the main path. #122 can follow #119 at any point.',
   '#97, in PR #68, brings in your corporate card’s statement from U.S. Bank Access Online and matches its transactions to your expenses (your answers to Q50 and Q51). Switch on Card statements, then bring in September’s statement or its downloaded list on the Card page.',
   '#98, in PR #70, makes what your card paid for Paid by the company and keeps any charge without an expense and its receipt flagged (your answer to Q52); switch on Paid by the company with Card statements. #99 then knows the card at the receipt, so a claim submitted before its statement comes is the company’s too.',
   '#96, in PR #66, reads each purchase on a receipt as its own group of lines (your answer to Q49), so a seat upgrade bought later on your own card can be left out with its own taxes and fees. Switch on Several purchases on one receipt, with itemized lines, then Read again each fare that holds one.',

@@ -2165,6 +2165,54 @@ export const NON_FUNCTIONAL: readonly Requirement[] = [
     note: 'Readings say why a receipt is Ready or needs a look, each expense why it is (#6), and the Needs you inbox gathers what needs you, with why (#9). An expense filed to a trip by date can be moved, and an expense can be edited away from its receipt. Since PR #58 a Ready reading itself is corrected with a tap, with Where each field was read switched on, until its expense is submitted (#37).',
   },
   {
+    id: 'NFR-UX-12',
+    text: 'Fewer taps per expense: the taps from capturing a receipt to submitting it are counted on the main path, and the rebuilt main path takes fewer than it does today.',
+    enforcedBy:
+      'An end-to-end walk of the main path that counts its taps against the number to beat (#120, #121)',
+    sources: ['owner 2026-12-16', 'design DP1'],
+    priority: 'Should',
+    phase: 'P1',
+    status: 'Planned',
+    backlog: [120, 121],
+    note: 'Your answer to Q65: taps are the number the overhaul is judged on, with polish judged on NFR-UX-09 to NFR-UX-11.',
+  },
+  {
+    id: 'NFR-UX-11',
+    text: 'Type in order of importance: IBM Plex in one type scale, each size with its own letter spacing and line height, tighter as text grows, and set to follow the phone’s text size without breaking a screen.',
+    enforcedBy:
+      'The type scale with the design tokens (#118); the signed-in screen checks run at a larger text size too',
+    sources: ['owner 2026-12-16', 'ADR-0049'],
+    priority: 'Should',
+    phase: 'P1',
+    status: 'Planned',
+    backlog: [118],
+    note: 'Your answer to Q63: IBM Plex stays rather than Apple’s system font.',
+  },
+  {
+    id: 'NFR-UX-10',
+    text: 'Glass only on the bars: the tab bar and headers are translucent and near solid, with the screen scrolling under them, and fully solid when the phone asks for reduced transparency or more contrast. Money never sits on glass.',
+    enforcedBy:
+      'The shared tab bar and header (#119); the contrast check in e2e/shell extended to the bars over the busiest content, and to both phone settings',
+    sources: ['owner 2026-12-16', 'ADR-0049'],
+    priority: 'Should',
+    phase: 'P1',
+    status: 'Planned',
+    backlog: [119],
+    note: 'Your answer to Q64. Text over blurred, moving content can’t be proven to meet AA, so nothing else is glass.',
+  },
+  {
+    id: 'NFR-UX-09',
+    text: 'Motion that follows the hand: a press shows the moment a finger lands; a sheet that can be dragged follows the finger from where it was taken, can be caught while it moves, and settles with a spring that starts where it is and keeps the finger’s speed. Every drag has a button that does the same (WCAG 2.5.7), and when the phone reduces motion, slides become short fades.',
+    enforcedBy:
+      'The shared Sheet and press styles, with the spring values named once (R-SPRING); end-to-end checks of each gesture, its button and reduced motion (#118, #119, #121)',
+    sources: ['owner 2026-12-16', 'design DP4'],
+    priority: 'Should',
+    phase: 'P1',
+    status: 'Planned',
+    backlog: [118, 119, 121],
+    note: 'Your answers to Q62 and Q65: polish, judged on these criteria and signed off by your iPhone check after each release. The web app is the product for now, so the main path gets the gesture work in full.',
+  },
+  {
     id: 'NFR-UX-08',
     text: 'Every screen can be refreshed on an iPhone, where the app on the Home Screen has no Safari bar to reload from: by pulling down from the top and letting go, or by the refresh button in its header.',
     enforcedBy:
