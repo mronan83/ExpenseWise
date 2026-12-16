@@ -56,6 +56,7 @@ import {
   Button,
   Card,
   Field,
+  FieldRow,
   inputClass,
   Money,
   Screen,
@@ -370,25 +371,25 @@ function Claim({
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
           {input('merchant', { autoComplete: 'off', maxLength: 200 })}
           {input('date', { type: 'date' })}
-          <div className="grid grid-cols-2 gap-3">
+          <FieldRow>
             {input('amount', { inputMode: 'decimal', autoComplete: 'off' })}
             {input('currency', { maxLength: 3, autoCapitalize: 'characters', autoComplete: 'off' })}
-          </div>
+          </FieldRow>
           <fieldset className="flex flex-col gap-3 pt-1">
             <legend className="mb-2 text-xs font-semibold text-ink">When and where</legend>
-            <div className="grid grid-cols-2 gap-3">
+            <FieldRow>
               {input('time', { type: 'time' })}
               {input('country', {
                 maxLength: 2,
                 autoCapitalize: 'characters',
                 autoComplete: 'off',
               })}
-            </div>
+            </FieldRow>
             {input('address', { maxLength: 300, autoComplete: 'off' })}
-            <div className="grid grid-cols-2 gap-3">
+            <FieldRow>
               {input('city', { maxLength: 100, autoComplete: 'off' })}
               {input('region', { maxLength: 100, autoComplete: 'off' })}
-            </div>
+            </FieldRow>
             <Field>
               {LABELS.timeZone}
               <select
@@ -410,16 +411,16 @@ function Claim({
           {expense.journey && expense.stay ? (
             <fieldset className="flex flex-col gap-3 pt-1">
               <legend className="mb-2 text-xs font-semibold text-ink">Journey and stay</legend>
-              <div className="grid grid-cols-2 gap-3">
+              <FieldRow>
                 {input('journeyFrom', { maxLength: 200, autoComplete: 'off' })}
                 {input('journeyTo', { maxLength: 200, autoComplete: 'off' })}
-              </div>
+              </FieldRow>
               {/* A ticket files to its trip by the day it departs (FR-EXP-19). */}
-              <div className="grid grid-cols-2 gap-3">{input('departsOn', { type: 'date' })}</div>
-              <div className="grid grid-cols-2 gap-3">
+              <FieldRow>{input('departsOn', { type: 'date' })}</FieldRow>
+              <FieldRow>
                 {input('checkIn', { type: 'date' })}
                 {input('checkOut', { type: 'date' })}
-              </div>
+              </FieldRow>
             </fieldset>
           ) : null}
           <div className="flex flex-wrap gap-3">

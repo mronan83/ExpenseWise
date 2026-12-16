@@ -17,7 +17,16 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { Button, inputClass, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
+import {
+  Button,
+  FieldRow,
+  inputClass,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  Title,
+  toneClass,
+} from '../../ui';
 
 interface Details {
   id: string;
@@ -354,7 +363,7 @@ function DetailsCard({
             is converted.
           </span>
         </label>
-        <div className="grid grid-cols-2 gap-3">
+        <FieldRow>
           <label className={labelClass}>
             {LABELS.country}
             <input
@@ -380,7 +389,7 @@ function DetailsCard({
               className={inputClass}
             />
           </label>
-        </div>
+        </FieldRow>
         <label className={labelClass}>
           {LABELS.timeZone}
           <select
@@ -413,7 +422,7 @@ function DetailsCard({
             className={inputClass}
           />
         </label>
-        <div className="grid grid-cols-2 gap-3">
+        <FieldRow>
           <label className={labelClass}>
             {LABELS.industry}
             <input
@@ -441,7 +450,7 @@ function DetailsCard({
               ))}
             </select>
           </label>
-        </div>
+        </FieldRow>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={busy || changed.length === 0}>
             {busy ? 'Saving…' : 'Save details'}

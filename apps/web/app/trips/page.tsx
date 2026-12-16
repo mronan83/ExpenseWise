@@ -12,7 +12,17 @@ import { localToday, tripDates, type TripDetail, type TripSummary } from '../../
 import { TripFields } from './trip-fields';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
-import { ActionLink, Button, Card, Field, Screen, ScreenHeader, ScreenMain, Title } from '../ui';
+import {
+  ActionLink,
+  Button,
+  Card,
+  Field,
+  FieldRow,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  Title,
+} from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -188,7 +198,7 @@ function SearchTrips({ search, onSearch }: { search: Search; onSearch: (s: Searc
           className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
         />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <Field className="min-w-0">
           From
           <input
@@ -207,7 +217,7 @@ function SearchTrips({ search, onSearch }: { search: Search; onSearch: (s: Searc
             className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
           />
         </Field>
-      </div>
+      </FieldRow>
       <div className="flex flex-wrap gap-3">
         <Button variant="secondary" type="submit">
           Search

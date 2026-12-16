@@ -1,4 +1,5 @@
 import type { TripSummary } from '../../lib/trips';
+import { FieldRow } from '../ui';
 
 /** The fields of a trip, for making or editing one. */
 export function TripFields({ trip }: { trip?: TripSummary }) {
@@ -41,7 +42,7 @@ export function TripFields({ trip }: { trip?: TripSummary }) {
           className={field}
         />
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <label className={label}>
           First day
           <input
@@ -62,7 +63,7 @@ export function TripFields({ trip }: { trip?: TripSummary }) {
             className={field}
           />
         </label>
-      </div>
+      </FieldRow>
     </>
   );
 }

@@ -5,7 +5,7 @@
 export { Button, buttonClass, type ButtonVariant } from './button';
 export { Card, cardClass, type CardVariant } from './card';
 export { cx } from './classes';
-export { Field, inputClass, selectClass } from './field';
+export { Field, FieldRow, inputClass, selectClass } from './field';
 export { ListRow } from './list-row';
 export { Money } from './money';
 export {

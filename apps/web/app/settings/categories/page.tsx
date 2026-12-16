@@ -11,6 +11,7 @@ import { RefreshButton } from '../../refresh';
 import {
   Button,
   Card,
+  FieldRow,
   inputClass,
   ListRow,
   Screen,
@@ -409,7 +410,7 @@ function CategoryForm({
             ))}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <label className={label}>
           GL code
           <input
@@ -432,7 +433,7 @@ function CategoryForm({
             className={`${field} w-full min-w-0`}
           />
         </label>
-      </div>
+      </FieldRow>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-xs font-semibold text-ink">Types it allows</legend>
         {types.map((t) => (

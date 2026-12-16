@@ -25,3 +25,20 @@ type FieldProps = ComponentPropsWithoutRef<'label'> & { size?: keyof typeof FIEL
 export function Field({ size = 'small', className, ...props }: FieldProps) {
   return <label className={cx(FIELD[size], className)} {...props} />;
 }
+
+/**
+ * Fields side by side, each column at least as wide as a date needs at any text size. When
+ * the text is large enough that two no longer fit, they stack (R-LARGEST-TEXT). A lone field
+ * keeps its column, as it did in a row of two.
+ */
+export function FieldRow({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
+  return (
+    <div
+      className={cx(
+        'grid grid-cols-[repeat(auto-fill,minmax(min(100%,8.5rem),1fr))] gap-3',
+        className,
+      )}
+      {...props}
+    />
+  );
+}

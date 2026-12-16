@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../lib/api';
 import { describeRate, PURPOSE_MAX, type Mileage, type MileageQuote } from '../../lib/mileage';
-import { Button, Money } from '../ui';
+import { Button, FieldRow, Money } from '../ui';
 
 export type MileageDraft = Pick<Mileage, 'date' | 'destination' | 'purpose' | 'miles'>;
 
@@ -91,7 +91,7 @@ export function MileageForm({
 
   return (
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <label className={label}>
           Date
           <input
@@ -117,7 +117,7 @@ export function MileageForm({
             className={field}
           />
         </label>
-      </div>
+      </FieldRow>
       <label className={label}>
         Destination
         <input
