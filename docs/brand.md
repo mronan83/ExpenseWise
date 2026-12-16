@@ -95,13 +95,17 @@ Paper, ink and carbon: the paperwork the app replaces. Neutrals lean to the carb
 - **IBM Plex Mono** for what is printed rather than written: lines read off a receipt, codes and build numbers.
 - **Tabular numerals everywhere**, so every column of money lines up to the cent.
 
-| Use | Size | Weight |
-| --- | --- | --- |
-| Screen title | 24 px | Bold |
-| Section heading | 18 px | SemiBold |
-| Body | 16 px | Regular |
-| Secondary and labels | 14 px | Regular or Medium |
-| Small print, tab labels | 12 px | Medium, SemiBold when current |
+One scale of five steps ([ADR-0055](adr/0055-type-that-follows-the-phone-and-a-spring-of-our-own.md)). Each step has its own line height and letter spacing: large text is set tighter and leads less, small text a little looser. Sizes are at a 16 px root. On an iPhone the root is the phone's own text size, 17 px as standard, and every step grows or shrinks with it.
+
+| Use | Step | Size / line height | Letter spacing | Weight |
+| --- | --- | --- | --- | --- |
+| Screen title | `text-title` | 28 / 34 px | −0.022 em | Bold |
+| A sheet's title, a key figure | `text-lg` | 18 / 24 px | −0.01 em | SemiBold |
+| Body; section headings | `text-base` | 16 / 22 px | −0.005 em | Regular; SemiBold for a heading |
+| Secondary and labels | `text-sm` | 14 / 20 px | +0.002 em | Regular or Medium |
+| Small print, tab labels | `text-xs` | 12 / 18 px | +0.01 em | Medium, SemiBold when current |
+
+When the phone asks for more contrast, secondary text and rules move towards ink; when it asks for less transparency, the bars are solid.
 
 ## Icons
 

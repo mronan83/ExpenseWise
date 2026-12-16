@@ -197,6 +197,38 @@ test.describe('the Carbon identity (ADR-0049)', () => {
     expect(fonts.figures).toBe('tabular-nums');
   });
 
+  test('sets each step of the type scale with its own line height and letter spacing, tighter as it grows', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const steps = await page.evaluate(() =>
+      ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-title'].map((step) => {
+        const probe = document.createElement('span');
+        probe.className = step;
+        probe.textContent = 'Receipts';
+        document.body.append(probe);
+        const style = getComputedStyle(probe);
+        const size = parseFloat(style.fontSize);
+        const measured = {
+          step,
+          size,
+          leading: parseFloat(style.lineHeight) / size,
+          tracking: parseFloat(style.letterSpacing) / size,
+        };
+        probe.remove();
+        return measured;
+      }),
+    );
+    for (const [smaller, larger] of steps.slice(0, -1).map((s, i) => [s, steps[i + 1]!] as const)) {
+      const pair = `${smaller.step} then ${larger.step}`;
+      expect(larger.size, pair).toBeGreaterThan(smaller.size);
+      expect(larger.tracking, pair).toBeLessThan(smaller.tracking);
+      expect(larger.leading, pair).toBeLessThanOrEqual(smaller.leading);
+    }
+    expect(steps[0]!.tracking, 'the smallest text is set a little looser').toBeGreaterThan(0);
+    expect(steps.at(-1)!.tracking, 'the title is set tighter').toBeLessThan(0);
+  });
+
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`keeps every text color at 4.5:1 or more on paper, sheet and wash, ${colorScheme}`, async ({
       page,

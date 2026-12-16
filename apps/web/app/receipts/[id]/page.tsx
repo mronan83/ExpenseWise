@@ -42,6 +42,7 @@ import {
   Button,
   Card,
   Field,
+  FieldRow,
   inputClass,
   Screen,
   ScreenHeader,
@@ -1198,10 +1199,10 @@ function Review({
       {editing ? (
         <form onSubmit={save} className="flex flex-col gap-3">
           {input('merchant', { autoComplete: 'off', maxLength: 200 })}
-          <div className="grid grid-cols-2 gap-3">
+          <FieldRow>
             {input('date', { type: 'date' })}
             {input('currency', { maxLength: 3, autoCapitalize: 'characters', autoComplete: 'off' })}
-          </div>
+          </FieldRow>
           <div className="grid grid-cols-3 gap-3">
             {input('total', { inputMode: 'decimal', autoComplete: 'off' })}
             {input('taxTotal', { inputMode: 'decimal', autoComplete: 'off' })}

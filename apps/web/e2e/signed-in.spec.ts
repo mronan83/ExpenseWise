@@ -21,6 +21,11 @@ import { layoutProblems } from './layout';
  */
 
 const OTHER_PHONE_WIDTHS = [375, 440];
+/**
+ * iOS's largest text size before the accessibility sizes: body text at 23 px rather than 17
+ * (R-LARGEST-TEXT). Every screen must still fit at it (NFR-UX-11, US-UX-10).
+ */
+const LARGEST_TEXT_PX = 23;
 
 /**
  * With E2E_SNAPSHOTS set to a folder, each screen state is also saved there as it is seen, in
@@ -1157,6 +1162,15 @@ for (const [title, path, steps, at, expected] of SCREENS) {
         await open(page, path(seeded), steps, settled);
         expect(await layoutProblems(page), `light, ${width}px`).toEqual([]);
       }
+      // At the phone's largest text size, the screen grows with it and still fits.
+      await settled();
+      await page.setViewportSize(size);
+      await open(page, path(seeded), steps, settled);
+      await page.addStyleTag({ content: `html { font-size: ${LARGEST_TEXT_PX}px !important; }` });
+      expect(
+        await layoutProblems(page),
+        `light, ${size.width}px, text at ${LARGEST_TEXT_PX}px`,
+      ).toEqual([]);
     }
     await settled();
     expect(errors, 'errors in the console').toEqual([]);

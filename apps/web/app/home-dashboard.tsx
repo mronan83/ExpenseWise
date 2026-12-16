@@ -10,7 +10,7 @@ import { reportHolds, reportName, reportProgress, reportTotal, reportWhen } from
 import { supabase } from '../lib/supabase';
 import { localToday, tripDates } from '../lib/trips';
 import { NeedsYouList } from './needs-you';
-import { ActionLink, Card, toneClass } from './ui';
+import { ActionLink, Card, Title, toneClass } from './ui';
 
 type Load =
   | { state: 'loading' }
@@ -62,14 +62,14 @@ export function HomeDashboard() {
   const count = load.state === 'ready' ? load.home.needsYou.count : 0;
   return (
     <>
-      <h1 className="flex items-center gap-3 text-2xl font-bold">
+      <Title className="flex items-center gap-3">
         Needs you
         {count > 0 ? (
           <span className="rounded-full bg-carbon px-2 font-mono text-xs text-carbon-ink">
             {count}
           </span>
         ) : null}
-      </h1>
+      </Title>
       {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
       {load.state === 'signed-out' ? (
         <p className="text-sm">

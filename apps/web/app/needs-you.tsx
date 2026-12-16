@@ -7,6 +7,15 @@ import { inboxCard } from '../lib/needs-you';
 import type { InboxItem } from '../lib/receipts';
 import { StatusText } from './ui';
 
+/**
+ * Keeps each date and time on one line (Dec 6, 2026; 6:40 PM) while the words around them can
+ * wrap, so a statement's period fits at the phone's largest text size (R-LARGEST-TEXT).
+ */
+const keepDatesTogether = (text: string) =>
+  text
+    .replace(/\b([A-Z][a-z]{2}) (\d{1,2}), (\d{4})\b/g, '$1\u00a0$2,\u00a0$3')
+    .replace(/\b(\d{1,2}:\d{2}) (AM|PM)\b/g, '$1\u00a0$2');
+
 /** What dismissing something said: that it went, or why it couldn't. */
 type Said = { text: string; failed: boolean } | null;
 
@@ -120,7 +129,7 @@ export function NeedsYouList({
                 ) : null}
               </div>
               <p className="text-xs text-ink-2">
-                <span className="whitespace-nowrap">{card.when}</span>
+                <span>{keepDatesTogether(card.when)}</span>
                 {card.status ? (
                   <>
                     {' '}

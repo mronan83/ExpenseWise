@@ -5,9 +5,17 @@
 export { Button, buttonClass, type ButtonVariant } from './button';
 export { Card, cardClass, type CardVariant } from './card';
 export { cx } from './classes';
-export { Field, inputClass, selectClass } from './field';
+export { Field, FieldRow, inputClass, selectClass } from './field';
 export { ListRow } from './list-row';
 export { Money } from './money';
+export {
+  DECELERATION,
+  FLICK_DAMPING,
+  prefersReducedMotion,
+  projectedRest,
+  SPRING_DAMPING,
+  SPRING_RESPONSE,
+} from './motion';
 export { ActionLink, BackLink, Screen, ScreenHeader, ScreenMain, Title } from './screen';
 export { Sheet } from './sheet';
 export { StatusText, toneClass, type Tone } from './status';

@@ -122,7 +122,7 @@ Jordan reviews one exception, not eight lines.
 - **One identity, Carbon.** The mark, the type, the colors, the icons and the voice are in the [brand guide](brand.md) ([ADR-0049](adr/0049-the-carbon-identity.md)).
 - **Components we own.** Tailwind CSS, and shared parts written in this repository (`apps/web/app/ui`): Button, Card, Field, Sheet, ListRow, Money, StatusText, and Screen with its header, title and links. They are built on the browser's own elements, such as `dialog` for a sheet, rather than a component library, so every screen changes together when one of them does (GAP-62, #117).
 - **Every state designed.** Each screen has designed empty, loading, processing, offline and error states. "Processing" is a first-class state because extraction is asynchronous.
-- **Accessible by default.** WCAG 2.2 AA, fully keyboard-operable on web, Dynamic Type on iOS, and automated axe checks in CI (gate G5; see [quality gates](06-delivery-lifecycle.md#73-quality-gates)).
+- **Accessible by default.** WCAG 2.2 AA, fully keyboard-operable on web, and the phone's own text size (Dynamic Type) on an iPhone, the web app's included: every screen is checked at iOS's largest text size before the accessibility sizes. Increase Contrast and Reduce Transparency are honoured ([ADR-0055](adr/0055-type-that-follows-the-phone-and-a-spring-of-our-own.md)). Automated axe checks run in CI (gate G5; see [quality gates](06-delivery-lifecycle.md#73-quality-gates)).
 
 ## Related
 

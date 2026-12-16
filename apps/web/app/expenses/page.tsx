@@ -17,6 +17,7 @@ import {
   ActionLink,
   Button,
   Card,
+  FieldRow,
   Screen,
   ScreenHeader,
   ScreenMain,
@@ -235,7 +236,7 @@ function SearchExpenses({ search, onSearch }: { search: Search; onSearch: (s: Se
           />
         </label>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <label className={label}>
           From
           <input name="from" type="date" defaultValue={search.from} className={field} />
@@ -244,7 +245,7 @@ function SearchExpenses({ search, onSearch }: { search: Search; onSearch: (s: Se
           To
           <input name="to" type="date" defaultValue={search.to} className={field} />
         </label>
-      </div>
+      </FieldRow>
       {search.onTrip === 'no' ? (
         <p className="text-xs text-ink-2">Only expenses on no trip.</p>
       ) : search.onTrip === 'yes' ? (
