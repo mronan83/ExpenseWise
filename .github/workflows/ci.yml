@@ -65,7 +65,9 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16
+        # Docker's official image, from its mirror on Amazon ECR Public: Docker Hub throttles
+        # anonymous pulls from shared runners, which failed G3 and G5 before any test ran.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -119,7 +121,9 @@ jobs:
     # The signed-in checks run the real API on its own database (apps/web/e2e/bench).
     services:
       postgres:
-        image: postgres:16
+        # Docker's official image, from its mirror on Amazon ECR Public: Docker Hub throttles
+        # anonymous pulls from shared runners, which failed G3 and G5 before any test ran.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
