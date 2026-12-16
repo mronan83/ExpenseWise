@@ -30,9 +30,9 @@ export function ScreenMain({ className, ...props }: ComponentPropsWithoutRef<'ma
   return <main className={cx('flex flex-1 flex-col gap-4 pb-8', className)} {...props} />;
 }
 
-/** A screen's title, the one level-1 heading on it. */
+/** A screen's title, the one level-1 heading on it: the largest step of the type scale. */
 export function Title({ className, ...props }: ComponentPropsWithoutRef<'h1'>) {
-  return <h1 className={cx('text-2xl font-bold', className)} {...props} />;
+  return <h1 className={cx('text-title font-bold', className)} {...props} />;
 }
 
 type ActionLinkProps = ComponentPropsWithoutRef<typeof Link> & { size?: 'xs' | 'sm' };

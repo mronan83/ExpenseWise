@@ -38,6 +38,45 @@
   }
 }
 
+/*
+ * The bars' surface (#118, NFR-UX-10): the tab bar and headers are glass in phase 2 (#119),
+ * near solid so the screen only shows faintly through. It follows paper in both themes.
+ */
+:root {
+  --bar: color-mix(in srgb, var(--paper) 86%, transparent);
+  --bar-blur: 20px;
+}
+
+/*
+ * When the phone asks for more contrast, rules and secondary text darken towards ink (or
+ * lighten, in dark), and the bars go solid with a clear edge (Q64, US-UX-09).
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --ink-2: #353a50;
+    --ink-3: #40455c;
+    --rule: #8b90a6;
+    --bar: var(--paper);
+    --bar-blur: 0px;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --ink-2: #c8ccda;
+    --ink-3: #b6bacb;
+    --rule: #5b6179;
+  }
+}
+
+/* When the phone asks for less transparency, the bars are solid (Q64, US-UX-09). */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --bar: var(--paper);
+    --bar-blur: 0px;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-sheet: var(--sheet);
@@ -51,8 +90,45 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-bar: var(--bar);
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/*
+ * The type scale (#118, NFR-UX-11, ADR-0055): IBM Plex at five sizes, each with its own line
+ * height and letter spacing. Large text is set tighter and small text a little looser, as
+ * Apple sets its own; leading is tighter as text grows. Every size is in rem, so all of it
+ * follows the root, which on an iPhone is the phone's own text size (below).
+ */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-xs--letter-spacing: 0.01em;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-sm--letter-spacing: 0.002em;
+  --text-base: 1rem;
+  --text-base--line-height: 1.375rem;
+  --text-base--letter-spacing: -0.005em;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5rem;
+  --text-lg--letter-spacing: -0.01em;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-title--letter-spacing: -0.022em;
+}
+
+/*
+ * On an iPhone the root takes the phone's own text size (Dynamic Type, NFR-UX-11): 17 px at
+ * the standard setting, as iOS sets its own body text, and larger or smaller as the person
+ * sets it. Only iOS is asked; on a Mac the same keyword means 13 px.
+ */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+    line-height: 1.5;
+  }
 }
 
 /*
