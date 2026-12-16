@@ -162,6 +162,14 @@ body {
  * empty field keeps a text field's height, since iOS shows no placeholder in it.
  */
 @layer base {
+  /*
+   * A fieldset is as wide as its content by default, so at a large text size its fields push
+   * it out of its card. Like any other box, it fits the space it is in (R-LARGEST-TEXT).
+   */
+  fieldset {
+    min-width: 0;
+  }
+
   input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
     -webkit-appearance: none;
     appearance: none;

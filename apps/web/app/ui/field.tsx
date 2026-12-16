@@ -10,16 +10,17 @@ export const selectClass =
 
 const FIELD = {
   /** A field among several: its name small, above it. */
-  small: 'flex flex-col gap-1 text-xs font-medium text-ink-2',
+  small: 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2',
   /** A field that stands alone: its name as large as the text around it. */
-  regular: 'flex flex-col gap-1 text-sm font-medium',
+  regular: 'flex min-w-0 flex-col gap-1 text-sm font-medium',
 } as const;
 
 type FieldProps = ComponentPropsWithoutRef<'label'> & { size?: keyof typeof FIELD };
 
 /**
  * A field's name with its control inside, so a tap on the name reaches the control and a screen
- * reader reads them together (#117).
+ * reader reads them together (#117). It shrinks to the column it is in, so two side by side
+ * still fit at the phone's largest text size (R-LARGEST-TEXT).
  */
 export function Field({ size = 'small', className, ...props }: FieldProps) {
   return <label className={cx(FIELD[size], className)} {...props} />;

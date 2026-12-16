@@ -18,10 +18,16 @@ export function Screen({ className, ...props }: ComponentPropsWithoutRef<'div'>)
   );
 }
 
-/** The row above a screen's title: where it leads back to on the left, its actions on the right. */
+/**
+ * The row above a screen's title: where it leads back to on the left, its actions on the right.
+ * At a large text size the actions move under it rather than off the screen.
+ */
 export function ScreenHeader({ className, ...props }: ComponentPropsWithoutRef<'header'>) {
   return (
-    <header className={cx('flex items-baseline justify-between py-3', className)} {...props} />
+    <header
+      className={cx('flex flex-wrap items-baseline justify-between gap-x-3 py-3', className)}
+      {...props}
+    />
   );
 }
 
