@@ -343,6 +343,10 @@ export const GAPS: readonly Gap[] = [
       'Found sizing your design overhaul of Dec 16. The 25 screens style themselves inline, 1,687 times: the primary button’s styling is written out about 44 times and a card’s 78. The app design doc says (§5.4) its components are shadcn/ui on Radix; neither is installed.',
     fix: 'Shared parts, Button, Card, Field, Sheet, ListRow, Header, Money and StatusPill, with every screen moved onto them and nothing visible changed, and §5.4 corrected (#117).',
     backlog: 117,
+    closed: {
+      date: '2026-12-16',
+      note: 'PR #108: the screens are built from shared parts in apps/web/app/ui: Button, Card, Field, Sheet, ListRow, Money, StatusText, and Screen with its header, title and links. Each draws what the screens drew before, so all 136 signed-in screen states outline the same, element for element and class for class, in light and dark. §5.4 now says what the app is built with.',
+    },
   },
   {
     id: 'GAP-61',
@@ -1584,6 +1588,12 @@ export const QUESTIONS: readonly Question[] = [
 
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
+  {
+    date: '2026-12-16',
+    change:
+      'Phase 0 of the design overhaul, at your word of Dec 16 (#117, PR #108): every screen is now built from shared parts, so a change to how the app looks is made once. Nothing on screen changed: all 136 signed-in screen states were compared before and after, in light and dark, element for element. Each status now has a named tone rather than a colour of its own. Closes GAP-62. Next is #118, the type scale, surfaces and spring values.',
+    by: 'Claude, at your direction',
+  },
   {
     date: '2026-12-16',
     change:
