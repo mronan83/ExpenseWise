@@ -19,6 +19,7 @@ import {
 import { supabase } from '../../lib/supabase';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
+import { ActionLink, Card, Screen, ScreenHeader, ScreenMain, StatusText, Title } from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -91,20 +92,18 @@ export default function ReceiptsPage() {
   const list = load.state === 'ready' ? load.list : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <span className="flex items-baseline gap-3">
-          <Link href="/settings/ai" className="tap text-xs font-semibold text-carbon">
-            Settings
-          </Link>
+          <ActionLink href="/settings/ai">Settings</ActionLink>
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">Receipts</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>Receipts</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -122,10 +121,7 @@ export default function ReceiptsPage() {
 
         {list ? (
           <>
-            <section
-              aria-labelledby="capture-title"
-              className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-            >
+            <Card variant="roomy" aria-labelledby="capture-title">
               <h2 id="capture-title" className="font-semibold">
                 Add a receipt
               </h2>
@@ -175,7 +171,7 @@ export default function ReceiptsPage() {
                   runner (Inngest) isn&apos;t connected.
                 </p>
               ) : null}
-            </section>
+            </Card>
 
             {list.comparison.receipts > 0 ? (
               <Comparison
@@ -191,7 +187,7 @@ export default function ReceiptsPage() {
               {list.receipts.length === 0 ? (
                 <p className="text-sm text-ink-2">No receipts yet.</p>
               ) : (
-                <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+                <Card variant="list" as="ul">
                   {list.receipts.map((r) => (
                     <li key={r.id}>
                       <Link
@@ -204,9 +200,9 @@ export default function ReceiptsPage() {
                           </span>
                           <span className="text-xs text-ink-2">
                             {showDate(r.date ?? r.createdAt)} ·{' '}
-                            <span className={RECEIPT_STATUS[r.status].tone}>
+                            <StatusText tone={RECEIPT_STATUS[r.status].tone}>
                               {RECEIPT_STATUS[r.status].label}
-                            </span>
+                            </StatusText>
                           </span>
                         </span>
                         <span className="shrink-0 text-sm font-semibold tabular-nums">
@@ -215,23 +211,20 @@ export default function ReceiptsPage() {
                       </Link>
                     </li>
                   ))}
-                </ul>
+                </Card>
               )}
             </section>
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
 function Comparison({ list, captureTime }: { list: ReceiptList; captureTime?: CaptureTime }) {
   const { comparison } = list;
   return (
-    <section
-      aria-labelledby="comparison-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-    >
+    <Card variant="roomy" aria-labelledby="comparison-title">
       <h2 id="comparison-title" className="font-semibold">
         How the models compare
       </h2>
@@ -279,7 +272,7 @@ function Comparison({ list, captureTime }: { list: ReceiptList; captureTime?: Ca
         </tbody>
       </table>
       {captureTime ? <CaptureToReady time={captureTime} /> : null}
-    </section>
+    </Card>
   );
 }
 

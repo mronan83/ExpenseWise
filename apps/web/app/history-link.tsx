@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { recordName, trailHref, useAuditTrail } from '../lib/audit';
+import { ActionLink } from './ui';
 
 /**
  * Opens the audit trail at one record's history (FR-GOV-06). Shown only while the audit
@@ -11,12 +11,12 @@ export function HistoryLink({ entityType, entityId }: { entityType: string; enti
   const show = useAuditTrail();
   if (!show) return null;
   return (
-    <Link
+    <ActionLink
+      size="sm"
       href={trailHref(entityType, entityId)}
       aria-label={`History of this ${recordName(entityType).toLowerCase()}`}
-      className="tap text-sm font-semibold text-carbon"
     >
       History
-    </Link>
+    </ActionLink>
   );
 }

@@ -8,6 +8,17 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import {
+  Button,
+  Card,
+  inputClass,
+  ListRow,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  Title,
+  toneClass,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -26,7 +37,7 @@ const describeError = (error: unknown) =>
     ? [error.message, error.detail].filter(Boolean).join('. ')
     : 'Something went wrong. Try again.';
 
-const field = 'rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
+const field = inputClass;
 const label = 'flex flex-col gap-1 text-xs font-medium text-ink-2';
 
 /**
@@ -67,16 +78,16 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/categories" />
-        <h1 className="text-2xl font-bold">Categories and types</h1>
+        <Title>Categories and types</Title>
         <p className="text-sm text-ink-2">
           Every expense gets a category, where finance books it, and a type, what was bought. A
           category offers only the types it allows.
@@ -131,14 +142,11 @@ export default function CategoriesPage() {
             />
           </>
         ) : null}
-        <p
-          role="status"
-          className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-        >
+        <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
           {message?.text}
         </p>
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -172,16 +180,13 @@ function selfAndBelow(nodes: { id: string; parentId: string | null }[], id: stri
 function CategoryList({ catalog, editing, onEdit, onCancel, onDone }: ListProps) {
   const open = editing?.kind === 'category' ? editing : null;
   return (
-    <section
-      aria-labelledby="categories-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="categories-title">
       <h2 id="categories-title" className="text-base font-semibold">
         Categories
       </h2>
       <ul className="flex flex-col divide-y divide-rule">
         {catalog.categories.map((c) => (
-          <li key={c.id} className="flex flex-col gap-2 py-3">
+          <ListRow variant="plain" key={c.id}>
             {open?.id === c.id ? (
               <CategoryForm catalog={catalog} category={c} onCancel={onCancel} onDone={onDone} />
             ) : (
@@ -215,33 +220,26 @@ function CategoryList({ catalog, editing, onEdit, onCancel, onDone }: ListProps)
                 ) : null}
               </div>
             )}
-          </li>
+          </ListRow>
         ))}
       </ul>
       {open?.id === null ? (
         <CategoryForm catalog={catalog} category={null} onCancel={onCancel} onDone={onDone} />
       ) : catalog.canManage ? (
         <div>
-          <button
-            type="button"
-            onClick={() => onEdit(null)}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-          >
+          <Button variant="secondary" type="button" onClick={() => onEdit(null)}>
             Add a category
-          </button>
+          </Button>
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
 function TypeList({ catalog, editing, onEdit, onCancel, onDone }: ListProps) {
   const open = editing?.kind === 'type' ? editing : null;
   return (
-    <section
-      aria-labelledby="types-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="types-title">
       <h2 id="types-title" className="text-base font-semibold">
         Types
       </h2>
@@ -250,7 +248,7 @@ function TypeList({ catalog, editing, onEdit, onCancel, onDone }: ListProps) {
       </p>
       <ul className="flex flex-col divide-y divide-rule">
         {catalog.types.map((t) => (
-          <li key={t.id} className="flex flex-col gap-2 py-3">
+          <ListRow variant="plain" key={t.id}>
             {open?.id === t.id ? (
               <TypeForm catalog={catalog} type={t} onCancel={onCancel} onDone={onDone} />
             ) : (
@@ -274,23 +272,19 @@ function TypeList({ catalog, editing, onEdit, onCancel, onDone }: ListProps) {
                 ) : null}
               </div>
             )}
-          </li>
+          </ListRow>
         ))}
       </ul>
       {open?.id === null ? (
         <TypeForm catalog={catalog} type={null} onCancel={onCancel} onDone={onDone} />
       ) : catalog.canManage ? (
         <div>
-          <button
-            type="button"
-            onClick={() => onEdit(null)}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-          >
+          <Button variant="secondary" type="button" onClick={() => onEdit(null)}>
             Add a type
-          </button>
+          </Button>
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -306,29 +300,16 @@ interface FormButtonsProps {
 function FormButtons({ busy, existing, onCancel, onRetire, onDelete }: FormButtonsProps) {
   return (
     <div className="flex flex-wrap gap-3">
-      <button
-        type="submit"
-        disabled={busy}
-        className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-      >
+      <Button type="submit" disabled={busy}>
         {busy ? 'Saving…' : 'Save'}
-      </button>
-      <button
-        type="button"
-        onClick={onCancel}
-        className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-      >
+      </Button>
+      <Button variant="secondary" type="button" onClick={onCancel}>
         Cancel
-      </button>
+      </Button>
       {existing ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onRetire}
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
-        >
+        <Button variant="secondary" type="button" disabled={busy} onClick={onRetire}>
           {existing.active ? 'Retire' : 'Restore'}
-        </button>
+        </Button>
       ) : null}
       {existing && !existing.inUse ? (
         <button

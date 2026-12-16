@@ -4,6 +4,7 @@ import type { ExpenseCategory } from './categories';
 import type { PaidBy } from './company-paid';
 import type { ExpenseSplit, Itemized } from './itemized';
 import type { ReceiptSummary } from './receipts';
+import type { Tone } from './tone';
 
 export type ExpenseStatus =
   'processing' | 'needs_review' | 'ready' | 'submitted' | 'approved' | 'settled';
@@ -186,13 +187,13 @@ export function timeOf(time: string | null, timeZone: string | null): string | n
   return city ? `${time}, ${city} time` : time;
 }
 
-export const EXPENSE_STATUS: Record<ExpenseStatus, { label: string; tone: string }> = {
-  processing: { label: 'Reading…', tone: 'text-ink-2' },
-  needs_review: { label: 'Needs a look', tone: 'text-warn' },
-  ready: { label: 'Ready', tone: 'text-ok' },
-  submitted: { label: 'Submitted', tone: 'text-ink-2' },
-  approved: { label: 'Approved', tone: 'text-ok' },
-  settled: { label: 'Paid', tone: 'text-ok' },
+export const EXPENSE_STATUS: Record<ExpenseStatus, { label: string; tone: Tone }> = {
+  processing: { label: 'Reading…', tone: 'none' },
+  needs_review: { label: 'Needs a look', tone: 'warn' },
+  ready: { label: 'Ready', tone: 'ok' },
+  submitted: { label: 'Submitted', tone: 'none' },
+  approved: { label: 'Approved', tone: 'ok' },
+  settled: { label: 'Paid', tone: 'ok' },
 };
 
 /** How a list shows an expense's state: a drive is measured, not read (ADR-0039). */

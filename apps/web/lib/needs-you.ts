@@ -15,6 +15,7 @@ import {
   type InboxItem,
 } from './receipts';
 import { reportHolds, reportName, reportTotal, type ReportSummary } from './reports';
+import type { Tone } from './tone';
 
 /** One card in Needs you, whatever needs the person: a receipt, a report or an expense. */
 export interface InboxCard {
@@ -23,7 +24,7 @@ export interface InboxCard {
   amount: string | null;
   /** A date, then a status in its own colour, when there is one. */
   when: string;
-  status: { label: string; tone: string } | null;
+  status: { label: string; tone: Tone } | null;
   text: string;
   action: string;
   href: string;
@@ -52,7 +53,7 @@ function uncodedCard(
     title: expense.merchant ?? 'An expense',
     amount: expense.amount ? formatMoney(expense.amount) : null,
     when: expense.date ? showDate(expense.date) : '',
-    status: { label: 'No category', tone: 'text-warn' },
+    status: { label: 'No category', tone: 'warn' },
     text: suggested
       ? `Needs a category and type. Suggested: ${categoryText(category)}.`
       : 'Needs a category and type. Nothing is suggested for it yet.',
@@ -87,7 +88,7 @@ function emailCard({ email, reason }: EmailInboxItem): InboxCard {
     title: email.subject ?? 'An email with no subject',
     amount: null,
     when: showDateTime(email.receivedAt),
-    status: { label: 'Nothing filed', tone: 'text-warn' },
+    status: { label: 'Nothing filed', tone: 'warn' },
     text: `From ${email.from}. ${why}`,
     action: 'Attach the receipt',
     href: '/receipts',
@@ -107,7 +108,7 @@ function cardCard({ transaction }: CardInboxItem): InboxCard {
     title: transaction.merchant,
     amount: formatMoney(transaction.amount),
     when: showDate(transaction.date),
-    status: { label: 'No receipt', tone: 'text-warn' },
+    status: { label: 'No receipt', tone: 'warn' },
     text: `Charged to your card${card}, with no expense. Add its receipt, match it to an expense, or say why there isn’t one.`,
     action: 'Sort it out',
     href: `/card#charge-${transaction.id}`,
@@ -126,7 +127,7 @@ function statementCard({ statement }: CardStatementInboxItem): InboxCard {
     title: 'Your card statement',
     amount: null,
     when: `${statementPeriod(statement)}${card}`,
-    status: { label: 'Needs a look', tone: 'text-warn' },
+    status: { label: 'Needs a look', tone: 'warn' },
     text: `${statement.problem ?? 'Its lines don’t make the totals it prints.'} Nothing on it is matched until you look: check its lines against the statement, then match it.`,
     action: 'Look at it',
     href: `/card#statement-${statement.id}`,
@@ -158,7 +159,7 @@ export function inboxCard(item: InboxItem): InboxCard {
           title: expense.merchant ?? 'A refund',
           amount: expense.amount ? formatMoney(expense.amount) : null,
           when: expense.date ? showDate(expense.date) : '',
-          status: { label: 'Refund', tone: 'text-warn' },
+          status: { label: 'Refund', tone: 'warn' },
           text: 'Money given back, counted in no claim yet. Pair it with the purchase it refunds, or delete it if that purchase was never claimed here.',
           action: 'Pair it',
           href: `/expenses/${expense.id}#refund`,
@@ -171,7 +172,7 @@ export function inboxCard(item: InboxItem): InboxCard {
           title: expense.merchant ?? 'An expense',
           amount: expense.amount ? formatMoney(expense.amount) : null,
           when: expense.date ? showDate(expense.date) : '',
-          status: { label: 'Rejected', tone: 'text-warn' },
+          status: { label: 'Rejected', tone: 'warn' },
           text: `Its report came back with it rejected: ${item.reason.why ?? 'see why on it.'}`,
           action: 'Fix it',
           href: `/expenses/${expense.id}`,
@@ -183,7 +184,7 @@ export function inboxCard(item: InboxItem): InboxCard {
         title: expense.merchant ?? 'An expense',
         amount: expense.amount ? formatMoney(expense.amount) : null,
         when: expense.date ?? '',
-        status: { label: 'Local', tone: 'text-ink-2' },
+        status: { label: 'Local', tone: 'none' },
         text: 'It’s on no trip: say why it was for business before its report can close.',
         action: 'Add a reason',
         href: `/expenses/${expense.id}`,
@@ -204,7 +205,7 @@ export function inboxCard(item: InboxItem): InboxCard {
           title: reportName(report),
           amount: totalsText(report),
           when: reportHolds(report),
-          status: { label: 'Returned', tone: 'text-warn' },
+          status: { label: 'Returned', tone: 'warn' },
           text: `${reason.by ?? 'Its approver'} sent it back: “${reason.comment ?? ''}” Put it right, then close it and submit it again.`,
           action: 'Open the report',
           href: `/reports/${report.id}`,
@@ -217,7 +218,7 @@ export function inboxCard(item: InboxItem): InboxCard {
           title: reportName(report),
           amount: totalsText(report),
           when: reportHolds(report),
-          status: { label: 'To approve', tone: 'text-ink-2' },
+          status: { label: 'To approve', tone: 'none' },
           text: `${report.owner} submitted it for your approval. Approve it, or return it with a comment.`,
           action: 'Review it',
           href: `/reports/${report.id}`,

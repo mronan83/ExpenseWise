@@ -12,6 +12,7 @@ import { localToday, tripDates, type TripDetail, type TripSummary } from '../../
 import { TripFields } from './trip-fields';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
+import { ActionLink, Button, Card, Field, Screen, ScreenHeader, ScreenMain, Title } from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -62,20 +63,18 @@ export default function TripsPage() {
   const today = localToday();
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <span className="flex items-baseline gap-3">
-          <Link href="/expenses" className="tap text-xs font-semibold text-carbon">
-            Expenses
-          </Link>
+          <ActionLink href="/expenses">Expenses</ActionLink>
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">Trips</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>Trips</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -118,21 +117,21 @@ export default function TripsPage() {
                     <h2 id={`trips-${phase}`} className="text-base font-semibold">
                       {title}
                     </h2>
-                    <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+                    <Card variant="list" as="ul">
                       {trips.map((t) => (
                         <li key={t.id}>
                           <TripRow trip={t} />
                         </li>
                       ))}
-                    </ul>
+                    </Card>
                   </section>
                 ) : null;
               })
             )}
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -178,7 +177,7 @@ function SearchTrips({ search, onSearch }: { search: Search; onSearch: (s: Searc
       key={JSON.stringify(search)}
       className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4"
     >
-      <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2">
+      <Field className="min-w-0">
         Name, purpose, city or merchant
         <input
           name="q"
@@ -188,9 +187,9 @@ function SearchTrips({ search, onSearch }: { search: Search; onSearch: (s: Searc
           maxLength={200}
           className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
         />
-      </label>
+      </Field>
       <div className="grid grid-cols-2 gap-3">
-        <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2">
+        <Field className="min-w-0">
           From
           <input
             name="from"
@@ -198,8 +197,8 @@ function SearchTrips({ search, onSearch }: { search: Search; onSearch: (s: Searc
             defaultValue={search.from}
             className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
           />
-        </label>
-        <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2">
+        </Field>
+        <Field className="min-w-0">
           To
           <input
             name="to"
@@ -207,15 +206,12 @@ function SearchTrips({ search, onSearch }: { search: Search; onSearch: (s: Searc
             defaultValue={search.to}
             className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
           />
-        </label>
+        </Field>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-        >
+        <Button variant="secondary" type="submit">
           Search
-        </button>
+        </Button>
         {searching ? (
           <button
             type="button"
@@ -264,44 +260,33 @@ function NewTrip() {
   if (!open) {
     return (
       <div>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink"
-        >
+        <Button type="button" onClick={() => setOpen(true)}>
           New trip
-        </button>
+        </Button>
       </div>
     );
   }
   return (
-    <section
-      aria-labelledby="new-trip-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="new-trip-title">
       <h2 id="new-trip-title" className="text-base font-semibold">
         New trip
       </h2>
       <form onSubmit={(e) => void create(e)} className="flex flex-col gap-3">
         <TripFields />
         <div className="flex flex-wrap gap-3">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-          >
+          <Button type="submit" disabled={busy}>
             {busy ? 'Making it…' : 'Make the trip'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             type="button"
             onClick={() => {
               setOpen(false);
               setError(null);
             }}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
       {error ? (
@@ -309,6 +294,6 @@ function NewTrip() {
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }

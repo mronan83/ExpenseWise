@@ -37,6 +37,18 @@ import { placeOf } from '../../../lib/expenses';
 import { supabase } from '../../../lib/supabase';
 import { HistoryLink } from '../../history-link';
 import { RefreshButton } from '../../refresh';
+import {
+  BackLink,
+  Button,
+  Card,
+  Field,
+  inputClass,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  StatusText,
+  Title,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -160,18 +172,16 @@ export default function ReceiptPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
-        <Link href="/receipts" className="tap text-sm font-semibold text-carbon">
-          ← Receipts
-        </Link>
+    <Screen>
+      <ScreenHeader>
+        <BackLink href="/receipts">Receipts</BackLink>
         <span className="flex items-baseline gap-3">
           <HistoryLink entityType="receipt" entityId={id} />
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">{receipt?.merchant ?? 'Receipt'}</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>{receipt?.merchant ?? 'Receipt'}</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -218,14 +228,14 @@ export default function ReceiptPage() {
             ) : null}
             {isOn(CARD_STATEMENTS_FLAG) ? <ForCharge receipt={receipt} /> : null}
             <div className="flex flex-wrap items-center gap-3">
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 onClick={() => void readAgain()}
                 disabled={busy || (reading && !stale)}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
               >
                 {busy ? 'Working…' : 'Read again'}
-              </button>
+              </Button>
               {receipt.expenseId ? (
                 <Link
                   href={`/expenses/${receipt.expenseId}`}
@@ -249,8 +259,8 @@ export default function ReceiptPage() {
             <Original receipt={receipt} />
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -313,9 +323,9 @@ function Verdict({ receipt, stale }: { receipt: ReceiptDetail; stale: boolean })
   return (
     <p role="status" className="rounded-xl border border-rule bg-sheet px-4 py-3 text-sm">
       {/* "Reading…" already ends the sentence. */}
-      <span className={`font-semibold ${status.tone}`}>
+      <StatusText tone={status.tone} className="font-semibold">
         {status.label.endsWith('…') ? status.label : `${status.label}.`}
-      </span>{' '}
+      </StatusText>{' '}
       {text}
     </p>
   );
@@ -346,13 +356,9 @@ function DeleteReceipt({ receiptId, onDeleted }: { receiptId: string; onDeleted:
   if (!asking) {
     return (
       <div>
-        <button
-          type="button"
-          onClick={() => setAsking(true)}
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold text-bad"
-        >
+        <Button variant="danger" type="button" onClick={() => setAsking(true)}>
           Delete this receipt
-        </button>
+        </Button>
       </div>
     );
   }
@@ -377,17 +383,17 @@ function DeleteReceipt({ receiptId, onDeleted }: { receiptId: string; onDeleted:
         >
           {busy ? 'Deleting…' : 'Delete it'}
         </button>
-        <button
+        <Button
+          variant="secondary"
           type="button"
           onClick={() => {
             setAsking(false);
             setError(null);
           }}
           disabled={busy}
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
         >
           Keep it
-        </button>
+        </Button>
       </div>
       {error ? (
         <p role="alert" className="text-warn">
@@ -544,10 +550,7 @@ function Duplicate({
   );
 
   return (
-    <section
-      aria-labelledby={`duplicate-${other.receiptId}`}
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby={`duplicate-${other.receiptId}`}>
       <h2 id={`duplicate-${other.receiptId}`} className="text-base font-semibold">
         {kind === 'exact' ? 'Duplicate' : 'Possible duplicate'}
       </h2>
@@ -662,51 +665,50 @@ function Duplicate({
             </button>
           ) : null}
           {kind === 'possible' && mergeable(copy) && !isLocked(sides[original]) ? (
-            <button
-              type="button"
-              onClick={replaceEarlier}
-              disabled={busy}
-              className="rounded-lg bg-carbon px-3 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button size="sm" type="button" onClick={replaceEarlier} disabled={busy}>
               {busy ? 'Replacing…' : 'Replace the earlier one'}
-            </button>
+            </Button>
           ) : null}
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             type="button"
             onClick={() => void decide({ action: 'keep_both' })}
             disabled={busy}
-            className="rounded-lg border border-rule px-3 py-2 text-sm font-semibold disabled:opacity-60"
           >
             Keep both
-          </button>
+          </Button>
           {allChoices ? (
             <>
-              <button
+              <Button
+                variant="danger"
+                size="sm"
                 type="button"
                 onClick={() => setMode('delete')}
                 disabled={busy}
-                className="rounded-lg border border-rule px-3 py-2 text-sm font-semibold text-bad disabled:opacity-60"
               >
                 Delete one
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 type="button"
                 onClick={() => setMode('merge')}
                 disabled={busy}
-                className="rounded-lg border border-rule px-3 py-2 text-sm font-semibold disabled:opacity-60"
               >
                 Merge
-              </button>
+              </Button>
             </>
           ) : (
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               type="button"
               onClick={() => setAllChoices(true)}
               disabled={busy}
-              className="rounded-lg border border-rule px-3 py-2 text-sm font-semibold disabled:opacity-60"
             >
               Other choices
-            </button>
+            </Button>
           )}
         </div>
       ) : null}
@@ -800,14 +802,13 @@ function Duplicate({
             </fieldset>
           ) : null}
           <div className="flex flex-wrap gap-3">
-            <button
+            <Button
               type="button"
               onClick={() => void decide({ action: 'merge', primary: kept.receiptId, fields })}
               disabled={busy || !mergeable(primary)}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
             >
               {busy ? 'Merging…' : 'Merge and delete the other'}
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => setMode('choose')}
@@ -824,7 +825,7 @@ function Duplicate({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -992,10 +993,7 @@ function Correct({
   }
 
   return (
-    <section
-      aria-labelledby="filed-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="filed-title">
       <h2 id="filed-title" className="text-base font-semibold">
         Filed as
       </h2>
@@ -1022,25 +1020,21 @@ function Correct({
                 <div className="flex min-w-0 flex-1 flex-col">
                   {editing === field ? (
                     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-2">
-                      <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+                      <Field>
                         {`${label}, corrected`}
                         <input
                           name={field}
                           value={draft}
                           onChange={(e) => setDraft(e.target.value)}
                           required={field !== 'taxTotal' && field !== 'tip'}
-                          className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+                          className={inputClass}
                           {...FIELD_INPUT[field]}
                         />
-                      </label>
+                      </Field>
                       <div className="flex flex-wrap gap-2">
-                        <button
-                          type="submit"
-                          disabled={busy}
-                          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                        >
+                        <Button type="submit" disabled={busy}>
                           {busy ? 'Saving…' : 'Save'}
-                        </button>
+                        </Button>
                         <button
                           type="button"
                           onClick={() => {
@@ -1091,7 +1085,7 @@ function Correct({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -1158,17 +1152,17 @@ function Review({
   }
 
   const input = (field: CorrectableField, extra: Record<string, string | number> = {}) => (
-    <label key={field} className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+    <Field key={field}>
       {FIELD_LABELS[field]}
       <input
         name={field}
         value={draft[field]}
         onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
         required={REQUIRED.includes(field)}
-        className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+        className={inputClass}
         {...extra}
       />
-    </label>
+    </Field>
   );
 
   return (
@@ -1214,39 +1208,34 @@ function Review({
             {input('tip', { inputMode: 'decimal', autoComplete: 'off' })}
           </div>
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy}>
               {busy ? 'Saving…' : 'Save and file'}
-            </button>
+            </Button>
             {choices.length > 0 ? (
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 onClick={() => {
                   setEditing(false);
                   setDraft(draftOf(chosen));
                   setError(null);
                 }}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
               >
                 Cancel
-              </button>
+              </Button>
             ) : null}
           </div>
         </form>
       ) : (
         <>
           <div className="flex flex-wrap gap-3">
-            <button
+            <Button
               type="button"
               onClick={() => void confirm({})}
               disabled={busy || missing.length > 0}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
             >
               {busy ? 'Saving…' : 'Looks right'}
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => setEditing(true)}
@@ -1537,14 +1526,9 @@ function ForCharge({ receipt }: { receipt: ReceiptDetail }) {
       ) : charge.state === 'missing' ? (
         <>
           <p>You added it for {described}.</p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void match()}
-            className="self-start rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-          >
+          <Button className="self-start" type="button" disabled={busy} onClick={() => void match()}>
             {busy ? 'Matching…' : 'Match it to this charge'}
-          </button>
+          </Button>
         </>
       ) : (
         <p className="text-ink-2">

@@ -10,6 +10,7 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import { Card, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -85,16 +86,16 @@ export default function FeaturesPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/features" />
-        <h1 className="text-2xl font-bold">Features</h1>
+        <Title>Features</Title>
         <p className="text-sm text-ink-2">
           New features arrive switched off. Try one on your phone, then switch it on for everyone in
           your organization. Switching it off hides it again at once.
@@ -114,10 +115,7 @@ export default function FeaturesPage() {
           </p>
         ) : null}
         {load.state === 'ready' ? (
-          <section
-            aria-labelledby="features-title"
-            className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-          >
+          <Card variant="roomy" aria-labelledby="features-title">
             <h2 id="features-title" className="font-semibold">
               {load.canSwitch ? 'Switch features on or off' : 'Features in your organization'}
             </h2>
@@ -168,15 +166,12 @@ export default function FeaturesPage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         ) : null}
-        <p
-          role="status"
-          className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-        >
+        <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
           {message?.text}
         </p>
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }

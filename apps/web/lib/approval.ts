@@ -1,6 +1,7 @@
 import type { PaidBy } from './company-paid';
 import type { ExpenseAmount, ExpenseField } from './expenses';
 import type { ReportStatus } from './reports';
+import type { Tone } from './tone';
 
 /** The feature approval ships behind (ADR-0032). */
 export const APPROVAL_FLAG = 'reports.approval';
@@ -62,7 +63,7 @@ export interface Approval {
 }
 
 /** How an expense holds up against its receipt, in a few words, and in which tone. */
-export function checkLabel(check: ReceiptCheck): { text: string; tone: 'ok' | 'warn' | 'none' } {
+export function checkLabel(check: ReceiptCheck): { text: string; tone: Tone } {
   switch (check.state) {
     case 'matches':
       return { text: 'Matches its receipt', tone: 'ok' };

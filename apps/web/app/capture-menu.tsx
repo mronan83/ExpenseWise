@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { ApiProblem } from '../lib/api';
 import { bringInList, bringInStatement, CARD_STATEMENTS_FLAG } from '../lib/card-statements';
 import { loadFeatures } from '../lib/features';
@@ -10,6 +10,7 @@ import { MILEAGE_FLAG } from '../lib/mileage';
 import { ReceiptFileError } from '../lib/receipt-file';
 import { captureReceipt } from '../lib/receipts';
 import { CameraIcon, CaptureIcon, CardIcon, DriveIcon, ListIcon, UploadIcon } from './icons';
+import { Sheet } from './ui';
 
 /** The receipts address, where it is configured, for forwarding receipts by email. */
 const RECEIPTS_ADDRESS = process.env.NEXT_PUBLIC_RECEIPTS_ADDRESS?.trim() || null;
@@ -34,20 +35,10 @@ const choice =
  */
 export function CaptureMenu({ current }: { current: boolean }) {
   const router = useRouter();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [shown, setShown] = useState(false);
   const [on, setOn] = useState<ReadonlySet<string>>(new Set());
   const [progress, setProgress] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-
-  // The dialog is modal while shown: the browser keeps focus inside it, closes it on Escape and
-  // hands focus back to Capture.
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    if (shown && !el.open) el.showModal();
-    if (!shown && el.open) el.close();
-  }, [shown]);
 
   function open() {
     setProblem(null);
@@ -102,106 +93,95 @@ export function CaptureMenu({ current }: { current: boolean }) {
         <CaptureIcon />
         <span className="sr-only">Capture</span>
       </button>
-      <dialog
-        ref={dialog}
-        aria-labelledby="capture-menu-title"
-        onClose={close}
-        onClick={(event) => {
-          // A tap on the backdrop, outside the sheet, closes it.
-          if (event.target === event.currentTarget) close();
-        }}
-        className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-2xl border border-rule bg-sheet p-0 text-ink backdrop:bg-ink/40"
-      >
-        {/* Its contents exist only while it is open, so no page carries a hidden copy. */}
-        {shown ? (
-          <div className="flex flex-col gap-1 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-left">
-            <div className="flex items-center justify-between pb-1">
-              <h2 id="capture-menu-title" className="text-lg font-semibold">
-                Bring something in
-              </h2>
-              <button
-                type="button"
-                onClick={close}
-                className="tap min-h-11 px-2 text-sm font-semibold text-carbon"
-              >
-                Close
-              </button>
-            </div>
-            <ul className="flex flex-col">
-              <FileChoice
-                icon={<CameraIcon />}
-                label="Take a photo of a receipt"
-                accept="image/*"
-                capture
-                disabled={busy}
-                onChange={receipt('camera')}
-              />
-              <FileChoice
-                icon={<UploadIcon />}
-                label="Upload a receipt"
-                hint="A photo or a PDF"
-                accept="image/*,application/pdf"
-                disabled={busy}
-                onChange={receipt('upload')}
-              />
-              {on.has(MILEAGE_FLAG) ? (
-                <li>
-                  <Link href="/mileage/new" onClick={close} className={choice}>
-                    <span className="text-carbon">
-                      <DriveIcon />
-                    </span>
-                    <span>Add a drive</span>
-                  </Link>
-                </li>
-              ) : null}
-              {on.has(CARD_STATEMENTS_FLAG) ? (
-                <>
-                  <FileChoice
-                    icon={<CardIcon />}
-                    label="Bring in a card statement"
-                    hint="Its PDF"
-                    accept="application/pdf,.pdf"
-                    disabled={busy}
-                    onChange={statement}
-                  />
-                  <FileChoice
-                    icon={<ListIcon />}
-                    label="Bring in a downloaded list"
-                    hint="A CSV from your card’s site, read at no cost"
-                    accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values"
-                    disabled={busy}
-                    onChange={list}
-                  />
-                </>
-              ) : null}
-            </ul>
-            <p role="status" className="min-h-5 px-3 text-sm text-ink-2">
-              {progress}
-            </p>
-            {problem ? (
-              <p role="alert" className="px-3 text-sm text-warn">
-                {problem}
-              </p>
-            ) : null}
-            <p className="px-3 text-sm text-ink-2">
-              Or forward a receipt by email to{' '}
-              {RECEIPTS_ADDRESS ? (
-                <span className="font-semibold text-ink">{RECEIPTS_ADDRESS}</span>
-              ) : (
-                'your receipts address'
-              )}
-              .
-            </p>
-            <Link
-              href="/receipts"
+      {/* Modal while shown: focus stays inside, Escape closes it and focus returns to Capture. */}
+      <Sheet open={shown} onClose={close} labelledBy="capture-menu-title">
+        <div className="flex flex-col gap-1 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-left">
+          <div className="flex items-center justify-between pb-1">
+            <h2 id="capture-menu-title" className="text-lg font-semibold">
+              Bring something in
+            </h2>
+            <button
+              type="button"
               onClick={close}
-              className="tap min-h-11 self-start px-3 py-2 text-sm font-semibold text-carbon"
+              className="tap min-h-11 px-2 text-sm font-semibold text-carbon"
             >
-              See all receipts
-            </Link>
+              Close
+            </button>
           </div>
-        ) : null}
-      </dialog>
+          <ul className="flex flex-col">
+            <FileChoice
+              icon={<CameraIcon />}
+              label="Take a photo of a receipt"
+              accept="image/*"
+              capture
+              disabled={busy}
+              onChange={receipt('camera')}
+            />
+            <FileChoice
+              icon={<UploadIcon />}
+              label="Upload a receipt"
+              hint="A photo or a PDF"
+              accept="image/*,application/pdf"
+              disabled={busy}
+              onChange={receipt('upload')}
+            />
+            {on.has(MILEAGE_FLAG) ? (
+              <li>
+                <Link href="/mileage/new" onClick={close} className={choice}>
+                  <span className="text-carbon">
+                    <DriveIcon />
+                  </span>
+                  <span>Add a drive</span>
+                </Link>
+              </li>
+            ) : null}
+            {on.has(CARD_STATEMENTS_FLAG) ? (
+              <>
+                <FileChoice
+                  icon={<CardIcon />}
+                  label="Bring in a card statement"
+                  hint="Its PDF"
+                  accept="application/pdf,.pdf"
+                  disabled={busy}
+                  onChange={statement}
+                />
+                <FileChoice
+                  icon={<ListIcon />}
+                  label="Bring in a downloaded list"
+                  hint="A CSV from your card’s site, read at no cost"
+                  accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values"
+                  disabled={busy}
+                  onChange={list}
+                />
+              </>
+            ) : null}
+          </ul>
+          <p role="status" className="min-h-5 px-3 text-sm text-ink-2">
+            {progress}
+          </p>
+          {problem ? (
+            <p role="alert" className="px-3 text-sm text-warn">
+              {problem}
+            </p>
+          ) : null}
+          <p className="px-3 text-sm text-ink-2">
+            Or forward a receipt by email to{' '}
+            {RECEIPTS_ADDRESS ? (
+              <span className="font-semibold text-ink">{RECEIPTS_ADDRESS}</span>
+            ) : (
+              'your receipts address'
+            )}
+            .
+          </p>
+          <Link
+            href="/receipts"
+            onClick={close}
+            className="tap min-h-11 self-start px-3 py-2 text-sm font-semibold text-carbon"
+          >
+            See all receipts
+          </Link>
+        </div>
+      </Sheet>
     </>
   );
 }

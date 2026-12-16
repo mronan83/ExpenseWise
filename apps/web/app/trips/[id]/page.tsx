@@ -11,6 +11,16 @@ import { supabase } from '../../../lib/supabase';
 import { dayLabel, tripDates, type TripDetail } from '../../../lib/trips';
 import { TripFields } from '../trip-fields';
 import { RefreshButton } from '../../refresh';
+import {
+  BackLink,
+  Button,
+  Card,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  StatusText,
+  Title,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -50,15 +60,13 @@ export default function TripPage() {
   const trip = load.state === 'ready' ? load.trip : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
-        <Link href="/trips" className="tap text-sm font-semibold text-carbon">
-          ← Trips
-        </Link>
+    <Screen>
+      <ScreenHeader>
+        <BackLink href="/trips">Trips</BackLink>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">{trip?.name ?? 'Trip'}</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>{trip?.name ?? 'Trip'}</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -84,8 +92,8 @@ export default function TripPage() {
             />
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -175,7 +183,7 @@ function Timeline({ trip }: { trip: TripDetail }) {
               {date ? dayLabel(date) : 'No date yet'}
               {date && (date < trip.startDate || date > trip.endDate) ? ' · outside the trip' : ''}
             </h3>
-            <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+            <Card variant="list" as="ul">
               {expenses.map((e) => (
                 <li key={e.id}>
                   <Link
@@ -194,7 +202,7 @@ function Timeline({ trip }: { trip: TripDetail }) {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Card>
           </div>
         ))
       )}
@@ -206,7 +214,7 @@ function Flags({ expense }: { expense: ExpenseSummary }) {
   const status = statusOf(expense);
   return (
     <span className="text-xs text-ink-2">
-      <span className={status.tone}>{status.label}</span>
+      <StatusText tone={status.tone}>{status.label}</StatusText>
       {expense.matchesReceipt === false ? (
         <span className="text-warn"> · differs from its receipt</span>
       ) : null}
@@ -270,10 +278,7 @@ function Manage({ trip, onSaved }: { trip: TripDetail; onSaved: (trip: TripDetai
   }
 
   return (
-    <section
-      aria-labelledby="manage-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="manage-title">
       <h2 id="manage-title" className="text-base font-semibold">
         This trip
       </h2>
@@ -285,23 +290,19 @@ function Manage({ trip, onSaved }: { trip: TripDetail; onSaved: (trip: TripDetai
             leave, unless someone put them here by hand.
           </p>
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy}>
               {busy ? 'Saving…' : 'Save'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => {
                 setMode('idle');
                 setError(null);
               }}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       ) : mode === 'deleting' ? (
@@ -319,34 +320,26 @@ function Manage({ trip, onSaved }: { trip: TripDetail; onSaved: (trip: TripDetai
             >
               {busy ? 'Deleting…' : 'Delete the trip'}
             </button>
-            <button
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => {
                 setMode('idle');
                 setError(null);
               }}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
             >
               Keep it
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => setMode('editing')}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-          >
+          <Button variant="secondary" type="button" onClick={() => setMode('editing')}>
             Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('deleting')}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold text-bad"
-          >
+          </Button>
+          <Button variant="danger" type="button" onClick={() => setMode('deleting')}>
             Delete
-          </button>
+          </Button>
         </div>
       )}
       {error ? (
@@ -354,6 +347,6 @@ function Manage({ trip, onSaved }: { trip: TripDetail; onSaved: (trip: TripDetai
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }

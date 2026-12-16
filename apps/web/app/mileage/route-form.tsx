@@ -22,6 +22,7 @@ import {
   type StopDraft,
 } from '../../lib/route-mileage';
 import { PlaceField } from './place-field';
+import { Button } from '../ui';
 
 /** A drive by its stops, as the form holds it. */
 export interface RouteDraft {
@@ -360,21 +361,13 @@ export function RouteForm({
       </label>
       <p className="text-xs text-ink-2">{suggest ? WHAT_IS_SENT_WITH_SUGGESTIONS : WHAT_IS_SENT}</p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy}>
           {busy ? busyLabel : submitLabel}
-        </button>
+        </Button>
         {onCancel ? (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-          >
+          <Button variant="secondary" type="button" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         ) : null}
       </div>
       {error ? (

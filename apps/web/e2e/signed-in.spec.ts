@@ -1,4 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { showDate } from '@expensewise/domain';
 import {
@@ -19,6 +21,60 @@ import { layoutProblems } from './layout';
  */
 
 const OTHER_PHONE_WIDTHS = [375, 440];
+
+/**
+ * With E2E_SNAPSHOTS set to a folder, each screen state is also saved there as it is seen, in
+ * light and dark: a full-page screenshot, and an outline of its elements with their classes.
+ * Two runs, before and after a change meant to leave every screen as it was, can then be
+ * compared (#117). Unset, as in CI, nothing is saved.
+ */
+const SNAPSHOTS = process.env.E2E_SNAPSHOTS;
+
+async function snapshot(page: Page, project: string, title: string, scheme: string) {
+  if (!SNAPSHOTS) return;
+  const name = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const dir = join(SNAPSHOTS, project);
+  await mkdir(dir, { recursive: true });
+  // A request's answer can still be drawing once the network is quiet; let it finish first.
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(500);
+  await page.screenshot({
+    path: join(dir, `${name}.${scheme}.png`),
+    fullPage: true,
+    animations: 'disabled',
+    caret: 'hide',
+  });
+  const outline = await page.evaluate(() => {
+    const skip = new Set([
+      'SCRIPT',
+      'STYLE',
+      'LINK',
+      'TEMPLATE',
+      'NOSCRIPT',
+      'NEXT-ROUTE-ANNOUNCER',
+    ]);
+    const shown = ['hidden', 'disabled', 'open', 'style'];
+    const lines: string[] = [];
+    const walk = (el: Element, depth: number) => {
+      if (skip.has(el.tagName)) return;
+      const classes = [...el.classList].sort().join(' ');
+      const attributes = shown
+        .filter((a) => el.hasAttribute(a))
+        .map((a) => `[${a}=${el.getAttribute(a)}]`)
+        .join('');
+      lines.push(
+        `${'  '.repeat(depth)}${el.tagName.toLowerCase()}${attributes}${classes ? ` .${classes}` : ''}`,
+      );
+      for (const child of el.children) walk(child, depth + 1);
+    };
+    walk(document.body, 0);
+    return lines.join('\n');
+  });
+  await writeFile(join(dir, `${name}.${scheme}.outline.txt`), `${outline}\n`);
+}
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 type Step = (page: Page) => Promise<unknown>;
@@ -1076,6 +1132,7 @@ for (const [title, path, steps, at, expected] of SCREENS) {
       await page.emulateMedia({ colorScheme });
       await open(page, path(seeded), steps, settled);
       const where = `${colorScheme}, ${size.width}px`;
+      await snapshot(page, testInfo.project.name, title, colorScheme);
       expect(await layoutProblems(page), where).toEqual([]);
       if (colorScheme === 'light')
         expect(await rawDates(page), 'dates read Sep 30, 2026').toEqual([]);

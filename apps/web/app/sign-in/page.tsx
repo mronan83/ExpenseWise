@@ -8,6 +8,7 @@ import { codeNeeded } from '../../lib/second-factor';
 import { supabase } from '../../lib/supabase';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
+import { Field, Screen, ScreenHeader, Title } from '../ui';
 
 /**
  * Where to go after signing in: an invite link that sent the person here (#29). Only a path
@@ -51,18 +52,18 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
+      </ScreenHeader>
       <main className="flex flex-1 flex-col gap-4">
-        <h1 className="text-2xl font-bold">Sign in</h1>
+        <Title>Sign in</Title>
         {auth ? (
           <form onSubmit={(e) => void signIn(e)} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-sm font-medium">
+            <Field size="regular">
               Email
               <input
                 name="email"
@@ -71,8 +72,8 @@ export default function SignInPage() {
                 required
                 className="rounded-lg border border-rule bg-sheet px-3 py-2 text-base"
               />
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium">
+            </Field>
+            <Field size="regular">
               Password
               <input
                 name="password"
@@ -81,7 +82,7 @@ export default function SignInPage() {
                 required
                 className="rounded-lg border border-rule bg-sheet px-3 py-2 text-base"
               />
-            </label>
+            </Field>
             <button
               type="submit"
               disabled={busy}
@@ -97,6 +98,6 @@ export default function SignInPage() {
           <p className="text-sm text-ink-2">Sign-in isn&apos;t configured on this deployment.</p>
         )}
       </main>
-    </div>
+    </Screen>
   );
 }

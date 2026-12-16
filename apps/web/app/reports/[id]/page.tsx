@@ -31,6 +31,19 @@ import type { CompanyPaidSection } from '../../../lib/company-paid';
 import { ApprovalPanel } from './approval';
 import { ByCategory } from './by-category';
 import { RefreshButton } from '../../refresh';
+import {
+  BackLink,
+  Button,
+  Card,
+  ListRow,
+  Money,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  selectClass,
+  StatusText,
+  Title,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -183,18 +196,16 @@ export default function ReportPage() {
   const claimedLocals = report?.localItems.filter((e) => e.paidBy !== 'company') ?? [];
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
-        <Link href="/reports" className="tap text-sm font-semibold text-carbon">
-          ← Reports
-        </Link>
+    <Screen>
+      <ScreenHeader>
+        <BackLink href="/reports">Reports</BackLink>
         <span className="flex items-baseline gap-3">
           <HistoryLink entityType="report" entityId={id} />
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">{report ? reportName(report) : 'Report'}</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>{report ? reportName(report) : 'Report'}</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -216,9 +227,9 @@ export default function ReportPage() {
               role="status"
               className={`rounded-xl border bg-sheet px-4 py-3 text-sm ${report.warning ? 'border-warn' : 'border-rule'}`}
             >
-              <span className={`font-semibold ${REPORT_STATUS[report.status].tone}`}>
+              <StatusText tone={REPORT_STATUS[report.status].tone} className="font-semibold">
                 {REPORT_STATUS[report.status].label}.
-              </span>{' '}
+              </StatusText>{' '}
               {verdict(report, features(APPROVAL_FLAG))}
             </p>
 
@@ -233,7 +244,7 @@ export default function ReportPage() {
                 <div className="flex flex-col">
                   <span className="text-xs font-medium text-ink-2">To reimburse</span>
                   <span className="font-mono text-base">
-                    {formatMoney(report.reimbursement.total)}
+                    <Money value={report.reimbursement.total} />
                   </span>
                   <span className="text-xs break-words text-ink-2">
                     {leftOut(report.reimbursement) ?? `all in ${report.currency}`}
@@ -267,7 +278,7 @@ export default function ReportPage() {
                 >
                   Trips
                 </h2>
-                <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+                <Card variant="list" as="ul">
                   {report.tripItems.map((t) => {
                     // While Paid by the company is on, a trip counts its claim here; what the
                     // company paid is listed apart below (Q47).
@@ -276,7 +287,7 @@ export default function ReportPage() {
                       totals(t.cost ? t.cost.claimed : t.totals),
                     );
                     return (
-                      <li key={t.id} className="flex flex-col gap-1 px-4 py-3">
+                      <ListRow variant="inset" key={t.id}>
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
                           <Link
                             href={`/trips/${t.id}`}
@@ -312,10 +323,10 @@ export default function ReportPage() {
                             onMove={(target) => void move(`/v1/trips/${t.id}/report`, target)}
                           />
                         ) : null}
-                      </li>
+                      </ListRow>
                     );
                   })}
-                </ul>
+                </Card>
               </section>
             ) : null}
 
@@ -327,11 +338,11 @@ export default function ReportPage() {
                 >
                   Local expenses
                 </h2>
-                <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+                <Card variant="list" as="ul">
                   {claimedLocals.map((e) => {
                     const name = e.merchant ?? 'An expense';
                     return (
-                      <li key={e.id} className="flex flex-col gap-1 px-4 py-3">
+                      <ListRow variant="inset" key={e.id}>
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
                           <Link
                             href={`/expenses/${e.id}`}
@@ -348,7 +359,7 @@ export default function ReportPage() {
                           </span>
                           {e.reimbursed && e.reimbursed.kind !== 'same' && e.amount ? (
                             <span className="col-span-2 text-right text-xs break-words text-ink-2">
-                              spent {formatMoney(e.amount)}
+                              spent <Money value={e.amount} />
                               {e.reimbursed.rate
                                 ? ` · at ${e.reimbursed.rate.rate}, ${rateSource(e.reimbursed.rate)}`
                                 : ''}
@@ -388,10 +399,10 @@ export default function ReportPage() {
                             onMove={(target) => void move(`/v1/expenses/${e.id}/report`, target)}
                           />
                         ) : null}
-                      </li>
+                      </ListRow>
                     );
                   })}
-                </ul>
+                </Card>
               </section>
             ) : null}
 
@@ -419,7 +430,7 @@ export default function ReportPage() {
                 >
                   Rates used
                 </h2>
-                <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+                <Card variant="list" as="ul">
                   {report.rates.map((r) => (
                     <li
                       key={`${r.from}-${r.to}-${r.date}-${r.rate}`}
@@ -433,30 +444,29 @@ export default function ReportPage() {
                       </span>
                     </li>
                   ))}
-                </ul>
+                </Card>
               </section>
             ) : null}
 
             <div className="flex flex-wrap items-center gap-3">
               {open ? (
-                <button
+                <Button
                   type="button"
                   onClick={() => void act('close', 'Closed. Submitting it comes next.')}
                   disabled={busy || !report.canClose}
-                  className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
                 >
                   {busy ? 'Working…' : 'Close the report'}
-                </button>
+                </Button>
               ) : null}
               {report.status === 'closed' ? (
-                <button
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => void act('reopen', 'Reopened.')}
                   disabled={busy}
-                  className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
                   {busy ? 'Working…' : 'Reopen'}
-                </button>
+                </Button>
               ) : null}
               <span className="text-xs text-ink-2">Opened {showDate(report.openedAt)}</span>
             </div>
@@ -466,15 +476,15 @@ export default function ReportPage() {
               : report.status !== 'open') ? (
               <div className="flex flex-wrap items-center gap-3">
                 {(['csv', 'pdf'] as const).map((format) => (
-                  <button
+                  <Button
+                    variant="secondary"
                     key={format}
                     type="button"
                     onClick={() => void download(format)}
                     disabled={busy || exporting !== null}
-                    className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
                   >
                     {exporting === format ? 'Exporting…' : `Export ${format.toUpperCase()}`}
-                  </button>
+                  </Button>
                 ))}
               </div>
             ) : null}
@@ -485,8 +495,8 @@ export default function ReportPage() {
             ) : null}
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -504,11 +514,11 @@ function CompanyPaid({ section }: { section: CompanyPaidSection }) {
       >
         Paid by the company, not claimed
       </h2>
-      <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+      <Card variant="list" as="ul">
         {section.expenses.map((e) => {
           const name = e.merchant ?? 'An expense';
           return (
-            <li key={e.id} className="flex flex-col gap-1 px-4 py-3">
+            <ListRow variant="inset" key={e.id}>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
                 <Link href={`/expenses/${e.id}`} className="tap truncate text-sm font-semibold">
                   {name}
@@ -531,10 +541,10 @@ function CompanyPaid({ section }: { section: CompanyPaidSection }) {
                       : 'Needs a reason'}
                 </span>
               </div>
-            </li>
+            </ListRow>
           );
         })}
-      </ul>
+      </Card>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-xl border border-rule bg-sheet px-4 py-3 text-sm">
         <dt className="text-ink-2">Paid by the company</dt>
         <dd className="text-right font-mono break-words">{totals(section.totals)}</dd>
@@ -578,11 +588,7 @@ function MoveTo({
     <div className="flex flex-wrap items-end gap-2">
       <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink-2">
         Move {label} to
-        <select
-          value={target}
-          onChange={(e) => setTarget(e.target.value)}
-          className="min-h-11 rounded-lg border border-rule bg-paper px-3 text-base text-ink"
-        >
+        <select value={target} onChange={(e) => setTarget(e.target.value)} className={selectClass}>
           <option value="new">A new report</option>
           {others.map((r) => (
             <option key={r.id} value={r.id}>

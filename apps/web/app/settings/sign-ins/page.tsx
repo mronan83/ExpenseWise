@@ -10,6 +10,7 @@ import { SettingsNav } from '../nav';
 import { Authenticators } from './authenticators';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import { Button, Card, Field, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
 
 interface SignIn {
   id: string;
@@ -164,8 +165,8 @@ export default function SignInsPage() {
     });
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
@@ -181,10 +182,10 @@ export default function SignInsPage() {
           ) : null}
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/sign-ins" />
-        <h1 className="text-2xl font-bold">Sign-ins</h1>
+        <Title>Sign-ins</Title>
         <p className="text-sm text-ink-2">
           If you sign in with more than one email, such as a personal and a work address, link them
           here. Each one opens the same receipts, expenses and settings, as the same person.
@@ -204,10 +205,7 @@ export default function SignInsPage() {
           </p>
         ) : null}
         {load.state === 'held' ? (
-          <section
-            aria-labelledby="held-title"
-            className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-          >
+          <Card variant="roomy" aria-labelledby="held-title">
             <h2 id="held-title" className="font-semibold">
               This email needs its own authenticator
             </h2>
@@ -230,14 +228,11 @@ export default function SignInsPage() {
                 open as before.
               </p>
             )}
-          </section>
+          </Card>
         ) : null}
         {load.state === 'ready' ? (
           <>
-            <section
-              aria-labelledby="sign-ins-title"
-              className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-            >
+            <Card variant="roomy" aria-labelledby="sign-ins-title">
               <h2 id="sign-ins-title" className="font-semibold">
                 Your sign-ins
               </h2>
@@ -287,11 +282,8 @@ export default function SignInsPage() {
                   </li>
                 ))}
               </ul>
-            </section>
-            <section
-              aria-labelledby="link-title"
-              className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-            >
+            </Card>
+            <Card variant="roomy" aria-labelledby="link-title">
               <h2 id="link-title" className="font-semibold">
                 Add another email you use
               </h2>
@@ -300,7 +292,7 @@ export default function SignInsPage() {
                 signed in as you are now.
               </p>
               <form onSubmit={link} className="flex flex-col gap-3">
-                <label className="flex flex-col gap-1 text-sm font-medium">
+                <Field size="regular">
                   Email
                   <input
                     name="email"
@@ -309,8 +301,8 @@ export default function SignInsPage() {
                     required
                     className="rounded-lg border border-rule bg-paper px-3 py-2 text-base"
                   />
-                </label>
-                <label className="flex flex-col gap-1 text-sm font-medium">
+                </Field>
+                <Field size="regular">
                   Password
                   <input
                     name="password"
@@ -319,29 +311,22 @@ export default function SignInsPage() {
                     required
                     className="rounded-lg border border-rule bg-paper px-3 py-2 text-base"
                   />
-                </label>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                >
+                </Field>
+                <Button type="submit" disabled={busy}>
                   {busy ? 'Working…' : 'Link this email'}
-                </button>
+                </Button>
               </form>
-            </section>
+            </Card>
           </>
         ) : null}
         {/* In one place for both, so it keeps its message once a held email adds one (#88). */}
         {load.state === 'ready' || load.state === 'held' ? (
           <Authenticators onAdded={() => void refresh()} />
         ) : null}
-        <p
-          role="status"
-          className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-        >
+        <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
           {message?.text}
         </p>
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }

@@ -6,6 +6,7 @@ import type { ExpenseAmount } from './expenses';
 import type { ReportSummary } from './reports';
 import { prepareReceiptFile, sha256Hex } from './receipt-file';
 import { supabase } from './supabase';
+import type { Tone } from './tone';
 
 export type Confidence = 'high' | 'medium' | 'low';
 export interface TextField {
@@ -384,11 +385,11 @@ export interface CaptureTime {
   withinSlo: boolean | null;
 }
 
-export const RECEIPT_STATUS: Record<ReceiptSummary['status'], { label: string; tone: string }> = {
-  processing: { label: 'Reading…', tone: 'text-ink-2' },
-  extracted: { label: 'Ready', tone: 'text-ok' },
-  needs_review: { label: 'Needs a look', tone: 'text-warn' },
-  failed: { label: 'Not read', tone: 'text-bad' },
+export const RECEIPT_STATUS: Record<ReceiptSummary['status'], { label: string; tone: Tone }> = {
+  processing: { label: 'Reading…', tone: 'none' },
+  extracted: { label: 'Ready', tone: 'ok' },
+  needs_review: { label: 'Needs a look', tone: 'warn' },
+  failed: { label: 'Not read', tone: 'bad' },
 };
 
 /** An amount for display, from the exact decimal string the API sends. */

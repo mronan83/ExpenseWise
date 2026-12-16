@@ -7,6 +7,17 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import {
+  Button,
+  Card,
+  Field,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  selectClass,
+  Title,
+  toneClass,
+} from '../../ui';
 
 /** The person's reimbursement currency (FR-EXP-13, Q23), as the API answers it. */
 interface ReimbursementCurrency {
@@ -89,16 +100,16 @@ export default function CurrencyPage() {
   const picked = ready?.currencies.find((c) => c.code === (choice || ready.homeCurrency));
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/currency" />
-        <h1 className="text-2xl font-bold">Currency</h1>
+        <Title>Currency</Title>
         <p className="text-sm text-ink-2">
           Your reports show every amount in the currency you are reimbursed in, beside what you
           spent. Each is converted at the European Central Bank’s reference rate for its purchase
@@ -119,10 +130,7 @@ export default function CurrencyPage() {
           </p>
         ) : null}
         {ready ? (
-          <section
-            aria-labelledby="currency-title"
-            className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-          >
+          <Card variant="roomy" aria-labelledby="currency-title">
             <h2 id="currency-title" className="font-semibold">
               Reimbursed in {ready.currency}
             </h2>
@@ -131,12 +139,12 @@ export default function CurrencyPage() {
                 ? 'You chose it. A submitted report keeps the currency it was submitted in.'
                 : `Your organization’s home currency, until you choose another.`}
             </p>
-            <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+            <Field>
               Currency
               <select
                 value={choice}
                 onChange={(e) => setChoice(e.target.value)}
-                className="min-h-11 rounded-lg border border-rule bg-paper px-3 text-base text-ink"
+                className={selectClass}
               >
                 <option value={FOLLOW}>Your organization’s: {ready.homeCurrency}</option>
                 {ready.currencies.map((c) => (
@@ -146,30 +154,27 @@ export default function CurrencyPage() {
                   </option>
                 ))}
               </select>
-            </label>
+            </Field>
             {picked && !picked.converts ? (
               <p className="text-sm text-warn">
                 The European Central Bank publishes no rate for {picked.code}, so amounts in other
                 currencies would stay as spent.
               </p>
             ) : null}
-            <button
+            <Button
+              className="self-start"
               type="button"
               onClick={() => void save()}
               disabled={busy || choice === (ready.chosen ?? FOLLOW)}
-              className="self-start rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
             >
               {busy ? 'Saving…' : 'Save'}
-            </button>
-          </section>
+            </Button>
+          </Card>
         ) : null}
-        <p
-          role="status"
-          className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-        >
+        <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
           {message?.text}
         </p>
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }

@@ -21,6 +21,7 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import { Button, Card, ListRow, Screen, ScreenHeader, ScreenMain, Title } from '../../ui';
 
 /** One record to show the history of, or none for the whole trail. */
 type Target = { entityType: string; entityId: string };
@@ -136,16 +137,16 @@ export default function AuditTrailPage() {
   const narrowed = record.entityType !== '' || record.entityId !== '';
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/audit" />
-        <h1 className="text-2xl font-bold">Audit trail</h1>
+        <Title>Audit trail</Title>
         <p className="text-sm text-ink-2">
           Every change to every record, newest first: when, who, and what changed. Each event is
           sealed with a hash of itself and the one before, so an edited, removed or reordered event
@@ -178,27 +179,28 @@ export default function AuditTrailPage() {
                   {narrowed ? 'Nothing has changed here.' : 'Nothing has changed yet.'}
                 </p>
               ) : (
-                <ol className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+                <Card variant="list" as="ol">
                   {load.events.map((e) => (
                     <EventRow key={e.sequence} event={e} onTarget={show} />
                   ))}
-                </ol>
+                </Card>
               )}
               {load.nextCursor ? (
-                <button
+                <Button
+                  variant="secondary"
+                  className="self-start"
                   type="button"
                   onClick={() => void older()}
                   disabled={busy}
-                  className="self-start rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
                   {busy ? 'Loading…' : 'Show older changes'}
-                </button>
+                </Button>
               ) : null}
             </section>
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -283,12 +285,9 @@ function FilterByRecord({ record, onShow }: { record: Target; onShow: (r: Target
         </label>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-        >
+        <Button variant="secondary" type="submit">
           Show
-        </button>
+        </Button>
         {record.entityType || record.entityId ? (
           <button
             type="button"
@@ -306,7 +305,7 @@ function FilterByRecord({ record, onShow }: { record: Target; onShow: (r: Target
 function EventRow({ event, onTarget }: { event: AuditEvent; onTarget: (r: Target) => void }) {
   const details = Object.entries(event.payload);
   return (
-    <li className="flex flex-col gap-1 px-4 py-3">
+    <ListRow variant="inset">
       <p className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
           {actionLabel(event)}
@@ -338,6 +337,6 @@ function EventRow({ event, onTarget }: { event: AuditEvent; onTarget: (r: Target
           ))}
         </dl>
       ) : null}
-    </li>
+    </ListRow>
   );
 }

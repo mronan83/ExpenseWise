@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { paidByText, type PaidBy } from '../../../lib/company-paid';
 import type { ExpenseDetail } from '../../../lib/expenses';
+import { Button, Card } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -49,10 +50,7 @@ export function WhoPaid({
   }
 
   return (
-    <section
-      aria-labelledby="who-paid-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="who-paid-title">
       <h2 id="who-paid-title" className="text-base font-semibold">
         Who paid
       </h2>
@@ -65,14 +63,14 @@ export function WhoPaid({
       </p>
       {changeable ? (
         <div className="flex flex-wrap gap-3">
-          <button
+          <Button
+            variant="secondary"
             type="button"
             onClick={() => void choose({ paidBy: paidBy === 'company' ? 'claimant' : 'company' })}
             disabled={busy}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {paidBy === 'company' ? 'I paid it' : 'The company paid it'}
-          </button>
+          </Button>
           {pinned ? (
             <button
               type="button"
@@ -94,6 +92,6 @@ export function WhoPaid({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }

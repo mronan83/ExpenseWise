@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../lib/api';
 import { describeRate, PURPOSE_MAX, type Mileage, type MileageQuote } from '../../lib/mileage';
-import { formatMoney } from '../../lib/receipts';
+import { Button, Money } from '../ui';
 
 export type MileageDraft = Pick<Mileage, 'date' | 'destination' | 'purpose' | 'miles'>;
 
@@ -150,7 +150,9 @@ export function MileageForm({
         ) : quote.state === 'ready' ? (
           <>
             Pays{' '}
-            <span className="font-semibold tabular-nums">{formatMoney(quote.quote.amount)}</span>{' '}
+            <span className="font-semibold tabular-nums">
+              <Money value={quote.quote.amount} />
+            </span>{' '}
             <span className="text-ink-2">at {describeRate(quote.quote.rate)}.</span>
           </>
         ) : quote.state === 'refused' ? (
@@ -160,21 +162,13 @@ export function MileageForm({
         )}
       </p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy}>
           {busy ? busyLabel : submitLabel}
-        </button>
+        </Button>
         {onCancel ? (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-          >
+          <Button variant="secondary" type="button" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         ) : null}
       </div>
       {error ? (

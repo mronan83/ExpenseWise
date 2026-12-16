@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { api, ApiProblem } from '../lib/api';
 import { inboxCard } from '../lib/needs-you';
 import type { InboxItem } from '../lib/receipts';
+import { StatusText } from './ui';
 
 /** What dismissing something said: that it went, or why it couldn't. */
 type Said = { text: string; failed: boolean } | null;
@@ -124,7 +125,9 @@ export function NeedsYouList({
                   <>
                     {' '}
                     ·{' '}
-                    <span className={`font-semibold ${card.status.tone}`}>{card.status.label}</span>
+                    <StatusText tone={card.status.tone} className="font-semibold">
+                      {card.status.label}
+                    </StatusText>
                   </>
                 ) : null}
               </p>

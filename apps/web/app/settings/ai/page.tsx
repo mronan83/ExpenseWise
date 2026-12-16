@@ -10,6 +10,7 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import { Button, Card, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
 
 type Provider = 'anthropic' | 'openai';
 
@@ -92,8 +93,8 @@ export default function AiSettingsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
@@ -109,10 +110,10 @@ export default function AiSettingsPage() {
           ) : null}
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/ai" />
-        <h1 className="text-2xl font-bold">AI providers</h1>
+        <Title>AI providers</Title>
         <p className="text-sm text-ink-2">
           Receipts are read with your own provider keys. Each key is checked with the provider when
           you save it, stored encrypted, and never shown again: only its last four characters.
@@ -136,8 +137,8 @@ export default function AiSettingsPage() {
               <ProviderCard key={status.provider} status={status} onChange={replace} />
             ))
           : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -227,10 +228,7 @@ function ProviderCard({
     });
 
   return (
-    <section
-      aria-labelledby={`${inputId}-title`}
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-    >
+    <Card variant="roomy" aria-labelledby={`${inputId}-title`}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 id={`${inputId}-title`} className="font-semibold">
           {info.name}
@@ -265,41 +263,24 @@ function ProviderCard({
           .
         </p>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-          >
+          <Button type="submit" disabled={busy}>
             {busy ? 'Working…' : 'Check and save'}
-          </button>
+          </Button>
           {status.configured ? (
             <>
-              <button
-                type="button"
-                onClick={test}
-                disabled={busy}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
-              >
+              <Button variant="secondary" type="button" onClick={test} disabled={busy}>
                 Test
-              </button>
-              <button
-                type="button"
-                onClick={remove}
-                disabled={busy}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
-              >
+              </Button>
+              <Button variant="secondary" type="button" onClick={remove} disabled={busy}>
                 Remove
-              </button>
+              </Button>
             </>
           ) : null}
         </div>
       </form>
-      <p
-        role="status"
-        className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-      >
+      <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
         {message?.text}
       </p>
-    </section>
+    </Card>
   );
 }

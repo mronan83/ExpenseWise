@@ -28,6 +28,20 @@ import { ReceiptFileError } from '../../lib/receipt-file';
 import { captureReceipt, formatMoney } from '../../lib/receipts';
 import { supabase } from '../../lib/supabase';
 import { RefreshButton } from '../refresh';
+import {
+  BackLink,
+  buttonClass,
+  cardClass,
+  Field,
+  inputClass,
+  ListRow,
+  Money,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  StatusText,
+  Title,
+} from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -45,12 +59,10 @@ const describeError = (error: unknown) =>
         ? error.message
         : 'Something went wrong. Try again.';
 
-const card = 'flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm';
-const primary =
-  'rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60';
-const secondary =
-  'rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60';
-const field = 'rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
+const card = cardClass('compact');
+const primary = buttonClass('primary');
+const secondary = buttonClass('secondary');
+const field = inputClass;
 
 type Saved = (data: CardStatements) => void;
 
@@ -134,15 +146,13 @@ export default function CardPage() {
   const others = data?.transactions.filter((t) => t.state !== 'missing') ?? [];
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
-        <Link href="/expenses" className="tap text-sm font-semibold text-carbon">
-          ← Expenses
-        </Link>
+    <Screen>
+      <ScreenHeader>
+        <BackLink href="/expenses">Expenses</BackLink>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">Card</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>Card</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -262,8 +272,8 @@ export default function CardPage() {
             ) : null}
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -399,10 +409,12 @@ function ChargeRow({
 
   const onCard = cardText(charge.cardLastFour);
   return (
-    <li id={`charge-${charge.id}`} className="flex scroll-mt-4 flex-col gap-2 py-3">
+    <ListRow variant="plain" className="scroll-mt-4" id={`charge-${charge.id}`}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-semibold break-words">{charge.merchant}</span>
-        <span className="shrink-0 font-semibold tabular-nums">{formatMoney(charge.amount)}</span>
+        <span className="shrink-0 font-semibold tabular-nums">
+          <Money value={charge.amount} />
+        </span>
       </div>
       <p className="text-xs text-ink-2">
         {[showDate(charge.transactionDate), onCard].filter(Boolean).join(' · ')} ·{' '}
@@ -507,7 +519,7 @@ function ChargeRow({
           {error}
         </p>
       ) : null}
-    </li>
+    </ListRow>
   );
 }
 
@@ -661,7 +673,7 @@ function SetAsideForm({
           </label>
         ))}
       </fieldset>
-      <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+      <Field>
         {reason === 'other' ? 'Note (needed for other)' : 'Note (optional)'}
         <textarea
           name="note"
@@ -671,7 +683,7 @@ function SetAsideForm({
           rows={2}
           className={field}
         />
-      </label>
+      </Field>
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy || !reason || needsNote} className={primary}>
           {busy ? 'Saving…' : 'Set it aside'}
@@ -711,10 +723,12 @@ function StatementRow({ statement, onSaved }: { statement: CardStatement; onSave
   }
 
   return (
-    <li id={`statement-${statement.id}`} className="flex scroll-mt-4 flex-col gap-2 py-3">
+    <ListRow variant="plain" className="scroll-mt-4" id={`statement-${statement.id}`}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">{SOURCE_LABEL[statement.source]}</span>
-        <span className={`shrink-0 text-xs font-semibold ${status.tone}`}>{status.label}</span>
+        <StatusText tone={status.tone} className="shrink-0 text-xs font-semibold">
+          {status.label}
+        </StatusText>
       </div>
       <p className="text-xs text-ink-2">
         {[period, cardText(statement.cardLastFour), `${statement.added} new`]
@@ -778,6 +792,6 @@ function StatementRow({ statement, onSaved }: { statement: CardStatement; onSave
           {error}
         </p>
       ) : null}
-    </li>
+    </ListRow>
   );
 }

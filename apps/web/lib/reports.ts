@@ -3,6 +3,7 @@ import type { CompanyPaidSection, PaidBy } from './company-paid';
 import type { ExpenseAmount, ExpenseStatus } from './expenses';
 import { formatMoney } from './receipts';
 import type { TripSummary } from './trips';
+import type { Tone } from './tone';
 
 /**
  * What something adds up to in the person's reimbursement currency (FR-EXP-13), while
@@ -89,13 +90,13 @@ export interface ReportDetail extends ReportSummary {
   companyPaid?: CompanyPaidSection;
 }
 
-export const REPORT_STATUS: Record<ReportStatus, { label: string; tone: string }> = {
-  open: { label: 'Open', tone: 'text-carbon' },
-  closed: { label: 'Closed', tone: 'text-ok' },
-  submitted: { label: 'Submitted', tone: 'text-ink-2' },
-  in_approval: { label: 'With the approver', tone: 'text-ink-2' },
-  approved: { label: 'Approved', tone: 'text-ok' },
-  settled: { label: 'Paid', tone: 'text-ok' },
+export const REPORT_STATUS: Record<ReportStatus, { label: string; tone: Tone }> = {
+  open: { label: 'Open', tone: 'active' },
+  closed: { label: 'Closed', tone: 'ok' },
+  submitted: { label: 'Submitted', tone: 'none' },
+  in_approval: { label: 'With the approver', tone: 'none' },
+  approved: { label: 'Approved', tone: 'ok' },
+  settled: { label: 'Paid', tone: 'ok' },
 };
 
 /** What a report is called: its trips, or its local expenses when it has no trip. */
