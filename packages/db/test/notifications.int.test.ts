@@ -1,6 +1,6 @@
 import { checkPushSubscription, newId, NOTABLE_ACTIONS } from '@expensewise/domain';
 import { readFileSync } from 'node:fs';
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { appendAuditEvent } from '../src/audit.ts';
 import { withMember, withOrg } from '../src/client.ts';
@@ -186,8 +186,13 @@ describe('allowing notifications on a device (FR-PLT-12, ADR-0053)', () => {
       ),
       /own_records: as owner, this member may not change that push_subscriptions row/,
     );
+    // In the order they were written: a query without an order may return rows in any.
     const trail = await withOrg(app.db, w.org.orgId, (tx) =>
-      tx.select().from(auditEvents).where(eq(auditEvents.entityId, w.alex.id)),
+      tx
+        .select()
+        .from(auditEvents)
+        .where(eq(auditEvents.entityId, w.alex.id))
+        .orderBy(asc(auditEvents.sequence)),
     );
     expect(trail.map((e) => [e.action, e.payload])).toEqual([
       ['push_subscription.added', { service: 'web.push.apple.com', replaced: 0 }],
