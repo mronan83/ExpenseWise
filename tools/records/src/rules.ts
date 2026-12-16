@@ -634,7 +634,17 @@ export const RULES: readonly Rule[] = [
     name: 'How a sheet or a surface settles',
     value:
       'a spring with no bounce (damping ratio 1), settling in about 0.35 s (its response); a little bounce (0.8) only after a flick',
-    decided: { by: 'claude' },
-    note: 'From Apple’s Designing Fluid Interfaces talk. The code keeps it once #118 builds the motion; your iPhone check signs it off (Q65).',
+    decided: { by: 'claude', source: 'ADR-0055' },
+    code: { file: 'apps/web/app/ui/motion.ts', constant: 'SPRING_RESPONSE', literal: '0.35' },
+    note: 'From Apple’s Designing Fluid Interfaces talk. The Capture sheet moves with it in #119; your iPhone check signs it off (Q65).',
+  },
+  {
+    id: 'R-LARGEST-TEXT',
+    name: 'The largest text size every screen must fit',
+    value:
+      '23 px body text: iOS’s largest text size before the accessibility sizes, against 17 px as standard',
+    decided: { by: 'claude', source: 'ADR-0055' },
+    code: { file: 'apps/web/e2e/signed-in.spec.ts', constant: 'LARGEST_TEXT_PX', literal: '23' },
+    note: 'The accessibility sizes go further, to about three times standard; a screen there scrolls more, and is checked by hand.',
   },
 ];

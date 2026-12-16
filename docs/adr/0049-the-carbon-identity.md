@@ -2,7 +2,7 @@
 
 ExpenseWise has one identity, Carbon. Its mark is a receipt whose torn edge is a W, on carbon-copy blue. It is set in IBM Plex, served with the app. Its colors are paper, ink and carbon, each text color at AA or better in light and dark. Its tab bar has icons drawn on the mark's grid, and it has app icons for every platform. The name stays.
 
-- **Status:** Accepted (decided by product owner, Oct 9: direction A, keep the name, not to be sold)
+- **Status:** Accepted (decided by product owner, Oct 9: direction A, keep the name, not to be sold). Amended by [ADR-0055](0055-type-that-follows-the-phone-and-a-spring-of-our-own.md): the type scale, with a line height, letter spacing and title size for each step
 - **Date:** 2026-10-09
 - **Deciders:** Product owner; Claude (principal architect), for the design
 - **Decision register:** D-51

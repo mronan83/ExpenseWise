@@ -636,6 +636,7 @@ export const BACKLOG: readonly BacklogItem[] = [
     blocker: { kind: 'none', note: 'The shared parts it builds on are in (#117)' },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-09', 'NFR-UX-10', 'NFR-UX-11'],
+    done: { date: '2026-12-16', in: 'PR #112' },
   },
   {
     num: 119,
@@ -647,7 +648,10 @@ export const BACKLOG: readonly BacklogItem[] = [
     priority: 'P2',
     effort: 'L',
     severity: 'Low',
-    blocker: { kind: 'items', items: [118] },
+    blocker: {
+      kind: 'none',
+      note: 'The type scale, surfaces and spring values it builds on are in (#118)',
+    },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-09', 'NFR-UX-10'],
   },

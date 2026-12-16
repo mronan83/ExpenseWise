@@ -1663,7 +1663,7 @@ export const OPERATIONS_STORIES: readonly Story[] = [
     want: 'what matters most on a screen to be the largest and clearest, in the brand’s type',
     soThat: 'I can tell at a glance what a screen is and what needs me',
     requirements: ['NFR-UX-11'],
-    status: 'Planned',
+    status: 'Delivered',
     criteria: [
       {
         id: 'AC1',
@@ -1671,7 +1671,10 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'it opens',
         then: 'its title, sections, rows and notes each take their place in one type scale, in IBM Plex, with figures lined up',
         decided: { by: 'owner', source: 'Q63' },
-        checks: [],
+        checks: [
+          'e2e/shell › sets every screen in IBM Plex Sans, with figures in tabular numerals',
+          'e2e/shell › sets each step of the type scale with its own line height and letter spacing, tighter as it grows',
+        ],
       },
       {
         id: 'AC2',
@@ -1679,7 +1682,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'it is shown',
         then: 'its letter spacing and line height suit that size, closer together as text grows',
         decided: { by: 'owner', source: 'Q63' },
-        checks: [],
+        checks: [
+          'e2e/shell › sets each step of the type scale with its own line height and letter spacing, tighter as it grows',
+        ],
       },
       {
         id: 'AC3',
@@ -1687,10 +1692,11 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'any signed-in screen opens',
         then: 'the text grows with it, and nothing overlaps, is cut off or scrolls sideways',
         decided: { by: 'blueprint', source: 'design §5.4' },
-        checks: [],
+        checks: ['e2e/signed-in'],
+        rules: ['R-LARGEST-TEXT'],
       },
     ],
-    note: 'Your answer to Q63, to come in #118 and #122.',
+    note: 'Your answer to Q63, built in PR #112 (#118, ADR-0055). The scale’s values and following the iPhone’s text size are Claude’s, for your iPhone check to confirm.',
   },
   {
     id: 'US-UX-11',
