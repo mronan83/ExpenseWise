@@ -99,8 +99,8 @@ export function ItemizedLines({ expense, onSaved }: { expense: ExpenseDetail; on
       </div>
       {line.share && line.claimed ? (
         <p className="text-xs text-ink-2">
-          With <Money value={line.share} /> of {purchases.length > 0 ? 'its purchase’s' : 'the'}{' '}
-          tax, tip and fees: <Money value={line.claimed} />
+          With {formatMoney(line.share)} of {purchases.length > 0 ? 'its purchase’s' : 'the'} tax,
+          tip and fees: {formatMoney(line.claimed)}
         </p>
       ) : null}
       {line.excluded ? (

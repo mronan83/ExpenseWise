@@ -645,10 +645,7 @@ function CardCharges({
       </ul>
       {shown ? (
         <p className={makesIt === false ? 'text-warn' : 'text-ink-2'}>
-          Together{' '}
-          <span className="font-semibold tabular-nums">
-            <Money value={shown} />
-          </span>
+          Together <span className="font-semibold tabular-nums">{formatMoney(shown)}</span>
           {makesIt === true
             ? ', the expense’s total.'
             : makesIt === false && expense.amount

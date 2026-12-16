@@ -599,10 +599,7 @@ function MatchForm({
             <span>
               {expenseText(e)}
               {e.charged ? (
-                <span className="text-ink-2">
-                  {' '}
-                  · <Money value={e.charged} /> already on its card
-                </span>
+                <span className="text-ink-2"> · {formatMoney(e.charged)} already on its card</span>
               ) : null}
             </span>
           </label>
