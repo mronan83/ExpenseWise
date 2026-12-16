@@ -56,7 +56,7 @@ export function ActionLink({ size = 'xs', className, ...props }: ActionLinkProps
 export function BackLink({ href, children }: { href: string; children: string }) {
   return (
     <ActionLink href={href} size="sm">
-      ← {children}
+      {`← ${children}`}
     </ActionLink>
   );
 }
