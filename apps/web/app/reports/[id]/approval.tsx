@@ -6,13 +6,14 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { checkLabel, type Approval, type ReviewedExpense } from '../../../lib/approval';
 import { formatMoney } from '../../../lib/receipts';
+import { Button, Card, Field, inputClass, Money, toneClass } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
     ? [error.message, error.detail].filter(Boolean).join('. ')
     : 'Something went wrong. Try again.';
 
-const field = 'rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
+const field = inputClass;
 
 /** Where a report's approval stands, in a sentence. */
 function standing(a: Approval): string | null {
@@ -117,11 +118,11 @@ export function ApprovalPanel({
         <p className="text-xs text-ink-2">{approval.member}’s report.</p>
       ) : null}
 
-      <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+      <Card variant="list" as="ul">
         {approval.expenses.map((e) => (
           <ExpenseCheck key={e.id} expense={e} />
         ))}
-      </ul>
+      </Card>
 
       {approval.why ? <p className="text-sm text-ink-2">{approval.why.detail}</p> : null}
       {approval.secondFactor === 'needed' ? (
@@ -135,7 +136,7 @@ export function ApprovalPanel({
 
       {approval.can.submit ? (
         confirming ? (
-          <div className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm">
+          <Card variant="compact" as="div">
             <p>
               {approval.selfAttests
                 ? 'You’re the only one here, so you approve it yourself next; the audit trail says so.'
@@ -143,54 +144,40 @@ export function ApprovalPanel({
               Its expenses can’t change while it waits.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button
+              <Button
                 type="button"
                 onClick={() => void act('submit', undefined, 'Submitted.')}
                 disabled={busy}
-                className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
               >
                 {busy ? 'Submitting…' : 'Submit it'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-              >
+              </Button>
+              <Button variant="secondary" type="button" onClick={() => setConfirming(false)}>
                 Cancel
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         ) : (
           <div>
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink"
-            >
+            <Button type="button" onClick={() => setConfirming(true)}>
               Submit for approval
-            </button>
+            </Button>
           </div>
         )
       ) : null}
 
       {deciding && !returning ? (
         <div className="flex flex-wrap gap-3">
-          <button
+          <Button
             type="button"
             onClick={() => void act('approve', undefined, 'Approved.')}
             disabled={busy || !approval.can.approve}
-            className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
           >
             {busy ? 'Working…' : 'Approve'}
-          </button>
+          </Button>
           {approval.can.return ? (
-            <button
-              type="button"
-              onClick={() => setReturning(true)}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-            >
+            <Button variant="secondary" type="button" onClick={() => setReturning(true)}>
               Return it
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -229,17 +216,13 @@ function ExpenseCheck({ expense: e }: { expense: ReviewedExpense }) {
         </span>
         {e.receipt?.amount && e.check.state !== 'matches' ? (
           <span className="text-right text-xs whitespace-nowrap text-ink-2">
-            receipt {formatMoney(e.receipt.amount)}
+            receipt <Money value={e.receipt.amount} />
           </span>
         ) : (
           <span />
         )}
       </div>
-      <p
-        className={`text-xs font-semibold ${label.tone === 'warn' ? 'text-warn' : label.tone === 'ok' ? 'text-ok' : 'text-ink-2'}`}
-      >
-        {label.text}
-      </p>
+      <p className={`text-xs font-semibold ${toneClass(label.tone)}`}>{label.text}</p>
       {e.claimReason ? (
         <p className="text-xs break-words text-ink-2">Why less: {e.claimReason}</p>
       ) : null}
@@ -288,11 +271,8 @@ function ReturnForm({
 
   const missingReason = Object.values(chosen).some((r) => r.trim() === '');
   return (
-    <form
-      onSubmit={submit}
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
-      <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+    <Card variant="compact" as="form" onSubmit={submit}>
+      <Field>
         Why it goes back, for {approval.member} to read
         <textarea
           name="comment"
@@ -303,7 +283,7 @@ function ReturnForm({
           required
           className={field}
         />
-      </label>
+      </Field>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-xs font-semibold text-ink">
           Reject an expense, if any. The whole report goes back either way.
@@ -352,21 +332,13 @@ function ReturnForm({
         })}
       </fieldset>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={busy || comment.trim() === '' || missingReason}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy || comment.trim() === '' || missingReason}>
           {busy ? 'Returning…' : 'Return the report'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-        >
+        </Button>
+        <Button variant="secondary" type="button" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
-    </form>
+    </Card>
   );
 }

@@ -51,6 +51,19 @@ import { ItemizedLines, SplitParts } from './itemized';
 import { Refund } from './refund';
 import { WhoPaid } from './who-paid';
 import { RefreshButton } from '../../refresh';
+import {
+  BackLink,
+  Button,
+  Card,
+  Field,
+  inputClass,
+  Money,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  StatusText,
+  Title,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -95,18 +108,16 @@ export default function ExpensePage() {
   const refund = (expense?.amount?.amountMinor ?? 0) < 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
-        <Link href="/expenses" className="tap text-sm font-semibold text-carbon">
-          ← Expenses
-        </Link>
+    <Screen>
+      <ScreenHeader>
+        <BackLink href="/expenses">Expenses</BackLink>
         <span className="flex items-baseline gap-3">
           <HistoryLink entityType="expense" entityId={id} />
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">{expense?.merchant ?? 'Expense'}</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>{expense?.merchant ?? 'Expense'}</Title>
         {expense ? <Travel journey={expense.journey} stay={expense.stay} /> : null}
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
@@ -210,8 +221,8 @@ export default function ExpensePage() {
             <Proof expense={expense} />
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -247,9 +258,9 @@ function Verdict({ expense }: { expense: ExpenseDetail }) {
   return (
     <p role="status" className="rounded-xl border border-rule bg-sheet px-4 py-3 text-sm">
       {/* "Reading…" already ends the sentence. */}
-      <span className={`font-semibold ${status.tone}`}>
+      <StatusText tone={status.tone} className="font-semibold">
         {label.endsWith('…') ? label : `${label}.`}
-      </span>{' '}
+      </StatusText>{' '}
       {text}
     </p>
   );
@@ -338,23 +349,20 @@ function Claim({
   }
 
   const input = (field: keyof Draft, extra: Record<string, string | number> = {}) => (
-    <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+    <Field>
       {LABELS[field]}
       <input
         name={field}
         value={draft[field]}
         onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
-        className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+        className={inputClass}
         {...extra}
       />
-    </label>
+    </Field>
   );
 
   return (
-    <section
-      aria-labelledby="claim-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="claim-title">
       <h2 id="claim-title" className="text-base font-semibold">
         This expense
       </h2>
@@ -381,13 +389,13 @@ function Claim({
               {input('city', { maxLength: 100, autoComplete: 'off' })}
               {input('region', { maxLength: 100, autoComplete: 'off' })}
             </div>
-            <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+            <Field>
               {LABELS.timeZone}
               <select
                 name="timeZone"
                 value={draft.timeZone}
                 onChange={(e) => setDraft({ ...draft, timeZone: e.target.value })}
-                className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+                className={inputClass}
               >
                 <option value="">Work it out from the place</option>
                 {timeZones(expense.timeZone).map((zone) => (
@@ -396,7 +404,7 @@ function Claim({
                   </option>
                 ))}
               </select>
-            </label>
+            </Field>
           </fieldset>
           {/* Only while Journeys and stays is on: the expense then carries both. */}
           {expense.journey && expense.stay ? (
@@ -415,24 +423,20 @@ function Claim({
             </fieldset>
           ) : null}
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy}>
               {busy ? 'Saving…' : 'Save'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => {
                 setEditing(false);
                 setDraft(draftOf(expense));
                 setError(null);
               }}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       ) : (
@@ -466,13 +470,9 @@ function Claim({
           </dl>
           {expense.editable && expense.source !== 'mileage' ? (
             <div>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-              >
+              <Button variant="secondary" type="button" onClick={() => setEditing(true)}>
                 Edit
-              </button>
+              </Button>
             </div>
           ) : null}
         </>
@@ -482,7 +482,7 @@ function Claim({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -523,10 +523,7 @@ function Drive({
     return <RouteDriveDetails expense={expense} onSaved={onSaved} />;
   }
   return (
-    <section
-      aria-labelledby="drive-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="drive-title">
       <h2 id="drive-title" className="text-base font-semibold">
         This drive
       </h2>
@@ -573,13 +570,9 @@ function Drive({
           </dl>
           {expense.editable ? (
             <div>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-              >
+              <Button variant="secondary" type="button" onClick={() => setEditing(true)}>
                 Change the drive
-              </button>
+              </Button>
             </div>
           ) : null}
         </>
@@ -589,7 +582,7 @@ function Drive({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -634,7 +627,9 @@ function CardCharges({
           return (
             <li key={charge.id} className="flex flex-col gap-1">
               <p>
-                <span className="font-semibold tabular-nums">{formatMoney(charge.amount)}</span>{' '}
+                <span className="font-semibold tabular-nums">
+                  <Money value={charge.amount} />
+                </span>{' '}
                 charged to your card{onCard} on {showDate(charge.date)}, as {charge.merchant}.{' '}
                 {charge.matchedBy === 'auto' ? 'Matched on its own.' : 'Matched by you.'}
               </p>
@@ -650,7 +645,10 @@ function CardCharges({
       </ul>
       {shown ? (
         <p className={makesIt === false ? 'text-warn' : 'text-ink-2'}>
-          Together <span className="font-semibold tabular-nums">{formatMoney(shown)}</span>
+          Together{' '}
+          <span className="font-semibold tabular-nums">
+            <Money value={shown} />
+          </span>
           {makesIt === true
             ? ', the expense’s total.'
             : makesIt === false && expense.amount
@@ -660,8 +658,8 @@ function CardCharges({
       ) : null}
       {abroad && expense.amount ? (
         <p className="text-ink-2">
-          It claims {formatMoney(expense.amount)}, which its report converts at its purchase date’s
-          reference rate, not at your card’s rate.
+          It claims <Money value={expense.amount} />, which its report converts at its purchase
+          date’s reference rate, not at your card’s rate.
         </p>
       ) : null}
     </section>
@@ -710,15 +708,14 @@ function Proof({ expense }: { expense: ExpenseDetail }) {
     ...(differs.has('checkIn') || differs.has('checkOut') ? ['stay'] : []),
   ];
   return (
-    <section
-      aria-labelledby="proof-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="proof-title">
       <h2 id="proof-title" className="text-base font-semibold">
         Its receipt
       </h2>
       <p className="text-xs text-ink-2">
-        <span className={`font-semibold ${status.tone}`}>{status.label}</span>
+        <StatusText tone={status.tone} className="font-semibold">
+          {status.label}
+        </StatusText>
         {proof.confirmedBy
           ? ` · confirmed by ${proof.confirmedBy}`
           : proof.status === 'needs_review'
@@ -758,7 +755,7 @@ function Proof({ expense }: { expense: ExpenseDetail }) {
       >
         Open the receipt
       </Link>
-    </section>
+    </Card>
   );
 }
 
@@ -865,14 +862,14 @@ function CategoryChoice({
           }}
           className="flex flex-col gap-3"
         >
-          <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+          <Field>
             Category
             <select
               name="categoryId"
               value={categoryId}
               onChange={(e) => pickCategory(e.target.value)}
               required
-              className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+              className={inputClass}
             >
               <option value="">Choose a category</option>
               {catalog.categories
@@ -883,8 +880,8 @@ function CategoryChoice({
                   </option>
                 ))}
             </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+          </Field>
+          <Field>
             Type
             <select
               name="typeId"
@@ -901,54 +898,44 @@ function CategoryChoice({
                 </option>
               ))}
             </select>
-          </label>
+          </Field>
           {category && offered.length === 0 ? (
             <p className="text-xs text-warn">This category allows no type in use yet.</p>
           ) : null}
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy || !categoryId || !typeId}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy || !categoryId || !typeId}>
               {busy ? 'Saving…' : 'Save'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => {
                 setCatalog(null);
                 setError(null);
               }}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       ) : changeable ? (
         <div className="flex flex-wrap gap-3">
           {shown.state === 'suggested' && shown.category && shown.type ? (
-            <button
+            <Button
               type="button"
               disabled={busy}
               onClick={() => void save({ categoryId: shown.category!.id, typeId: shown.type!.id })}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
             >
               Use this
-            </button>
+            </Button>
           ) : null}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void open()}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
-          >
+          <Button variant="secondary" type="button" disabled={busy} onClick={() => void open()}>
             {shown.state === 'confirmed'
               ? 'Change'
               : shown.state === 'suggested'
                 ? 'Choose another'
                 : 'Choose'}
-          </button>
+          </Button>
         </div>
       ) : null}
       {error ? (
@@ -1051,10 +1038,7 @@ function TripChoice({
   }
 
   return (
-    <section
-      aria-labelledby="trip-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="trip-title">
       <h2 id="trip-title" className="text-base font-semibold">
         Trip
       </h2>
@@ -1074,13 +1058,13 @@ function TripChoice({
       ) : null}
       {trips ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+          <Field>
             Put it on
             <select
               name="trip"
               value={choice}
               onChange={(e) => setChoice(e.target.value)}
-              className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+              className={inputClass}
             >
               <option value="date">The trip its date falls in</option>
               <option value="none">No trip</option>
@@ -1090,37 +1074,28 @@ function TripChoice({
                 </option>
               ))}
             </select>
-          </label>
+          </Field>
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy}>
               {busy ? 'Moving…' : 'Move it'}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => {
                 setTrips(null);
                 setError(null);
               }}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       ) : movable ? (
         <div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void open()}
-            className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
-          >
+          <Button variant="secondary" type="button" disabled={busy} onClick={() => void open()}>
             Change trip
-          </button>
+          </Button>
         </div>
       ) : null}
       {error ? (
@@ -1128,7 +1103,7 @@ function TripChoice({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -1206,7 +1181,7 @@ function ClaimLess({
       )}
       {asked && editing ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+          <Field>
             Why it claims less, such as a personal item left out
             <textarea
               name="claimReason"
@@ -1215,29 +1190,25 @@ function ClaimLess({
               maxLength={APPROVAL_NOTE_MAX}
               rows={2}
               required
-              className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+              className={inputClass}
             />
-          </label>
+          </Field>
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy || text.trim() === ''}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy || text.trim() === ''}>
               {busy ? 'Saving…' : 'Save the reason'}
-            </button>
+            </Button>
             {claim.reason ? (
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 onClick={() => {
                   setEditing(false);
                   setText(claim.reason ?? '');
                   setError(null);
                 }}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
               >
                 Cancel
-              </button>
+              </Button>
             ) : null}
           </div>
         </form>
@@ -1246,13 +1217,9 @@ function ClaimLess({
           <p className="break-words">{claim.reason}</p>
           {expense.editable ? (
             <div>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-              >
+              <Button variant="secondary" type="button" onClick={() => setEditing(true)}>
                 Change the reason
-              </button>
+              </Button>
             </div>
           ) : null}
         </>
@@ -1304,7 +1271,7 @@ function Justification({
       </h2>
       {editing ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+          <Field>
             It’s a local expense, on no trip, so its report needs a reason
             <textarea
               name="justification"
@@ -1313,29 +1280,25 @@ function Justification({
               maxLength={JUSTIFICATION_MAX}
               rows={3}
               required
-              className="rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
+              className={inputClass}
             />
-          </label>
+          </Field>
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy || text.trim() === ''}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy || text.trim() === ''}>
               {busy ? 'Saving…' : 'Save the reason'}
-            </button>
+            </Button>
             {expense.justification ? (
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 onClick={() => {
                   setEditing(false);
                   setText(expense.justification ?? '');
                   setError(null);
                 }}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
               >
                 Cancel
-              </button>
+              </Button>
             ) : null}
           </div>
         </form>
@@ -1346,13 +1309,9 @@ function Justification({
           </p>
           {expense.editable ? (
             <div>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-              >
+              <Button variant="secondary" type="button" onClick={() => setEditing(true)}>
                 {expense.justification ? 'Change the reason' : 'Add a reason'}
-              </button>
+              </Button>
             </div>
           ) : null}
         </>

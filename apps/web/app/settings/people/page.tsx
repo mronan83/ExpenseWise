@@ -20,6 +20,18 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import {
+  Button,
+  Card,
+  Field,
+  ListRow,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  selectClass,
+  Title,
+  toneClass,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -169,13 +181,13 @@ export default function PeoplePage() {
     const lost = a.chosen && !a.choices.some((c) => c.id === a.chosen!.id) ? a.chosen : null;
     return (
       <span className="flex flex-col gap-1">
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <Field size="regular">
           Who approves {whose(person)} reports
           <select
             value={a.chosen?.id ?? ''}
             disabled={busy}
             onChange={(e) => chooseApprover(person, e.target.value)}
-            className="min-h-11 rounded-lg border border-rule bg-paper px-3 text-base text-ink"
+            className={selectClass}
           >
             <option value="">Automatic</option>
             {a.choices.map((c) => (
@@ -190,7 +202,7 @@ export default function PeoplePage() {
               </option>
             ) : null}
           </select>
-        </label>
+        </Field>
         {note ? (
           <span className={`text-xs ${note.warn ? 'text-warn' : 'text-ink-2'}`}>{note.text}</span>
         ) : null}
@@ -199,16 +211,16 @@ export default function PeoplePage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/people" />
-        <h1 className="text-2xl font-bold">People</h1>
+        <Title>People</Title>
         <p className="text-sm text-ink-2">
           Invite someone with a link and a role. Each person sees and changes their own receipts,
           expenses and trips. Owners, finance admins and auditors can also open everyone&apos;s; an
@@ -231,10 +243,7 @@ export default function PeoplePage() {
         ) : null}
         {load.state === 'ready' ? (
           <>
-            <section
-              aria-labelledby="people-title"
-              className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-            >
+            <Card variant="roomy" aria-labelledby="people-title">
               <h2 id="people-title" className="font-semibold">
                 In your organization
               </h2>
@@ -247,7 +256,7 @@ export default function PeoplePage() {
               ) : null}
               <ul className="flex flex-col divide-y divide-rule">
                 {active.map((p) => (
-                  <li key={p.id} className="flex flex-col gap-2 py-3">
+                  <ListRow variant="plain" key={p.id}>
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm font-medium">
                         {p.name}
@@ -263,7 +272,7 @@ export default function PeoplePage() {
                         value={p.role}
                         disabled={busy}
                         onChange={(e) => changeRole(p, e.target.value as Role)}
-                        className="min-h-11 rounded-lg border border-rule bg-paper px-3 text-base text-ink"
+                        className={selectClass}
                       >
                         {ROLES.map((r) => (
                           <option key={r.role} value={r.role}>
@@ -308,7 +317,7 @@ export default function PeoplePage() {
                       </span>
                     ) : null}
                     {approvalOn && p.approver ? approverChoice(p, p.approver) : null}
-                  </li>
+                  </ListRow>
                 ))}
               </ul>
               {gone.length > 0 ? (
@@ -324,12 +333,9 @@ export default function PeoplePage() {
                   </ul>
                 </>
               ) : null}
-            </section>
+            </Card>
 
-            <section
-              aria-labelledby="invite-title"
-              className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-            >
+            <Card variant="roomy" aria-labelledby="invite-title">
               <h2 id="invite-title" className="font-semibold">
                 Invite someone
               </h2>
@@ -343,20 +349,16 @@ export default function PeoplePage() {
                 <li>They sign in and open the link within 7 days. It works once.</li>
               </ol>
               <form onSubmit={invite} className="flex flex-col gap-3">
-                <label className="flex flex-col gap-1 text-sm font-medium">
+                <Field size="regular">
                   Role
-                  <select
-                    name="role"
-                    defaultValue="member"
-                    className="min-h-11 rounded-lg border border-rule bg-paper px-3 text-base text-ink"
-                  >
+                  <select name="role" defaultValue="member" className={selectClass}>
                     {ROLES.map((r) => (
                       <option key={r.role} value={r.role}>
                         {r.name}
                       </option>
                     ))}
                   </select>
-                </label>
+                </Field>
                 <details className="text-sm">
                   <summary className="tap cursor-pointer font-medium">
                     What each role can do
@@ -370,7 +372,7 @@ export default function PeoplePage() {
                     ))}
                   </dl>
                 </details>
-                <label className="flex flex-col gap-1 text-sm font-medium">
+                <Field size="regular">
                   Who it is for (optional)
                   <input
                     name="label"
@@ -378,18 +380,14 @@ export default function PeoplePage() {
                     autoComplete="off"
                     className="rounded-lg border border-rule bg-paper px-3 py-2 text-base"
                   />
-                </label>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                >
+                </Field>
+                <Button type="submit" disabled={busy}>
                   {busy ? 'Working…' : 'Make a link'}
-                </button>
+                </Button>
               </form>
               {link ? (
                 <div className="flex flex-col gap-2 rounded-lg border border-rule p-3">
-                  <label className="flex flex-col gap-1 text-sm font-medium">
+                  <Field size="regular">
                     Link for a new {roleName(link.role).toLowerCase()}
                     <input
                       readOnly
@@ -397,7 +395,7 @@ export default function PeoplePage() {
                       onFocus={(e) => e.currentTarget.select()}
                       className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-xs"
                     />
-                  </label>
+                  </Field>
                   <button
                     type="button"
                     onClick={() => void copy(link.url)}
@@ -411,13 +409,10 @@ export default function PeoplePage() {
                   </p>
                 </div>
               ) : null}
-            </section>
+            </Card>
 
             {load.invites.length > 0 ? (
-              <section
-                aria-labelledby="links-title"
-                className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-              >
+              <Card variant="roomy" aria-labelledby="links-title">
                 <h2 id="links-title" className="font-semibold">
                   Links not used yet
                 </h2>
@@ -446,17 +441,14 @@ export default function PeoplePage() {
                     </li>
                   ))}
                 </ul>
-              </section>
+              </Card>
             ) : null}
           </>
         ) : null}
-        <p
-          role="status"
-          className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-        >
+        <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
           {message?.text}
         </p>
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import type { ExpenseDetail, RefundCandidate, RefundLink } from '../../../lib/expenses';
 import { formatMoney } from '../../../lib/receipts';
+import { Card, Money } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -71,11 +72,7 @@ export function Refund({
   }
 
   return (
-    <section
-      id="refund"
-      aria-labelledby="refund-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" id="refund" aria-labelledby="refund-title">
       <h2 id="refund-title" className="text-base font-semibold">
         {isRefund ? 'Refund' : 'Refunds'}
       </h2>
@@ -150,7 +147,7 @@ export function Refund({
                     <span className="block font-semibold">{linkLine(c)}</span>
                     {c.left && c.amount && c.left.amountMinor !== c.amount.amountMinor ? (
                       <span className="block text-xs text-ink-2">
-                        {formatMoney(c.left)} left to give back
+                        <Money value={c.left} /> left to give back
                       </span>
                     ) : null}
                   </span>
@@ -174,6 +171,6 @@ export function Refund({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }

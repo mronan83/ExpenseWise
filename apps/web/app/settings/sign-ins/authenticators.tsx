@@ -22,6 +22,7 @@ import {
   type Enrollment,
 } from '../../../lib/second-factor';
 import { CodeField } from '../../second-factor';
+import { Button, Card, Field, toneClass } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -135,10 +136,7 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
     });
 
   return (
-    <section
-      aria-labelledby="authenticators-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-    >
+    <Card variant="roomy" aria-labelledby="authenticators-title">
       <h2 id="authenticators-title" className="font-semibold">
         Authenticator apps
       </h2>
@@ -208,27 +206,18 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
           <form onSubmit={finish} className="flex flex-col gap-3">
             <CodeField label="Code from the app" />
             <div className="flex flex-wrap gap-2">
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-              >
+              <Button type="submit" disabled={busy}>
                 {busy ? 'Checking…' : 'Add it'}
-              </button>
-              <button
-                type="button"
-                onClick={cancel}
-                disabled={busy}
-                className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
-              >
+              </Button>
+              <Button variant="secondary" type="button" onClick={cancel} disabled={busy}>
                 Cancel
-              </button>
+              </Button>
             </div>
           </form>
         </div>
       ) : offer.canAdd ? (
         <form onSubmit={start} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <Field size="regular">
             Name it
             <input
               name="name"
@@ -238,26 +227,19 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
               }
               className="rounded-lg border border-rule bg-paper px-3 py-2 text-base"
             />
-          </label>
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-          >
+          </Field>
+          <Button type="submit" disabled={busy}>
             {busy ? 'Working…' : 'Add an authenticator app'}
-          </button>
+          </Button>
         </form>
       ) : load.apps.length >= MAX_AUTHENTICATORS ? (
         <p className="text-sm text-ink-2">
           You have {MAX_AUTHENTICATORS}, as many as you can. Remove one to add another.
         </p>
       ) : null}
-      <p
-        role="status"
-        className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-      >
+      <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
         {message?.text}
       </p>
-    </section>
+    </Card>
   );
 }

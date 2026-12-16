@@ -18,6 +18,7 @@ import {
   type SavedRoute,
 } from '../../lib/route-mileage';
 import { RouteForm } from './route-form';
+import { Button, Card, Field } from '../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -97,10 +98,7 @@ export function RouteDriveDetails({
   const changeable = expense.editable || expense.status === 'processing';
   const count = route?.stops.length ?? 0;
   return (
-    <section
-      aria-labelledby="drive-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
+    <Card variant="compact" aria-labelledby="drive-title">
       <h2 id="drive-title" className="text-base font-semibold">
         This drive
       </h2>
@@ -217,16 +215,13 @@ export function RouteDriveDetails({
               {changeable ? (
                 <div className="flex flex-wrap gap-2">
                   {route.status !== 'measuring' ? (
-                    <button
-                      type="button"
-                      onClick={() => setEditing('miles')}
-                      className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-                    >
+                    <Button variant="secondary" type="button" onClick={() => setEditing('miles')}>
                       {route.status === 'measured' ? 'Change the miles' : 'Enter the miles by hand'}
-                    </button>
+                    </Button>
                   ) : null}
                   {route.status === 'failed' ? (
-                    <button
+                    <Button
+                      variant="secondary"
                       type="button"
                       onClick={() =>
                         void api<RouteDrive>(`/v1/mileage/${expense.id}/route`, {
@@ -236,31 +231,26 @@ export function RouteDriveDetails({
                           }),
                         }).then(saved, (e: unknown) => setError(describeError(e)))
                       }
-                      className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
                     >
                       Measure again
-                    </button>
+                    </Button>
                   ) : null}
-                  <button
-                    type="button"
-                    onClick={() => setEditing('stops')}
-                    className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-                  >
+                  <Button variant="secondary" type="button" onClick={() => setEditing('stops')}>
                     Change the drive
-                  </button>
+                  </Button>
                 </div>
               ) : null}
               <div className="flex flex-wrap items-center gap-2">
-                <button
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => {
                     setSavedAs(null);
                     setEditing('route');
                   }}
-                  className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
                 >
                   Save as a route
-                </button>
+                </Button>
                 {savedAs ? (
                   <p role="status" className="text-sm text-ok">
                     Saved as {savedAs}. Choose it under Start from a saved route next time.
@@ -287,7 +277,7 @@ export function RouteDriveDetails({
           {error}
         </p>
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -332,7 +322,7 @@ function SaveAsRoute({
 
   return (
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-      <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2">
+      <Field className="min-w-0">
         Route name
         <input
           name="routeName"
@@ -343,25 +333,17 @@ function SaveAsRoute({
           onChange={(e) => setName(e.target.value)}
           className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
         />
-      </label>
+      </Field>
       <p className="text-xs text-ink-2">
         Its stops and round trip are saved with it, to fill in a drive you log from it. Only yours.
       </p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : 'Save the route'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-        >
+        </Button>
+        <Button variant="secondary" type="button" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
       {error ? (
         <p role="alert" className="text-sm text-warn">
@@ -446,20 +428,12 @@ function MilesForm({
         </label>
       )}
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy}>
           {busy ? 'Saving…' : 'Save the miles'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-        >
+        </Button>
+        <Button variant="secondary" type="button" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
       {error ? (
         <p role="alert" className="text-sm text-warn">

@@ -9,6 +9,16 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import {
+  Button,
+  Card,
+  ListRow,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  Title,
+  toneClass,
+} from '../../ui';
 
 /** One AI model, as Settings › AI models shows it (FR-INT-16). */
 interface AiModel {
@@ -175,16 +185,16 @@ export default function AiModelsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/ai-models" />
-        <h1 className="text-2xl font-bold">AI models</h1>
+        <Title>AI models</Title>
         <p className="text-sm text-ink-2">
           One model, the primary, reads every receipt and card statement, and one confident reading
           makes a receipt Ready. The others you switch on are back-ups: each reads only when the
@@ -217,14 +227,11 @@ export default function AiModelsPage() {
             onUndo={() => change(() => draftOf(load.settings))}
           />
         ) : null}
-        <p
-          role="status"
-          className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-        >
+        <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
           {message?.text}
         </p>
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -253,10 +260,7 @@ function Models({
   // Back-ups are numbered in the order they are tried, as saved.
   const backups = settings.models.filter((m) => m.reads === 'backup').map((m) => m.model);
   return (
-    <section
-      aria-labelledby="models-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-    >
+    <Card variant="roomy" aria-labelledby="models-title">
       <h2 id="models-title" className="font-semibold">
         {canChange ? 'Choose your models' : 'Your organization’s models'}
       </h2>
@@ -278,7 +282,7 @@ function Models({
           if (!m) return null;
           const switchable = canChange && (enabled || m.keyConfigured);
           return (
-            <li key={model} className="flex flex-col gap-2 py-3">
+            <ListRow variant="plain" key={model}>
               <div className="flex items-start justify-between gap-3">
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="text-sm font-medium">
@@ -345,20 +349,15 @@ function Models({
                   </button>
                 </div>
               ) : null}
-            </li>
+            </ListRow>
           );
         })}
       </ol>
       {canChange ? (
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={busy || !changed}
-            className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-          >
+          <Button type="button" onClick={onSave} disabled={busy || !changed}>
             {busy ? 'Saving…' : 'Save'}
-          </button>
+          </Button>
           {changed ? (
             <button
               type="button"
@@ -376,6 +375,6 @@ function Models({
           ? `Last changed ${showDate(settings.updatedAt)}. Every change is in the audit trail.`
           : 'These are the starting choices: nothing has been saved yet.'}
       </p>
-    </section>
+    </Card>
   );
 }

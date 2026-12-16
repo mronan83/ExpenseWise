@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { describeRate, type MileageRateChange, type MileageRates } from '../../../lib/mileage';
 import { localToday } from '../../../lib/trips';
+import { Button, Field, selectClass, toneClass } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -163,18 +164,18 @@ export function RateSection() {
                   The IRS business rate
                 </label>
               </fieldset>
-              <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+              <Field>
                 From
                 <input
                   type="date"
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
                   required
-                  className="min-h-11 rounded-lg border border-rule bg-paper px-3 text-base text-ink"
+                  className={selectClass}
                 />
-              </label>
+              </Field>
               {mode === 'own' ? (
-                <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+                <Field>
                   Rate a mile ({ready.homeCurrency})
                   <input
                     inputMode="decimal"
@@ -182,27 +183,24 @@ export function RateSection() {
                     onChange={(e) => setRate(e.target.value)}
                     placeholder="0.65"
                     required
-                    className="min-h-11 rounded-lg border border-rule bg-paper px-3 text-base text-ink"
+                    className={selectClass}
                   />
-                </label>
+                </Field>
               ) : null}
-              <button
+              <Button
+                className="self-start"
                 type="submit"
                 disabled={busy || !from || (mode === 'own' && !rate.trim())}
-                className="self-start rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
               >
                 {busy ? 'Saving…' : 'Save'}
-              </button>
+              </Button>
             </form>
           ) : (
             <p className="text-ink-2">Only an owner or a finance admin changes it.</p>
           )}
         </>
       ) : null}
-      <p
-        role="status"
-        className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-      >
+      <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
         {message?.text}
       </p>
     </section>

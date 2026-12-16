@@ -16,6 +16,7 @@ import { onAuthenticatorRequired, onNotLetIn, onStepUp } from '../lib/step-up';
 import { supabase } from '../lib/supabase';
 import { Wordmark } from './brand';
 import { RefreshButton } from './refresh';
+import { Button, Card, Field, Screen, ScreenHeader, ScreenMain, Title } from './ui';
 
 const explain = (error: unknown) =>
   error instanceof SecondFactorError ? error.message : 'Something went wrong. Try again.';
@@ -23,7 +24,7 @@ const explain = (error: unknown) =>
 /** The 6-digit code field, as authenticator apps and the phone's keyboard expect it. */
 export function CodeField({ label = 'Code' }: { label?: string }) {
   return (
-    <label className="flex flex-col gap-1 text-sm font-medium">
+    <Field size="regular">
       {label}
       <input
         name="code"
@@ -34,7 +35,7 @@ export function CodeField({ label = 'Code' }: { label?: string }) {
         maxLength={SECOND_FACTOR_CODE_LENGTH + 1}
         className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-base tracking-widest"
       />
-    </label>
+    </Field>
   );
 }
 
@@ -73,7 +74,7 @@ export function CodeForm({
   return (
     <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-3">
       {apps.length > 1 ? (
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <Field size="regular">
           Which authenticator app
           <select
             name="factor"
@@ -86,17 +87,13 @@ export function CodeForm({
               </option>
             ))}
           </select>
-        </label>
+        </Field>
       ) : null}
       <CodeField />
       <div className="flex flex-wrap gap-2">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy}>
           {busy ? 'Checking…' : 'Continue'}
-        </button>
+        </Button>
         {children}
       </div>
       <p role="alert" className="min-h-5 text-sm text-warn">
@@ -163,30 +160,20 @@ export function StepUpPrompt() {
     setAsked(null);
   };
   const cancel = (
-    <button
-      type="button"
-      onClick={() => finish(false)}
-      className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-    >
+    <Button variant="secondary" type="button" onClick={() => finish(false)}>
       Cancel
-    </button>
+    </Button>
   );
 
   return (
-    <div
-      data-step-up
-      className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]"
-    >
-      <header className="flex items-baseline justify-between py-3">
+    <Screen data-step-up>
+      <ScreenHeader>
         <Wordmark />
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">Enter your code to continue</h1>
-        <section
-          aria-labelledby="step-up-title"
-          className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-        >
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>Enter your code to continue</Title>
+        <Card variant="roomy" aria-labelledby="step-up-title">
           <h2 id="step-up-title" className="font-semibold">
             This needs your second factor
           </h2>
@@ -219,9 +206,9 @@ export function StepUpPrompt() {
               <div>{cancel}</div>
             </>
           ) : null}
-        </section>
-      </main>
-    </div>
+        </Card>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -266,11 +253,8 @@ export function AuthenticatorRequiredScreen() {
   }
 
   return (
-    <div
-      data-step-up
-      className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]"
-    >
-      <header className="flex items-baseline justify-between py-3">
+    <Screen data-step-up>
+      <ScreenHeader>
         <Wordmark />
         <span className="flex items-baseline gap-3">
           <button type="button" onClick={() => void signOut()} className="tap text-sm text-carbon">
@@ -278,13 +262,10 @@ export function AuthenticatorRequiredScreen() {
           </button>
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">This email needs its own authenticator</h1>
-        <section
-          aria-labelledby="held-email-title"
-          className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-        >
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>This email needs its own authenticator</Title>
+        <Card variant="roomy" aria-labelledby="held-email-title">
           <h2 id="held-email-title" className="font-semibold break-all">
             {held.email ?? 'The email you signed in with'}
           </h2>
@@ -313,9 +294,9 @@ export function AuthenticatorRequiredScreen() {
               Add one in Settings › Sign-ins
             </Link>
           </div>
-        </section>
-      </main>
-    </div>
+        </Card>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -358,20 +339,14 @@ export function NotLetInScreen() {
   }
 
   return (
-    <div
-      data-step-up
-      className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]"
-    >
-      <header className="flex items-baseline justify-between py-3">
+    <Screen data-step-up>
+      <ScreenHeader>
         <Wordmark />
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">This email isn’t let in to sign in</h1>
-        <section
-          aria-labelledby="not-let-in-title"
-          className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-        >
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>This email isn’t let in to sign in</Title>
+        <Card variant="roomy" aria-labelledby="not-let-in-title">
           <h2 id="not-let-in-title" className="font-semibold break-all">
             {refused.email ?? 'The email you signed in with'}
           </h2>
@@ -416,17 +391,13 @@ export function NotLetInScreen() {
             </>
           )}
           <div>
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink"
-            >
+            <Button type="button" onClick={() => void signOut()}>
               Sign out
-            </button>
+            </Button>
           </div>
-        </section>
-      </main>
-    </div>
+        </Card>
+      </ScreenMain>
+    </Screen>
   );
 }
 

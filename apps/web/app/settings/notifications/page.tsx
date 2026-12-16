@@ -15,6 +15,7 @@ import { supabase } from '../../../lib/supabase';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import { SettingsNav } from '../nav';
+import { Button, Card, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
 
 /** Whether this device gets notifications, or why it can't yet. */
 type Device =
@@ -139,16 +140,16 @@ export default function NotificationsPage() {
     });
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/notifications" />
-        <h1 className="text-2xl font-bold">Notifications</h1>
+        <Title>Notifications</Title>
         <p className="text-sm text-ink-2">
           Hear on your phone when a receipt you emailed is filed, something needs a look, or a
           report needs you. Each says what and where, never an amount, and opens what it is about.
@@ -169,10 +170,7 @@ export default function NotificationsPage() {
         ) : null}
         {ready ? (
           <>
-            <section
-              aria-labelledby="device-title"
-              className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-            >
+            <Card variant="roomy" aria-labelledby="device-title">
               <h2 id="device-title" className="font-semibold">
                 This device
               </h2>
@@ -182,36 +180,31 @@ export default function NotificationsPage() {
                   <p className="text-sm text-ink-2">
                     It gets no notifications yet. Your iPhone asks you once.
                   </p>
-                  <button
+                  <Button
+                    className="self-start"
                     type="button"
                     onClick={() => void allow()}
                     disabled={busy !== null}
-                    className="self-start rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
                   >
                     {busy === 'allow' ? 'Allowing…' : 'Allow notifications on this device'}
-                  </button>
+                  </Button>
                 </>
               ) : null}
               {device === 'on' ? (
                 <>
                   <p className="text-sm">It gets your notifications.</p>
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void test()}
-                      disabled={busy !== null}
-                      className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                    >
+                    <Button type="button" onClick={() => void test()} disabled={busy !== null}>
                       {busy === 'test' ? 'Sending…' : 'Send a test notification'}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="secondary"
                       type="button"
                       onClick={() => void stop()}
                       disabled={busy !== null}
-                      className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
                     >
                       {busy === 'stop' ? 'Stopping…' : 'Stop on this device'}
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : null}
@@ -225,7 +218,7 @@ export default function NotificationsPage() {
                     : `${ready.devices} of your devices get notifications.`}
                 </p>
               ) : null}
-            </section>
+            </Card>
             <section
               aria-labelledby="kinds-title"
               className="flex flex-col rounded-xl border border-rule bg-sheet p-5"
@@ -256,13 +249,10 @@ export default function NotificationsPage() {
             </section>
           </>
         ) : null}
-        <p
-          role="status"
-          className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-        >
+        <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
           {message?.text}
         </p>
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }

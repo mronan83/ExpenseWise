@@ -12,6 +12,7 @@ import { localToday } from '../../../lib/trips';
 import { MileageForm } from '../mileage-form';
 import { routeBody, RouteForm } from '../route-form';
 import { RefreshButton } from '../../refresh';
+import { BackLink, Card, Screen, ScreenHeader, ScreenMain, Title } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -48,15 +49,13 @@ export default function NewMileagePage() {
   }, []);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
-        <Link href="/expenses" className="tap text-sm font-semibold text-carbon">
-          ← Expenses
-        </Link>
+    <Screen>
+      <ScreenHeader>
+        <BackLink href="/expenses">Expenses</BackLink>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">Add mileage</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>Add mileage</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -76,10 +75,7 @@ export default function NewMileagePage() {
           </p>
         ) : null}
         {load.state === 'ready' ? (
-          <section
-            aria-label="The drive"
-            className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm"
-          >
+          <Card variant="compact" aria-label="The drive">
             <p className="text-ink-2">
               A business drive, paid at the rate in force on its date. It files to your trip on that
               day, like any expense.
@@ -145,9 +141,9 @@ export default function NewMileagePage() {
                 }}
               />
             )}
-          </section>
+          </Card>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }

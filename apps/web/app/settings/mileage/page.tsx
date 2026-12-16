@@ -21,6 +21,7 @@ import { SettingsNav } from '../nav';
 import { RateSection } from './rate-section';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import { Button, Field, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -97,16 +98,16 @@ export default function MileageSettingsPage() {
   }, [refresh]);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/mileage" />
-        <h1 className="text-2xl font-bold">Mileage</h1>
+        <Title>Mileage</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -141,8 +142,8 @@ export default function MileageSettingsPage() {
             />
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -259,29 +260,17 @@ function RouteMeasuring({
               className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-sm"
             />
             <div className="flex flex-wrap gap-2">
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-              >
+              <Button type="submit" disabled={busy}>
                 {busy ? 'Working…' : 'Check and save'}
-              </button>
+              </Button>
               {status.configured ? (
-                <button
-                  type="button"
-                  onClick={remove}
-                  disabled={busy}
-                  className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60"
-                >
+                <Button variant="secondary" type="button" onClick={remove} disabled={busy}>
                   Remove
-                </button>
+                </Button>
               ) : null}
             </div>
           </form>
-          <p
-            role="status"
-            className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-          >
+          <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
             {message?.text}
           </p>
         </>
@@ -405,20 +394,12 @@ function SavedPlaces({
               <form onSubmit={change(place.id)} className="flex flex-col gap-2">
                 {fields(place)}
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                  >
+                  <Button type="submit" disabled={busy}>
                     Save
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(null)}
-                    className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-                  >
+                  </Button>
+                  <Button variant="secondary" type="button" onClick={() => setEditing(null)}>
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </form>
             </li>
@@ -453,19 +434,12 @@ function SavedPlaces({
         <h3 className="text-sm font-semibold">Add a place</h3>
         {fields()}
         <div>
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-          >
+          <Button type="submit" disabled={busy}>
             Save the place
-          </button>
+          </Button>
         </div>
       </form>
-      <p
-        role="status"
-        className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-      >
+      <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
         {message?.text}
       </p>
     </section>
@@ -551,7 +525,7 @@ function SavedRoutes({
           editing === route.id ? (
             <li key={route.id}>
               <form onSubmit={rename(route.id)} className="flex flex-col gap-2">
-                <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2">
+                <Field className="min-w-0">
                   Name
                   <input
                     name="name"
@@ -561,22 +535,14 @@ function SavedRoutes({
                     defaultValue={route.name}
                     className={field}
                   />
-                </label>
+                </Field>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                  >
+                  <Button type="submit" disabled={busy}>
                     Save
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(null)}
-                    className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-                  >
+                  </Button>
+                  <Button variant="secondary" type="button" onClick={() => setEditing(null)}>
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </form>
             </li>
@@ -607,10 +573,7 @@ function SavedRoutes({
           ),
         )}
       </ul>
-      <p
-        role="status"
-        className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-      >
+      <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
         {message?.text}
       </p>
     </section>

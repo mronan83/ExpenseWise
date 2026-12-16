@@ -8,6 +8,7 @@ import { roleName, shortDate, type InvitePreview } from '../../../lib/people';
 import { supabase } from '../../../lib/supabase';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import { Button, Card, Screen, ScreenHeader, ScreenMain, Title } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -90,17 +91,15 @@ export default function InvitePage() {
   const invite = load.state === 'ready' ? load.invite : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">
-          {invite ? `Join ${invite.organization.name}` : 'An invite to ExpenseWise'}
-        </h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>{invite ? `Join ${invite.organization.name}` : 'An invite to ExpenseWise'}</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <>
@@ -125,10 +124,7 @@ export default function InvitePage() {
           </p>
         ) : null}
         {invite ? (
-          <section
-            aria-labelledby="invite-offer"
-            className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
-          >
+          <Card variant="roomy" aria-labelledby="invite-offer">
             <h2 id="invite-offer" className="font-semibold">
               As {roleName(invite.role).toLowerCase()}
             </h2>
@@ -156,17 +152,12 @@ export default function InvitePage() {
                     : ''}{' '}
                   The link works until {shortDate(invite.expiresAt)}.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => void join()}
-                  disabled={busy}
-                  className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                >
+                <Button type="button" onClick={() => void join()} disabled={busy}>
                   {busy ? 'Joining…' : `Join ${invite.organization.name}`}
-                </button>
+                </Button>
               </>
             )}
-          </section>
+          </Card>
         ) : null}
         {load.state === 'joined' ? (
           <p role="status" className="text-sm text-ok">
@@ -182,7 +173,7 @@ export default function InvitePage() {
             {error}
           </p>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }

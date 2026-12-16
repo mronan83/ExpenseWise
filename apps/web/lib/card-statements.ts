@@ -2,6 +2,7 @@ import { SET_ASIDE_LABELS, showDate, type SetAsideReason } from '@expensewise/do
 import { api } from './api';
 import { sha256Hex } from './receipt-file';
 import { supabase } from './supabase';
+import type { Tone } from './tone';
 
 /*
  * Card statements brought in, and their transactions matched to expenses (FR-CAP-10,
@@ -130,11 +131,11 @@ export interface CardInboxItem {
 
 export const SET_ASIDE_CHOICES = Object.entries(SET_ASIDE_LABELS) as [SetAsideReason, string][];
 
-export const STATEMENT_STATUS: Record<StatementStatus, { label: string; tone: string }> = {
-  reading: { label: 'Reading…', tone: 'text-ink-2' },
-  read: { label: 'Read', tone: 'text-ok' },
-  needs_look: { label: 'Needs a look', tone: 'text-warn' },
-  failed: { label: 'Not read', tone: 'text-bad' },
+export const STATEMENT_STATUS: Record<StatementStatus, { label: string; tone: Tone }> = {
+  reading: { label: 'Reading…', tone: 'none' },
+  read: { label: 'Read', tone: 'ok' },
+  needs_look: { label: 'Needs a look', tone: 'warn' },
+  failed: { label: 'Not read', tone: 'bad' },
 };
 
 export const SOURCE_LABEL: Record<CardStatement['source'], string> = {

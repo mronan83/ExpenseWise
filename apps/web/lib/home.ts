@@ -2,6 +2,7 @@ import type { ExpenseAmount } from './expenses';
 import type { InboxItem } from './receipts';
 import type { ReportSummary } from './reports';
 import type { TripSummary } from './trips';
+import type { Tone } from './tone';
 
 /** What Home shows (GET /v1/home): the person's own records only. */
 export interface Home {
@@ -48,7 +49,7 @@ export function tripWhen(trip: NonNullable<Home['trip']>): string {
 }
 
 /** Whether a trip's expenses are all Ready, in a few words. */
-export function tripProgress(trip: TripSummary): { text: string; tone: 'ok' | 'warn' | 'none' } {
+export function tripProgress(trip: TripSummary): { text: string; tone: Tone } {
   if (trip.needsReviewCount > 0) {
     const n = trip.needsReviewCount;
     return { text: n === 1 ? '1 needs a look' : `${n} need a look`, tone: 'warn' };

@@ -16,6 +16,7 @@ import {
   type ReportSummary,
 } from '../../lib/reports';
 import { supabase } from '../../lib/supabase';
+import { Card, Screen, Title, toneClass } from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -82,9 +83,9 @@ export default function ReportsPage() {
   const toApprove = load.state === 'ready' ? load.toApprove : [];
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+    <Screen>
       <main className="flex flex-1 flex-col gap-5 pt-3 pb-8">
-        <h1 className="text-2xl font-bold">Reports</h1>
+        <Title>Reports</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -117,7 +118,7 @@ export default function ReportsPage() {
           <ReportList id="submitted" title="Submitted" reports={submitted} />
         ) : null}
       </main>
-    </div>
+    </Screen>
   );
 }
 
@@ -138,7 +139,7 @@ function ReportList({
       <h2 id={`${id}-title`} className="text-xs font-semibold tracking-wider text-ink-2 uppercase">
         {title}
       </h2>
-      <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+      <Card variant="list" as="ul">
         {reports.map((r) => {
           const progress = reportProgress(r);
           const total = totals(r);
@@ -162,7 +163,7 @@ function ReportList({
                   {reportHolds(r)} · <span className="whitespace-nowrap">{reportWhen(r)}</span>
                 </span>
                 <span
-                  className={`justify-self-end text-xs font-semibold whitespace-nowrap ${progress.tone === 'ok' ? 'text-ok' : progress.tone === 'warn' ? 'text-warn' : 'text-ink-2'}`}
+                  className={`justify-self-end text-xs font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
                 >
                   {progress.text}
                 </span>
@@ -170,7 +171,7 @@ function ReportList({
             </li>
           );
         })}
-      </ul>
+      </Card>
     </section>
   );
 }

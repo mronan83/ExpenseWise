@@ -17,6 +17,7 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
+import { Button, inputClass, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
 
 interface Details {
   id: string;
@@ -110,7 +111,6 @@ const describeError = (error: unknown) =>
     ? [error.message, error.detail].filter(Boolean).join('. ')
     : 'Something went wrong. Try again.';
 
-const inputClass = 'rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
 const labelClass = 'flex flex-col gap-1 text-xs font-medium text-ink-2';
 
 /**
@@ -165,16 +165,16 @@ export default function OrganizationSettingsPage() {
   }, [refresh]);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <RefreshButton />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
+      </ScreenHeader>
+      <ScreenMain>
         <SettingsNav current="/settings/organization" />
-        <h1 className="text-2xl font-bold">Organization</h1>
+        <Title>Organization</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -229,8 +229,8 @@ export default function OrganizationSettingsPage() {
             ) : null}
           </>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -250,10 +250,7 @@ function Card({ id, title, children }: { id: string; title: string; children: Re
 
 function Status({ message }: { message: Message }) {
   return (
-    <p
-      role="status"
-      className={`min-h-5 text-sm ${message?.tone === 'warn' ? 'text-warn' : 'text-ok'}`}
-    >
+    <p role="status" className={`min-h-5 text-sm ${toneClass(message?.tone ?? 'ok')}`}>
       {message?.text}
     </p>
   );
@@ -446,13 +443,9 @@ function DetailsCard({
           </label>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button
-            type="submit"
-            disabled={busy || changed.length === 0}
-            className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-          >
+          <Button type="submit" disabled={busy || changed.length === 0}>
             {busy ? 'Saving…' : 'Save details'}
-          </button>
+          </Button>
         </div>
       </form>
       <Status message={message} />
@@ -538,13 +531,9 @@ function WindowCard({ setting, onSaved }: { setting: DuplicateWindow; onSaved: (
             className={`${inputClass} w-28`}
           />
         </label>
-        <button
-          type="submit"
-          disabled={busy || minutes === String(setting.minutes)}
-          className="rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-        >
+        <Button type="submit" disabled={busy || minutes === String(setting.minutes)}>
           {busy ? 'Saving…' : 'Save window'}
-        </button>
+        </Button>
       </form>
       <Status message={message} />
     </Card>

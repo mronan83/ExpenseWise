@@ -13,6 +13,16 @@ import { formatMoney } from '../../lib/receipts';
 import { supabase } from '../../lib/supabase';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
+import {
+  ActionLink,
+  Button,
+  Card,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  StatusText,
+  Title,
+} from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -86,30 +96,22 @@ export default function ExpensesPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <header className="flex items-baseline justify-between py-3">
+    <Screen>
+      <ScreenHeader>
         <Link href="/" className="tap">
           <Wordmark />
         </Link>
         <span className="flex items-baseline gap-4">
-          {featureOn(CARD_STATEMENTS_FLAG) ? (
-            <Link href="/card" className="tap text-xs font-semibold text-carbon">
-              Card
-            </Link>
-          ) : null}
+          {featureOn(CARD_STATEMENTS_FLAG) ? <ActionLink href="/card">Card</ActionLink> : null}
           {featureOn(MILEAGE_FLAG) ? (
-            <Link href="/mileage/new" className="tap text-xs font-semibold text-carbon">
-              Add mileage
-            </Link>
+            <ActionLink href="/mileage/new">Add mileage</ActionLink>
           ) : null}
-          <Link href="/receipts" className="tap text-xs font-semibold text-carbon">
-            Capture
-          </Link>
+          <ActionLink href="/receipts">Capture</ActionLink>
           <RefreshButton />
         </span>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 pb-8">
-        <h1 className="text-2xl font-bold">Expenses</h1>
+      </ScreenHeader>
+      <ScreenMain>
+        <Title>Expenses</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -140,7 +142,7 @@ export default function ExpensesPage() {
           </p>
         ) : null}
         {load.state === 'ready' && load.expenses.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+          <Card variant="list" as="ul">
             {load.expenses.map((e) => (
               <li key={e.id}>
                 <Link
@@ -152,7 +154,7 @@ export default function ExpensesPage() {
                       {e.merchant ?? (e.status === 'processing' ? 'A receipt' : 'Expense')}
                     </span>
                     <span className="text-xs text-ink-2">
-                      <span className={statusOf(e).tone}>{statusOf(e).label}</span>
+                      <StatusText tone={statusOf(e).tone}>{statusOf(e).label}</StatusText>
                       {e.date ? ` · ${showDate(e.date)}` : ''}
                       {e.source === 'mileage' ? ' · Mileage' : ''}
                       {e.trip ? ` · ${e.trip.name}` : ''}
@@ -177,10 +179,10 @@ export default function ExpensesPage() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </Card>
         ) : null}
-      </main>
-    </div>
+      </ScreenMain>
+    </Screen>
   );
 }
 
@@ -249,12 +251,9 @@ function SearchExpenses({ search, onSearch }: { search: Search; onSearch: (s: Se
         <p className="text-xs text-ink-2">Only expenses on a trip.</p>
       ) : null}
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-        >
+        <Button variant="secondary" type="submit">
           Search
-        </button>
+        </Button>
         {searching ? (
           <button
             type="button"

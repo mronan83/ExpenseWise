@@ -18,18 +18,17 @@ import {
   type ItemizedPurchase,
 } from '../../../lib/itemized';
 import { formatMoney } from '../../../lib/receipts';
+import { buttonClass, cardClass, Field, inputClass, Money } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
     ? [error.message, error.detail].filter(Boolean).join('. ')
     : 'Something went wrong. Try again.';
 
-const card = 'flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm';
-const primary =
-  'rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60';
-const secondary =
-  'rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60';
-const field = 'rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
+const card = cardClass('compact');
+const primary = buttonClass('primary');
+const secondary = buttonClass('secondary');
+const field = inputClass;
 
 type Saved = (expense: ExpenseDetail) => void;
 
@@ -94,12 +93,14 @@ export function ItemizedLines({ expense, onSaved }: { expense: ExpenseDetail; on
             <span className="text-ink-2"> ({line.kind})</span>
           ) : null}
         </span>
-        <span className="text-right tabular-nums">{formatMoney(line.amount)}</span>
+        <span className="text-right tabular-nums">
+          <Money value={line.amount} />
+        </span>
       </div>
       {line.share && line.claimed ? (
         <p className="text-xs text-ink-2">
-          With {formatMoney(line.share)} of {purchases.length > 0 ? 'its purchase’s' : 'the'} tax,
-          tip and fees: {formatMoney(line.claimed)}
+          With <Money value={line.share} /> of {purchases.length > 0 ? 'its purchase’s' : 'the'}{' '}
+          tax, tip and fees: <Money value={line.claimed} />
         </p>
       ) : null}
       {line.excluded ? (
@@ -358,12 +359,16 @@ function ClaimSummary({ lines }: { lines: Itemized }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
       <dt className="text-xs font-medium text-ink-2">Receipt</dt>
-      <dd className="tabular-nums">{formatMoney(receipt)}</dd>
+      <dd className="tabular-nums">
+        <Money value={receipt} />
+      </dd>
       {left.length > 0 ? (
         <>
           <dt className="text-xs font-medium text-ink-2">Left out</dt>
           <dd className="flex flex-col">
-            <span className="tabular-nums">{formatMoney(excluded)}</span>
+            <span className="tabular-nums">
+              <Money value={excluded} />
+            </span>
             {left.map((l) => (
               <span key={l.key} className="text-xs text-ink-2">
                 {l.what}: {l.amount ? formatMoney(l.amount) : ''},{' '}
@@ -375,7 +380,9 @@ function ClaimSummary({ lines }: { lines: Itemized }) {
         </>
       ) : null}
       <dt className="text-xs font-medium text-ink-2">Claimed</dt>
-      <dd className="font-semibold tabular-nums">{formatMoney(claimed)}</dd>
+      <dd className="font-semibold tabular-nums">
+        <Money value={claimed} />
+      </dd>
     </dl>
   );
 }
@@ -454,7 +461,7 @@ function ExcludeForm({
           </label>
         ))}
       </fieldset>
-      <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+      <Field>
         {reason === 'other' ? 'Note (needed for other)' : 'Note (optional)'}
         <textarea
           name="note"
@@ -464,7 +471,7 @@ function ExcludeForm({
           rows={2}
           className={field}
         />
-      </label>
+      </Field>
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy || !reason || needsNote} className={primary}>
           {busy ? 'Saving…' : 'Leave it out'}
@@ -548,7 +555,9 @@ export function SplitParts({ expense, onSaved }: { expense: ExpenseDetail; onSav
                   ? `The rest, as this expense: ${own}`
                   : `${p.category?.name ?? '–'} › ${p.type?.name ?? '–'}`}
               </span>
-              <span className="text-right tabular-nums">{formatMoney(p.amount)}</span>
+              <span className="text-right tabular-nums">
+                <Money value={p.amount} />
+              </span>
             </li>
           ))}
         </ul>
@@ -654,7 +663,7 @@ function SplitByLine({
         and fees. The lines you leave stay with this expense’s own.
       </p>
       {items.map((l) => (
-        <label key={l.position} className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+        <Field key={l.position}>
           {l.description} ({l.claimed ? formatMoney(l.claimed) : formatMoney(l.amount)})
           <select
             name={`line-${l.position}`}
@@ -669,7 +678,7 @@ function SplitByLine({
               </option>
             ))}
           </select>
-        </label>
+        </Field>
       ))}
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy || given.length === 0} className={primary}>
@@ -744,7 +753,7 @@ function SplitByAmount({
       {parts.map((p, i) => (
         <fieldset key={i} className="flex flex-col gap-2">
           <legend className="mb-1 text-xs font-semibold text-ink">Part {i + 1}</legend>
-          <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+          <Field>
             Category and type of part {i + 1}
             <select
               value={p.pair}
@@ -759,8 +768,8 @@ function SplitByAmount({
                 </option>
               ))}
             </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-ink-2">
+          </Field>
+          <Field>
             Amount of part {i + 1}
             <input
               value={p.amount}
@@ -770,7 +779,7 @@ function SplitByAmount({
               required
               className={field}
             />
-          </label>
+          </Field>
           {parts.length > 2 ? (
             <div>
               <button

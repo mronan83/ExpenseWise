@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
 import type { ReportCategories } from '../../../lib/itemized';
 import { formatMoney } from '../../../lib/receipts';
+import { Card } from '../../ui';
 
 /**
  * What a report comes to by category and type (FR-EXP-15): each part of a split expense under
@@ -38,7 +39,7 @@ export function ByCategory({ reportId }: { reportId: string }) {
       >
         By category and type
       </h2>
-      <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+      <Card variant="list" as="ul">
         {shown.rows.map((row) => (
           <li
             key={`${row.category?.id ?? 'none'}-${row.type?.id ?? 'none'}`}
@@ -62,7 +63,7 @@ export function ByCategory({ reportId }: { reportId: string }) {
             ) : null}
           </li>
         ))}
-      </ul>
+      </Card>
     </section>
   );
 }

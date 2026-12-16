@@ -10,6 +10,7 @@ import { reportHolds, reportName, reportProgress, reportTotal, reportWhen } from
 import { supabase } from '../lib/supabase';
 import { localToday, tripDates } from '../lib/trips';
 import { NeedsYouList } from './needs-you';
+import { ActionLink, Card, toneClass } from './ui';
 
 type Load =
   | { state: 'loading' }
@@ -155,7 +156,7 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
       ) : null}
       {home.reports.length > 0 ? (
         <Section id="reports" title="Reports" more={{ href: '/reports', label: 'All reports' }}>
-          <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+          <Card variant="list" as="ul">
             {home.reports.map((r) => {
               const progress = reportProgress(r);
               return (
@@ -172,7 +173,7 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
                       {reportHolds(r)} · <span className="whitespace-nowrap">{reportWhen(r)}</span>
                     </span>
                     <span
-                      className={`justify-self-end text-xs font-semibold whitespace-nowrap ${progress.tone === 'ok' ? 'text-ok' : progress.tone === 'warn' ? 'text-warn' : 'text-ink-2'}`}
+                      className={`justify-self-end text-xs font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
                     >
                       {progress.text}
                     </span>
@@ -180,7 +181,7 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
                 </li>
               );
             })}
-          </ul>
+          </Card>
         </Section>
       ) : null}
       {home.reading > 0 ? (
@@ -197,7 +198,7 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
       ) : null}
       {home.recentTrips.length > 0 ? (
         <Section id="recent" title="Recent trips" more={{ href: '/trips', label: 'All trips' }}>
-          <ul className="flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet">
+          <Card variant="list" as="ul">
             {home.recentTrips.map((t) => {
               const progress = tripProgress(t);
               return (
@@ -215,7 +216,7 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
                       {plural(t.expenseCount, 'expense')}
                     </span>
                     <span
-                      className={`justify-self-end text-xs font-semibold whitespace-nowrap ${progress.tone === 'ok' ? 'text-ok' : progress.tone === 'warn' ? 'text-warn' : 'text-ink-2'}`}
+                      className={`justify-self-end text-xs font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
                     >
                       {progress.text}
                     </span>
@@ -223,7 +224,7 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
                 </li>
               );
             })}
-          </ul>
+          </Card>
         </Section>
       ) : null}
     </>
@@ -295,11 +296,7 @@ function Section({
         >
           {title}
         </h2>
-        {more ? (
-          <Link href={more.href} className="tap text-xs font-semibold text-carbon">
-            {more.label}
-          </Link>
-        ) : null}
+        {more ? <ActionLink href={more.href}>{more.label}</ActionLink> : null}
       </div>
       {children}
     </section>
