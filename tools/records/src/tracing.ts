@@ -1591,7 +1591,7 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-16',
     change:
-      'Phase 1 of the design overhaul, at your word of Dec 16 (#118, PR #112, ADR-0055). Type is one scale of five steps in IBM Plex, each with its own line height and letter spacing, and a screen’s title is 28 px (NFR-UX-11, US-UX-10). On an iPhone the app follows the phone’s own text size: 17 px as standard, so everything is about 6% larger there, and every screen is checked at iOS’s largest size (R-LARGEST-TEXT). Increase Contrast darkens secondary text and rules; the bars’ glass surface is ready, solid when the phone asks for less transparency or more contrast. The spring values are in code (R-SPRING). Next is #119: glass bars, a press that shows and a Capture sheet that follows the finger.',
+      'Phase 1 of the design overhaul, at your word of Dec 16 (#118, PR #112, ADR-0055). Type is one scale of five steps in IBM Plex, each with its own line height and letter spacing, and a screen’s title is 28 px (NFR-UX-11, US-UX-10). On an iPhone the app follows the phone’s own text size: 17 px as standard, so everything is about 6% larger there, and every screen is checked at iOS’s largest size (R-LARGEST-TEXT); four places that ran off the screen at that size now fit: the Expenses header, two fields side by side, When and where, and a statement’s dates in Needs you. Increase Contrast darkens secondary text and rules; the bars’ glass surface is ready, solid when the phone asks for less transparency or more contrast. The spring values are in code (R-SPRING). Next is #119: glass bars, a press that shows and a Capture sheet that follows the finger.',
     by: 'Claude, at your direction',
   },
   {
