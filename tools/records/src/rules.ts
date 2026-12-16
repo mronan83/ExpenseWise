@@ -629,4 +629,12 @@ export const RULES: readonly Rule[] = [
     },
     note: 'Two short lines on a lock screen, with room for the first two of several notifications sent as one.',
   },
+  {
+    id: 'R-SPRING',
+    name: 'How a sheet or a surface settles',
+    value:
+      'a spring with no bounce (damping ratio 1), settling in about 0.35 s (its response); a little bounce (0.8) only after a flick',
+    decided: { by: 'claude' },
+    note: 'From Apple’s Designing Fluid Interfaces talk. The code keeps it once #118 builds the motion; your iPhone check signs it off (Q65).',
+  },
 ];

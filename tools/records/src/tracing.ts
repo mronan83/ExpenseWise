@@ -335,6 +335,16 @@ export const GAPS: readonly Gap[] = [
     },
   },
   {
+    id: 'GAP-62',
+    title: 'The screens share no parts, so each change to how the app looks is made 25 times.',
+    affects: ['NFR-UX-05', 'NFR-UX-09', 'NFR-UX-10', 'NFR-UX-11'],
+    severity: 'Medium',
+    evidence:
+      'Found sizing your design overhaul of Dec 16. The 25 screens style themselves inline, 1,687 times: the primary button’s styling is written out about 44 times and a card’s 78. The app design doc says (§5.4) its components are shadcn/ui on Radix; neither is installed.',
+    fix: 'Shared parts, Button, Card, Field, Sheet, ListRow, Header, Money and StatusPill, with every screen moved onto them and nothing visible changed, and §5.4 corrected (#117).',
+    backlog: 117,
+  },
+  {
     id: 'GAP-61',
     title:
       'An OpenAI account with no credit was read as busy: each receipt was tried four times, then said OpenAI “didn’t answer”, and the key test said the key works.',
@@ -1523,10 +1533,63 @@ export const QUESTIONS: readonly Question[] = [
     recommendation: 'A until a refund like this happens, then B.',
     affects: ['FR-EXP-21', 'F-76'],
   },
+  {
+    id: 'Q62',
+    title: 'When the native iPhone app comes',
+    ask: 'Is the native iPhone app still planned for Phase 3 (ADR-0004), and when?',
+    why: 'The native app gets springs, sheets, glass and haptics from iOS. If it is near, the web app builds its own only for the four things people do daily; if it is far off, the web app is the product and its main path deserves the full treatment.',
+    affects: ['NFR-UX-05', 'NFR-UX-09', 'ADR-0004'],
+    answer: {
+      date: '2026-12-16',
+      text: '“Not for a while.” The web app is the product for now, so the main path gets the gesture work in full (#121).',
+    },
+  },
+  {
+    id: 'Q63',
+    title: 'The typeface',
+    ask: 'Keep IBM Plex (ADR-0049) and adopt Apple’s letter spacing and line height for each size, or move to the system font, SF Pro?',
+    why: 'Apple’s guidance prefers the system font, which changes its shapes with its size. IBM Plex is the brand, and keeps figures lined up the same on every phone.',
+    recommendation: 'Keep IBM Plex, spaced for each size.',
+    affects: ['NFR-UX-07', 'NFR-UX-11', 'ADR-0049'],
+    answer: {
+      date: '2026-12-16',
+      text: '“Sure”: IBM Plex stays, with letter spacing and line height set for each size.',
+    },
+  },
+  {
+    id: 'Q64',
+    title: 'How much glass',
+    ask: 'Translucent glass on the tab bar and headers only, near solid and fully solid when the phone asks for reduced transparency or more contrast; or on sheets and cards too, with their contrast reviewed by hand?',
+    why: 'Text over blurred, moving content can’t be proven to meet WCAG AA: axe only flags it for review. Today the contrast promise of NFR-UX-07 is a test.',
+    recommendation: 'The bars only, and never behind money.',
+    affects: ['NFR-UX-01', 'NFR-UX-07', 'NFR-UX-10'],
+    answer: {
+      date: '2026-12-16',
+      text: '“Whatever is recommended”: the bars only, near solid, solid when the phone reduces transparency or increases contrast, and never behind money.',
+    },
+  },
+  {
+    id: 'Q65',
+    title: 'What counts as success',
+    ask: 'Judge the overhaul by the taps an expense takes on the main path, or by how polished it feels on your iPhone?',
+    why: 'Springs make the app feel better without making an expense any faster, and the design counts success in touches per expense (DP1).',
+    recommendation: 'Taps per expense.',
+    affects: ['NFR-UX-09', 'NFR-UX-12'],
+    answer: {
+      date: '2026-12-16',
+      text: '“Both maybe?” Both, with different jobs: the taps from capture to submit are the number the main path has to beat (NFR-UX-12), and polish is judged on criteria from Apple’s guidance (NFR-UX-09 to NFR-UX-11), signed off by your iPhone check after each release.',
+    },
+  },
 ];
 
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
+  {
+    date: '2026-12-16',
+    change:
+      'Your question of Dec 16, what a design overhaul with Apple’s design guidance would take, and your answers: the native iPhone app is not for a while, so the web app is the product (Q62); IBM Plex stays, spaced for each size (Q63); glass on the bars only (Q64); and success is both fewer taps and polish (Q65). Recorded as NFR-UX-09 to NFR-UX-12, planned, with stories US-UX-08 to US-UX-12, the spring values (R-SPRING), and GAP-62: the screens share no parts. The work is five phases, #117 to #122, with a prototype on your iPhone (#120) before the main path is rebuilt (#121). Nothing is built yet.',
+    by: 'Claude, at your direction',
+  },
   {
     date: '2026-11-09',
     change:
