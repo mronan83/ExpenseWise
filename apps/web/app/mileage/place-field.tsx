@@ -99,6 +99,21 @@ function choicesFor(
 }
 
 /**
+ * Whether a finger, or a mouse button, is down on the page right now. A field that loses focus
+ * to that press waits for it to finish before its list closes: closing moves everything under
+ * the list up, and would move what was pressed out from under the finger, losing the tap.
+ */
+let pressing = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => (pressing = true), true);
+  window.addEventListener('pointerup', () => (pressing = false), true);
+  window.addEventListener('pointercancel', () => (pressing = false), true);
+}
+
+/** A press finishes with its click; one that became a scroll has none, so it also times out. */
+const PRESS_DONE_MS = 800;
+
+/**
  * A stop's address, with places to pick as it is typed (FR-CAP-14, ADR-0052): the person's
  * saved places and places they have driven to, matched on the phone with nothing sent, then
  * landmarks, businesses and addresses OpenRouteService suggests once typing pauses, near
@@ -133,6 +148,7 @@ export function PlaceField({
   const [answers, setAnswers] = useState<Record<string, PlaceSuggestionList>>({});
   // The texts asked about already, so each is asked once, however often the field renders.
   const asked = useRef(new Set<string>());
+  const field = useRef<HTMLInputElement>(null);
   const text = value.address.trim().replace(/\s+/g, ' ');
   const key = text.toLowerCase();
   const lookUp = open && value.pick === null && text.length >= SUGGEST_MIN_CHARS;
@@ -204,6 +220,7 @@ export function PlaceField({
         {label}
       </label>
       <input
+        ref={field}
         id={id}
         name={name}
         required
@@ -223,7 +240,21 @@ export function PlaceField({
           setActive(-1);
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onBlur={() => {
+          if (!pressing) {
+            setOpen(false);
+            return;
+          }
+          // Focus went to something being pressed: let its press land before the list closes.
+          const close = () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('click', afterClick);
+            if (document.activeElement !== field.current) setOpen(false);
+          };
+          const afterClick = () => window.setTimeout(close);
+          const timer = window.setTimeout(close, PRESS_DONE_MS);
+          window.addEventListener('click', afterClick, { once: true });
+        }}
         onKeyDown={onKeyDown}
         className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
       />
