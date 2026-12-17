@@ -279,7 +279,7 @@ test.describe('glass bars (#119, US-UX-09)', () => {
   }) => {
     await page.emulateMedia({ contrast: 'more' });
     await page.goto('/');
-    let { tokens, bars: drawn } = await bars(page);
+    const { tokens, bars: drawn } = await bars(page);
     for (const bar of drawn) {
       const [r, g, b, alpha] = rgba(bar.background);
       expect(alpha, 'more contrast: solid').toBe(1);
@@ -310,8 +310,8 @@ test.describe('glass bars (#119, US-UX-09)', () => {
       await cdp.send('Emulation.setEmulatedMedia', {
         features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
       });
-      ({ tokens, bars: drawn } = await bars(page));
-      for (const bar of drawn) expect(rgba(bar.background)[3], 'less transparency: solid').toBe(1);
+      const { bars: plain } = await bars(page);
+      for (const bar of plain) expect(rgba(bar.background)[3], 'less transparency: solid').toBe(1);
     }
   });
 });
