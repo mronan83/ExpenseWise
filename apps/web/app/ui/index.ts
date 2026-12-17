@@ -13,8 +13,11 @@ export {
   FLICK_DAMPING,
   prefersReducedMotion,
   projectedRest,
+  rubberband,
   SPRING_DAMPING,
   SPRING_RESPONSE,
+  springTo,
+  type Spring,
 } from './motion';
 export { ActionLink, BackLink, Screen, ScreenHeader, ScreenMain, Title } from './screen';
 export { Sheet } from './sheet';

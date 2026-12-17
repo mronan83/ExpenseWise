@@ -88,15 +88,16 @@ export function CaptureMenu({ current }: { current: boolean }) {
         onClick={open}
         aria-haspopup="dialog"
         aria-current={current ? 'page' : undefined}
-        className="grid size-11 place-items-center rounded-full bg-carbon text-carbon-ink"
+        className="grid size-11 place-items-center rounded-full bg-carbon text-carbon-ink motion-safe:active:scale-[0.92]"
       >
         <CaptureIcon />
         <span className="sr-only">Capture</span>
       </button>
       {/* Modal while shown: focus stays inside, Escape closes it and focus returns to Capture. */}
       <Sheet open={shown} onClose={close} labelledBy="capture-menu-title">
-        <div className="flex flex-col gap-1 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-left">
-          <div className="flex items-center justify-between pb-1">
+        <div className="flex flex-col gap-1 px-4 pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] text-left">
+          {/* A finger can take the sheet by its title row as well as its handle. */}
+          <div data-sheet-grip="" className="flex touch-none items-center justify-between pb-1">
             <h2 id="capture-menu-title" className="text-lg font-semibold">
               Bring something in
             </h2>

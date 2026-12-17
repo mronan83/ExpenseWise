@@ -47,7 +47,8 @@ export function TabBar() {
   // An invite link stands alone too: its person may not be in any organization yet.
   if (WITHOUT_TABS.includes(path) || path.startsWith('/invite/')) return null;
   return (
-    <div className="sticky bottom-0 mt-6 border-t border-rule bg-paper">
+    // Glass that the screen scrolls under (#119, NFR-UX-10), solid when the phone asks.
+    <div className="glass sticky bottom-0 z-20 mt-6 border-t border-(--bar-edge)">
       <nav
         aria-label="Main"
         className="mx-auto grid max-w-md grid-cols-5 items-center px-4 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center text-xs"

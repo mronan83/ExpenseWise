@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { RefreshIcon } from './icons';
+import { rubberband, springTo, type Spring } from './ui';
 
-/** How far a pull travels, after damping, before letting go refreshes the screen. */
+/** How far a pull travels, after its resistance, before letting go refreshes the screen. */
 const PULL_TO_REFRESH = 64;
-/** A finger moves twice as far as the pull shows, as iOS's own pull does. */
-const DAMPING = 0.5;
 
 /** Loads the screen again, as Safari's reload would: its data, and any new release. */
 const reload = () => window.location.reload();
@@ -41,7 +40,11 @@ export function PullToRefresh() {
   useEffect(() => {
     let from: number | null = null;
     let distance = 0;
+    let back: Spring | null = null;
     const start = (event: TouchEvent) => {
+      // A pull easing back is caught where it is (US-UX-07 AC5).
+      if (back) distance = back.stop();
+      back = null;
       const target = event.target instanceof Element ? event.target : null;
       if (
         event.touches.length !== 1 ||
@@ -51,8 +54,11 @@ export function PullToRefresh() {
         from = null;
         return;
       }
-      from = event.touches[0]!.clientY;
-      distance = 0;
+      // Caught while easing back, the pull carries on from where it was: the finger is placed as
+      // far above as that pull needs, undoing its resistance.
+      const height = window.innerHeight;
+      const already = distance > 0 ? (distance * height) / (0.55 * (height - distance)) : 0;
+      from = event.touches[0]!.clientY - already;
     };
     const move = (event: TouchEvent) => {
       if (from === null) return;
@@ -61,8 +67,9 @@ export function PullToRefresh() {
         setPull(0);
         return;
       }
-      distance = Math.max(0, (event.touches[0]!.clientY - from) * DAMPING);
-      setPull(Math.min(distance, PULL_TO_REFRESH * 1.5));
+      // It gives less the further it is pulled, as iOS's own pull does (#119).
+      distance = rubberband(Math.max(0, event.touches[0]!.clientY - from), window.innerHeight);
+      setPull(distance);
     };
     const end = () => {
       if (from === null) return;
@@ -71,7 +78,18 @@ export function PullToRefresh() {
         setRefreshing(true);
         reload();
       } else {
-        setPull(0);
+        // Short of refreshing, it eases back on a spring rather than vanishing.
+        back = springTo({
+          from: distance,
+          to: 0,
+          onUpdate: (value) => {
+            distance = value;
+            setPull(value);
+          },
+          onRest: () => {
+            back = null;
+          },
+        });
       }
     };
     window.addEventListener('touchstart', start, { passive: true });
@@ -92,7 +110,11 @@ export function PullToRefresh() {
     <div
       aria-hidden={!refreshing}
       className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-40 flex justify-center"
-      style={{ opacity: shown ? Math.min(1, pull / PULL_TO_REFRESH) || 1 : 0 }}
+      style={{
+        opacity: shown ? Math.min(1, pull / PULL_TO_REFRESH) || 1 : 0,
+        // It comes down with the pull, half as far, and goes back up as it eases away.
+        transform: `translateY(${Math.min(pull, PULL_TO_REFRESH * 1.5) / 2}px)`,
+      }}
     >
       {shown ? (
         <span
