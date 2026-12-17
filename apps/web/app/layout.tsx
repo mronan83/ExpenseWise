@@ -16,6 +16,7 @@ import {
   StepUpPrompt,
 } from './second-factor';
 import { PullToRefresh } from './refresh';
+import { ScrollEdge } from './scroll-edge';
 import { TabBar } from './tab-bar';
 
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <PullToRefresh />
+        <ScrollEdge />
         {children}
         <TabBar />
         <StepUpPrompt />

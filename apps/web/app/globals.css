@@ -45,6 +45,8 @@
 :root {
   --bar: color-mix(in srgb, var(--paper) 86%, transparent);
   --bar-blur: 20px;
+  /* The bars' edge: a hairline, only where the screen runs under them. */
+  --bar-edge: color-mix(in srgb, var(--rule) 70%, transparent);
 }
 
 /*
@@ -58,6 +60,7 @@
     --rule: #8b90a6;
     --bar: var(--paper);
     --bar-blur: 0px;
+    --bar-edge: var(--ink-3);
   }
 }
 
@@ -136,7 +139,24 @@
  * focused, or scrolled to, stops above it rather than behind it (WCAG 2.4.11).
  */
 html {
+  scroll-padding-top: calc(max(1rem, env(safe-area-inset-top)) + 3.5rem);
   scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+/*
+ * Glass for the bars (#119, NFR-UX-10, Q64): the tab bar and each screen's header, near solid,
+ * with the screen showing faintly through as it scrolls under them. Solid when the phone asks
+ * for less transparency or more contrast. Nothing to read but the bars' own labels sits on it.
+ */
+@utility glass {
+  background-color: var(--bar);
+  -webkit-backdrop-filter: blur(var(--bar-blur)) saturate(180%);
+  backdrop-filter: blur(var(--bar-blur)) saturate(180%);
+}
+
+/* A header shows its edge only once the screen has scrolled under it. */
+html[data-scrolled] [data-screen-header] {
+  border-bottom-color: var(--bar-edge);
 }
 
 /*
@@ -162,6 +182,28 @@ body {
  * empty field keeps a text field's height, since iOS shows no placeholder in it.
  */
 @layer base {
+  /*
+   * A press shows the moment a finger lands (#119, US-UX-12): a link, a button or a file picker
+   * dims at once, and acts only when the finger lifts on it; slid off, nothing happens. Letting
+   * go, it fades back. iOS shows :active on a touch only because the page listens for touches,
+   * which pull to refresh does (app/refresh.tsx). Its own grey flash is replaced by this.
+   */
+  :where(a[href], button, label:has(> input[type='file'])) {
+    -webkit-tap-highlight-color: transparent;
+    transition-property: filter, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  /*
+   * The press dims through a filter, not opacity, so only the press fades back: a button that
+   * turns from disabled to enabled, whose opacity changes, still does so at once.
+   */
+  :where(a[href], button:not(:disabled), label:has(> input[type='file']:not(:disabled))):active {
+    filter: opacity(0.7);
+    transition-duration: 0s;
+  }
+
   /*
    * A fieldset is as wide as its content by default, so at a large text size its fields push
    * it out of its card. Like any other box, it fits the space it is in (R-LARGEST-TEXT).

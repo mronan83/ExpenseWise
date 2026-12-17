@@ -654,6 +654,7 @@ export const BACKLOG: readonly BacklogItem[] = [
     },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-09', 'NFR-UX-10'],
+    done: { date: '2026-12-17', in: 'PR #113' },
   },
   {
     num: 120,
@@ -665,9 +666,8 @@ export const BACKLOG: readonly BacklogItem[] = [
     effort: 'S',
     severity: 'Low',
     blocker: {
-      kind: 'items',
-      items: [119],
-      then: 'Claude builds the prototype and counts the taps; you try it and decide',
+      kind: 'none',
+      note: 'Claude builds the prototype and counts the taps; then you try it and decide',
     },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-12'],
@@ -996,6 +996,19 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 123,
+    title: 'Screens that move forward and back the same way',
+    type: 'Feature',
+    detail:
+      'Moved out of #119, where no story asked for it and it carried the most risk: opening a screen slides it in from the right and going back slides it out the same way, as on iOS, with the browser’s view transitions, and a fade when the phone asks for less motion (NFR-UX-09). It needs its own story and criteria first, and a check that no screen is caught mid-move.',
+    priority: 'P3',
+    effort: 'M',
+    severity: 'Low',
+    blocker: { kind: 'none' },
+    source: 'Claude Dec 17',
+    affects: ['NFR-UX-09'],
+  },
+  {
     num: 121,
     title: 'The main path rebuilt: Home, the receipt review and an expense, in fewer taps',
     type: 'Feature',
@@ -1017,7 +1030,7 @@ export const BACKLOG: readonly BacklogItem[] = [
     priority: 'P3',
     effort: 'M',
     severity: 'Low',
-    blocker: { kind: 'items', items: [119] },
+    blocker: { kind: 'none', note: 'The frame it builds on is in (#119)' },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-11'],
   },

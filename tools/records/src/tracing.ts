@@ -1589,6 +1589,12 @@ export const QUESTIONS: readonly Question[] = [
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
+    date: '2026-12-17',
+    change:
+      'Phase 2 of the design overhaul, at your word of Dec 17 (#119, PR #113). The tab bar and each screen’s header are glass the screen scrolls under, near solid, solid when the phone asks for less transparency or more contrast, and never behind an amount; a header now stays at the top (NFR-UX-10, US-UX-09). Every link and button shows a press the moment a finger lands and acts only when it lifts (US-UX-12). The Capture sheet springs up, follows a finger by its handle or title, can be caught mid-way and flicked away, and fades instead when the phone asks for less motion; Close, Escape and a tap outside still close it (NFR-UX-09, US-UX-08). Pull to refresh gives less the further it is pulled and eases back (US-UX-07). Fixed on the way: on a phone, tapping Add a stop (or anything below a stop) just after typing a place could miss, as the place list closed and moved it from under the finger; the list now waits for the tap to land. Screens moving forward and back is now #123, with no story yet. Next is #120: a prototype of the receipt review for you to try.',
+    by: 'Claude, at your direction',
+  },
+  {
     date: '2026-12-16',
     change:
       'Phase 1 of the design overhaul, at your word of Dec 16 (#118, PR #112, ADR-0055). Type is one scale of five steps in IBM Plex, each with its own line height and letter spacing, and a screen’s title is 28 px (NFR-UX-11, US-UX-10). On an iPhone the app follows the phone’s own text size: 17 px as standard, so everything is about 6% larger there, and every screen is checked at iOS’s largest size (R-LARGEST-TEXT); the places that ran off the screen at that size now fit: the Expenses header, fields side by side, When and where, and a statement’s dates in Needs you; two dates side by side stack once the text is large enough that a date wouldn’t fit its half. Increase Contrast darkens secondary text and rules; the bars’ glass surface is ready, solid when the phone asks for less transparency or more contrast. The spring values are in code (R-SPRING). Next is #119: glass bars, a press that shows and a Capture sheet that follows the finger.',

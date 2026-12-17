@@ -89,6 +89,25 @@ test.describe('app shell', () => {
       .toBe(false);
   });
 
+  test('eases a short pull back rather than letting it vanish', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => {
+      const target = document.querySelector('main') ?? document.body;
+      const send = (type: string, ys: number[]) => {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        const touches = ys.map((y) => ({ identifier: 1, target, clientX: 160, clientY: y }));
+        Object.defineProperty(event, 'touches', { value: touches });
+        target.dispatchEvent(event);
+      };
+      send('touchstart', [100]);
+      send('touchmove', [150]);
+      send('touchend', []);
+    });
+    // Let go short of refreshing, it is still there, on its way back.
+    await expect(page.getByText('Pull to refresh')).toBeVisible();
+    await expect(page.getByText('Pull to refresh')).toHaveCount(0);
+  });
+
   test('keeps two date fields side by side inside a narrow card', async ({ page }) => {
     // iOS Safari gives a native date field a minimum width of its own; the app turns the
     // native look off so the field fits its column (globals.css).

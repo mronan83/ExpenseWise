@@ -1554,6 +1554,15 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         decided: { by: 'blueprint', source: 'design DP5' },
         checks: ['e2e/signed-in'],
       },
+      {
+        id: 'AC5',
+        given: 'a pull short of refreshing',
+        when: 'I let go',
+        then: 'the circle eases back up and away on a spring, rather than vanishing, and a pull the further it goes gives less',
+        decided: { by: 'claude', source: 'ADR-0055' },
+        checks: ['e2e/shell › eases a short pull back rather than letting it vanish'],
+        rules: ['R-SPRING'],
+      },
     ],
     note: 'Your requirement of Oct 19 and your answer to Q56, built in PR #90 (#111).',
   },
@@ -1565,7 +1574,7 @@ export const OPERATIONS_STORIES: readonly Story[] = [
     soThat:
       'bringing something in feels quick and in my hands, and I never wait for an animation to finish',
     requirements: ['NFR-UX-09'],
-    status: 'Planned',
+    status: 'Delivered',
     criteria: [
       {
         id: 'AC1',
@@ -1573,7 +1582,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I tap +',
         then: 'the sheet rises from the tab bar and settles without bouncing, and the screen dims behind it',
         decided: { by: 'claude' },
-        checks: [],
+        checks: [
+          'e2e/frame › rises from the tab bar and settles without bouncing, the screen dimmed behind it',
+        ],
         rules: ['R-SPRING'],
       },
       {
@@ -1582,7 +1593,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I drag it',
         then: 'it follows my finger from where I took hold of it; pulled up past its top, it resists more the further I pull',
         decided: { by: 'claude' },
-        checks: [],
+        checks: [
+          'e2e/frame › follows a finger from where it took hold, and gives less the further it is pulled up',
+        ],
       },
       {
         id: 'AC3',
@@ -1590,7 +1603,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I let go moving quickly, or past halfway',
         then: 'it carries on at my finger’s speed and closes; let go slowly before halfway, it springs back open',
         decided: { by: 'claude' },
-        checks: [],
+        checks: [
+          'e2e/frame › closes when flicked, and springs back when let go slowly short of halfway',
+        ],
         rules: ['R-SPRING'],
       },
       {
@@ -1599,7 +1614,7 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I take hold of it again',
         then: 'it stops under my finger, with no jump, and follows me',
         decided: { by: 'claude' },
-        checks: [],
+        checks: ['e2e/frame › stops under a finger that catches it while it moves, and follows it'],
       },
       {
         id: 'AC5',
@@ -1607,7 +1622,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I tap Close, tap outside it or press Escape',
         then: 'it closes as a flick would, so nothing needs a drag (WCAG 2.5.7)',
         decided: { by: 'blueprint', source: 'design DP5' },
-        checks: [],
+        checks: [
+          'e2e/frame › closes with Close, with Escape and with a tap outside it, moving away as it goes',
+        ],
       },
       {
         id: 'AC6',
@@ -1615,10 +1632,12 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'the sheet opens or closes',
         then: 'it fades in or out instead of sliding',
         decided: { by: 'claude' },
-        checks: [],
+        checks: [
+          'e2e/frame › fades in and out instead of sliding when the phone asks for less motion',
+        ],
       },
     ],
-    note: 'Your answers of Dec 16 to Q62 and Q65, to come in #119. The details are Claude’s, from Apple’s guidance, for your iPhone check to confirm.',
+    note: 'Your answers of Dec 16 to Q62 and Q65, built in PR #113 (#119). A finger takes the sheet by its handle or its title row; the rest of it taps and scrolls as before. The details are Claude’s, from Apple’s guidance, for your iPhone check to confirm.',
   },
   {
     id: 'US-UX-09',
@@ -1627,7 +1646,7 @@ export const OPERATIONS_STORIES: readonly Story[] = [
     want: 'the tab bar and headers to let the screen show through as it scrolls under them',
     soThat: 'each screen reads as one surface, and nothing I need to read is harder to read',
     requirements: ['NFR-UX-10'],
-    status: 'Planned',
+    status: 'Delivered',
     criteria: [
       {
         id: 'AC1',
@@ -1635,7 +1654,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I look at the bar',
         then: 'the screen shows faintly through it, and its labels stay at 4.5:1 or more over the busiest content, in light and dark',
         decided: { by: 'owner', source: 'Q64' },
-        checks: [],
+        checks: [
+          'e2e/frame › puts the tab bar and the header on glass the screen scrolls under, their labels at 4.5:1 over anything',
+        ],
       },
       {
         id: 'AC2',
@@ -1643,7 +1664,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'any screen opens',
         then: 'the bars are solid, with a clear edge when contrast is increased',
         decided: { by: 'owner', source: 'Q64' },
-        checks: [],
+        checks: [
+          'e2e/frame › makes the bars solid, with a clear edge, when the phone asks for more contrast or less transparency',
+        ],
       },
       {
         id: 'AC3',
@@ -1651,10 +1674,10 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'it is shown',
         then: 'it sits on a solid surface, never on glass',
         decided: { by: 'owner', source: 'Q64' },
-        checks: [],
+        checks: ['e2e/signed-in'],
       },
     ],
-    note: 'Your answer to Q64, to come in #119.',
+    note: 'Your answer to Q64, built in PR #113 (#119).',
   },
   {
     id: 'US-UX-10',
@@ -1741,7 +1764,7 @@ export const OPERATIONS_STORIES: readonly Story[] = [
     want: 'every button, row and tab to show it is pressed the moment my finger lands',
     soThat: 'I know my tap registered, and I can still change my mind',
     requirements: ['NFR-UX-09'],
-    status: 'Planned',
+    status: 'Delivered',
     criteria: [
       {
         id: 'AC1',
@@ -1749,7 +1772,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'my finger lands on it',
         then: 'it shows pressed at once, before I lift, and acts only when I lift',
         decided: { by: 'claude' },
-        checks: [],
+        checks: [
+          'e2e/frame › shows a press the moment a finger lands, and acts only when it lifts',
+        ],
       },
       {
         id: 'AC2',
@@ -1757,9 +1782,9 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I slide my finger off before lifting',
         then: 'it lets go and nothing happens',
         decided: { by: 'claude' },
-        checks: [],
+        checks: ['e2e/frame › lets go and does nothing when the finger slides off before lifting'],
       },
     ],
-    note: 'From Apple’s guidance, as your answer to Q65 asks of polish; to come in #119.',
+    note: 'From Apple’s guidance, as your answer to Q65 asks of polish; built in PR #113 (#119). A button also gives a little under the finger unless the phone asks for less motion.',
   },
 ];

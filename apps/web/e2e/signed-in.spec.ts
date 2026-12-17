@@ -1095,6 +1095,17 @@ async function open(
     await step(page);
     await page.waitForLoadState('networkidle');
   }
+  // A sheet still springing into place is checked once it has settled.
+  await page.waitForFunction(() => !document.querySelector('[data-moving]'));
+}
+
+/** Amounts drawn on the glass bars: there must be none (Q64, US-UX-09). */
+function moneyOnGlass(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('.glass')]
+      .map((bar) => bar.textContent ?? '')
+      .filter((text) => /[$€£¥]\s?\d|\d[.,]\d{2}\s?[A-Z]{3}\b/.test(text)),
+  );
 }
 
 /**
@@ -1139,13 +1150,16 @@ for (const [title, path, steps, at, expected] of SCREENS) {
       const where = `${colorScheme}, ${size.width}px`;
       await snapshot(page, testInfo.project.name, title, colorScheme);
       expect(await layoutProblems(page), where).toEqual([]);
-      if (colorScheme === 'light')
+      if (colorScheme === 'light') {
         expect(await rawDates(page), 'dates read Sep 30, 2026').toEqual([]);
-      // The tab bar covers whatever is scrolled under it until the person scrolls on; that
-      // is not a target too small to tap. Axe sees the page with the bar in its place at the
-      // end instead, and focus never stops behind it (scroll-padding in globals.css).
+        expect(await moneyOnGlass(page), 'no amount on the glass bars').toEqual([]);
+      }
+      // The tab bar and the header cover whatever is scrolled under them until the person
+      // scrolls on; that is not a target too small to tap. Axe sees the page with each bar in
+      // its place instead, and focus never stops behind one (scroll-padding in globals.css).
       await page.addStyleTag({
-        content: 'div:has(> nav[aria-label="Main"]) { position: static !important; }',
+        content:
+          'div:has(> nav[aria-label="Main"]), [data-screen-header] { position: static !important; }',
       });
       const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
       expect(

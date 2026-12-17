@@ -107,6 +107,15 @@ One scale of five steps ([ADR-0055](adr/0055-type-that-follows-the-phone-and-a-s
 
 When the phone asks for more contrast, secondary text and rules move towards ink; when it asks for less transparency, the bars are solid.
 
+## Surfaces and motion
+
+How the app feels to touch ([ADR-0055](adr/0055-type-that-follows-the-phone-and-a-spring-of-our-own.md), #119).
+
+- **Glass bars.** The tab bar and each screen's header are glass: paper at 86%, blurred, with the screen showing faintly through as it scrolls under them. A header stays at the top and shows its edge only once something is under it. Nothing but the bars is glass, and no amount ever sits on it. When the phone asks for more contrast or less transparency, the bars are solid paper, with a clear edge for more contrast.
+- **A press.** Every link and button dims the moment a finger lands, and a button gives a little (to 97%). Each acts only when the finger lifts on it, and nothing happens if the finger slides off first.
+- **Sheets.** A sheet rises on a spring with no bounce (R-SPRING). It follows a finger that takes it by its handle or title, can be caught while it moves, and goes when flicked or let go past halfway. Close, Escape and a tap outside close it the same way. When the phone asks for less motion, it fades instead.
+- **Pull to refresh.** The pull gives less the further it goes, and eases back if let go short.
+
 ## Icons
 
 The tab bar's icons are drawn for the app ([`app/icons.tsx`](../apps/web/app/icons.tsx)):
