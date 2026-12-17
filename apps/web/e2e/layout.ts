@@ -12,7 +12,8 @@ export interface LayoutProblem {
  * than the screen, something off the screen or out of its card, controls on top of each
  * other, a date or number cut off in its field, a target too small to tap, and a date field
  * still drawn natively, which iOS Safari widens past its column. Long names cut off with an
- * ellipsis are meant, and the tab bar stays at the bottom while the page scrolls under it.
+ * ellipsis are meant, and the tab bar and a screen's header stay put while the page scrolls
+ * under them.
  */
 function findProblems(): LayoutProblem[] {
   const out: LayoutProblem[] = [];
@@ -54,7 +55,10 @@ function findProblems(): LayoutProblem[] {
       (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent')
     );
   };
-  const inTabBar = (el: Element) => el.closest('nav[aria-label="Main"]') !== null;
+  // The tab bar and a screen's header stay put while the page scrolls under them (#119), so
+  // what is under them is meant to be covered, not overlapping.
+  const inTabBar = (el: Element) =>
+    el.closest('nav[aria-label="Main"], [data-screen-header]') !== null;
 
   if (document.documentElement.scrollWidth > width + 1) {
     out.push({
