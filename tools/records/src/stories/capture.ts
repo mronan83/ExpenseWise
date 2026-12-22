@@ -1485,6 +1485,54 @@ export const CAPTURE_STORIES: readonly Story[] = [
     note: 'Your answer to Q55, built in PR #91 (#110). Saving from a drive’s page, and a drive logged from a route keeping its own copy, are Claude’s, for you to confirm.',
   },
   {
+    id: 'US-MILE-15',
+    title: 'A drive paid at an old IRS rate is put right before I claim it',
+    as: 'Riley, a solo professional who drives to clients',
+    want: 'a drive logged before the IRS’s new rate was in the app to be priced again at the rate for its date',
+    soThat: 'I claim what I am owed without finding and correcting each drive',
+    feature: 'F-13',
+    requirements: ['FR-CAP-03', 'NFR-DAT-04'],
+    status: 'Delivered',
+    criteria: [
+      {
+        id: 'AC1',
+        given:
+          'a drive I haven’t submitted, dated on or after the day an IRS rate took effect and logged before the app had it',
+        when: 'the hourly schedule runs',
+        then: 'it claims its miles at the rate for its date, once, and the audit trail keeps the rate and amount it had',
+        decided: { by: 'owner', source: 'Q66' },
+        rules: ['R-MILEAGE-RATE'],
+        checks: [
+          'domain/mileage › finds the newer rate only when it was in force on the drive’s date',
+          'db/mileage.int › prices one not yet submitted again at the rate for its date, once, and keeps what it was in the audit trail',
+          'db/mileage-routes.int › prices the miles claimed again and never measures it again, and leaves one still being measured',
+        ],
+      },
+      {
+        id: 'AC2',
+        given:
+          'a drive dated before that day, or paid at my organization’s own rate, or submitted or approved',
+        when: 'the hourly schedule runs',
+        then: 'it is left as it is; a submitted one is priced again if its report is returned',
+        decided: { by: 'owner', source: 'Q66' },
+        checks: [
+          'domain/mileage › leaves a drive paid at the organization’s own rate, or one past the last day known',
+          'db/mileage.int › leaves alone a drive before July, one at the organization’s own rate, and one submitted or approved',
+          'db/mileage.int › prices a submitted one again once its report is returned',
+        ],
+      },
+      {
+        id: 'AC3',
+        given: 'such a drive on a closed report',
+        when: 'it is priced again',
+        then: 'the report reopens, saying why, so I see its new total before I submit it',
+        decided: { by: 'claude' },
+        checks: ['db/mileage.int › reopens a closed report it is on, saying why'],
+      },
+    ],
+    note: 'Part A of your answer to Q66, built in PR #116 (#125). Submitted and approved drives follow with corrections (#87). It also covers any later IRS rate added late, which is Claude’s, for you to confirm.',
+  },
+  {
     id: 'US-MILE-10',
     title: 'Our OpenRouteService key, in Settings, and route mileage only when switched on',
     as: 'Riley, the organization’s owner',

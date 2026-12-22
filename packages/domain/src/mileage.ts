@@ -277,6 +277,23 @@ function irsRateOn(date: IsoDate, table: MileageRateTable): Result<MileageRate, 
   return ok(selectRate(table.rates, date, 'mi'));
 }
 
+/**
+ * The IRS rate a drive should have been paid at, when a newer one was already in force on its
+ * date than the one copied onto it, or null when its rate is right (GAP-65). That happens only
+ * when a rate was added to the table late. The organization's own rate is its choice, and one it
+ * changes later never alters a drive (NFR-DAT-04), so a drive paid at it is never outdated.
+ */
+export function newerIrsRate(
+  drive: { readonly date: IsoDate; readonly rate: Pick<MileageRate, 'source' | 'effectiveFrom'> },
+  table: MileageRateTable = IRS_BUSINESS_RATES,
+): MileageRate | null {
+  if (drive.rate.source !== IRS_BUSINESS_SOURCE) return null;
+  const inForce = irsRateOn(drive.date, table);
+  return inForce.ok && inForce.value.effectiveFrom > drive.rate.effectiveFrom
+    ? inForce.value
+    : null;
+}
+
 /** A travel date that exists, isn't after today, and has a rate. */
 function checkDate(
   typed: string,

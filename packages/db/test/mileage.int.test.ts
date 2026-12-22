@@ -1,10 +1,16 @@
-import { mileageRate, newId, type MileageRateTable } from '@expensewise/domain';
-import { and, asc, eq } from 'drizzle-orm';
+import { IRS_BUSINESS_RATES, mileageRate, newId, type MileageRateTable } from '@expensewise/domain';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { withOrg } from '../src/client.ts';
 import { editExpense, getExpense, listExpenses } from '../src/expenses.ts';
-import { editMileage, getMileage, logMileage } from '../src/mileage.ts';
-import { closeReport, getReport, joinDueItems, justifyExpense } from '../src/reports.ts';
+import { editMileage, getMileage, logMileage, outdatedDrivesDue } from '../src/mileage.ts';
+import {
+  closeReport,
+  getReport,
+  joinDueItems,
+  justifyExpense,
+  runReportSchedule,
+} from '../src/reports.ts';
 import { auditEvents, expenses, members, mileageLogs } from '../src/schema.ts';
 import { createTrip, tallyTrips } from '../src/trips.ts';
 import { connectAs, seedOrg } from './helpers.ts';
@@ -290,5 +296,112 @@ describe('a member’s drives are their own', () => {
 
     expect(await other.inOrg((tx) => tx.select().from(mileageLogs))).toEqual([]);
     expect(await other.mileage(id, w.org.memberId)).toBeUndefined();
+  });
+});
+
+describe('a drive logged before its IRS rate was added (GAP-65, Q66)', () => {
+  /** The IRS table as it stood when these were logged: 2026's July rate not in it yet. */
+  const before: MileageRateTable = {
+    ...IRS_BUSINESS_RATES,
+    rates: IRS_BUSINESS_RATES.rates.filter((r) => r.effectiveFrom !== '2026-07-01'),
+  };
+  const now = new Date('2026-12-22T18:07:00Z');
+  const run = (w: Awaited<ReturnType<typeof workspace>>) =>
+    runReportSchedule(app.db, w.org.orgId, now);
+
+  it('prices one not yet submitted again at the rate for its date, once, and keeps what it was in the audit trail', async () => {
+    const w = await workspace('mileage-outdated');
+    const id = await w.log({}, { rates: before });
+    expect((await w.expense(id))?.amountMinor).toBe(2784);
+    expect(await outdatedDrivesDue(app.db)).toContain(w.org.orgId);
+
+    expect((await run(w)).repriced).toBe(1);
+    // 38.4 mi × $0.76
+    expect(await w.expense(id)).toMatchObject({ amountMinor: 2918, status: 'ready' });
+    expect((await w.mileage(id))?.rate).toMatchObject({
+      perUnit: '0.7600',
+      effectiveFrom: '2026-07-01',
+      source: 'irs-business',
+    });
+    const repriced = (await w.audit(id)).filter((e) => e.action === 'expense.repriced');
+    expect(repriced).toHaveLength(1);
+    expect(repriced[0]?.payload).toMatchObject({
+      miles: '38.4',
+      amountMinor: 2918,
+      previousAmountMinor: 2784,
+      previousPerUnit: '0.7250',
+      rate: { perUnit: '0.76', effectiveFrom: '2026-07-01' },
+    });
+
+    expect(await outdatedDrivesDue(app.db)).not.toContain(w.org.orgId);
+    expect((await run(w)).repriced).toBe(0);
+  });
+
+  it('leaves alone a drive before July, one at the organization’s own rate, and one submitted or approved', async () => {
+    const w = await workspace('mileage-outdated-not');
+    const june = await w.log({ date: '2026-06-30' }, { rates: before });
+    const own = await w.log({}, { rates: policy('0.65') });
+    const submitted = await w.log({}, { rates: before });
+    const approved = await w.log({}, { rates: before });
+    const mark = (id: string, status: 'submitted' | 'approved') =>
+      w.inOrg((tx) => tx.update(expenses).set({ status }).where(eq(expenses.id, id)));
+    await mark(submitted, 'submitted');
+    await mark(approved, 'approved');
+
+    expect(await outdatedDrivesDue(app.db)).not.toContain(w.org.orgId);
+    expect((await run(w)).repriced).toBe(0);
+    const amounts = await Promise.all(
+      [june, own, submitted, approved].map(async (id) => (await w.expense(id))?.amountMinor),
+    );
+    // 38.4 mi × $0.725, and × $0.65
+    expect(amounts).toEqual([2784, 2496, 2784, 2784]);
+  });
+
+  it('prices a submitted one again once its report is returned', async () => {
+    const w = await workspace('mileage-outdated-returned');
+    const id = await w.log({}, { rates: before });
+    const mark = (status: 'submitted' | 'ready') =>
+      w.inOrg((tx) => tx.update(expenses).set({ status }).where(eq(expenses.id, id)));
+    await mark('submitted');
+    expect((await run(w)).repriced).toBe(0);
+    await mark('ready');
+    expect((await run(w)).repriced).toBe(1);
+    expect((await w.expense(id))?.amountMinor).toBe(2918);
+  });
+
+  it('reopens a closed report it is on, saying why', async () => {
+    const w = await workspace('mileage-outdated-closed');
+    const id = await w.log({ date: '2026-09-28' }, { rates: before });
+    await w.inOrg((tx) => joinDueItems(tx, w.org.orgId, now));
+    const { reportId } = (await w.expense(id))!;
+    const close = () => w.inOrg((tx) => closeReport(tx, w.org.orgId, reportId!, w.org.userId));
+    expect(await close()).toEqual({ status: 'closed' });
+
+    expect((await run(w)).repriced).toBe(1);
+    const report = (await w.inOrg((tx) => getReport(tx, reportId!)))!;
+    expect(report.report.status).toBe('open');
+    expect(report.locals.map((e) => e.amountMinor)).toEqual([2918]);
+    const [reopened] = await w.inOrg((tx) =>
+      tx
+        .select({ payload: auditEvents.payload })
+        .from(auditEvents)
+        .where(and(eq(auditEvents.entityId, reportId!), eq(auditEvents.action, 'report.reopened'))),
+    );
+    expect(reopened?.payload).toMatchObject({
+      reason: 'a drive on it was priced again at the IRS rate for its date',
+    });
+    expect(await close()).toEqual({ status: 'closed' });
+  });
+
+  it('gives the app organization ids only, and no one else the question', async () => {
+    const [grants] = (
+      await app.db.execute<{ app: boolean; anyone: boolean }>(
+        sql`select has_function_privilege('expensewise_app', f, 'execute') as app,
+                   exists (select 1 from aclexplode((select proacl from pg_proc where oid = f))
+                            where grantee = 0) as anyone
+              from (select 'outdated_drives_due(date[], date)'::regprocedure as f) q`,
+      )
+    ).rows;
+    expect(grants).toEqual({ app: true, anyone: false });
   });
 });

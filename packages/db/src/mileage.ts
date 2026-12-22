@@ -1,10 +1,14 @@
 import {
   applyMileageInput,
   initialExpenseStatus,
+  IRS_BUSINESS_RATES,
+  IRS_BUSINESS_SOURCE,
   isExpenseEditable,
   mileageRate,
+  newerIrsRate,
   newId,
   plainMiles,
+  reimburse,
   type DistanceUnit,
   type ExpenseStatus,
   type IsoDate,
@@ -13,12 +17,13 @@ import {
   type MileageProblem,
   type MileageRate,
   type MileageRates,
+  type MileageRateTable,
   type MileageReimbursement,
   type MileageValues,
 } from '@expensewise/domain';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { appendAuditEvent, lockOrgWrites } from './audit.ts';
-import type { Transaction } from './client.ts';
+import type { Database, Transaction } from './client.ts';
 import { mileagePolicy } from './mileage-rates.ts';
 import { reopenChangedReports, reportsOfExpenses } from './report-touch.ts';
 import { expenses, mileageLogs } from './schema.ts';
@@ -124,6 +129,99 @@ const claimPayload = (claim: MileageReimbursement) => ({
   amountMinor: claim.amount.amountMinor,
   currency: claim.amount.currency,
 });
+
+/** A drive whose claim can still change: not submitted, and with an amount. */
+const stillPriced = and(
+  eq(mileageLogs.rateSource, IRS_BUSINESS_SOURCE),
+  inArray(expenses.status, ['needs_review', 'ready']),
+  isNotNull(expenses.amountMinor),
+);
+
+/**
+ * Prices again each drive not yet submitted that was logged at an IRS rate a newer one had
+ * already replaced on its date (GAP-65, Q66): miles × the rate then in force, copied on, with
+ * an audit event that keeps the rate and amount before. A closed report it is on reopens. A
+ * submitted or approved drive is left alone, and so is one at the organization's own rate.
+ * Safe to repeat: a drive put right is found no more. Call inside withOrg().
+ */
+export async function repriceOutdatedDrives(
+  tx: Transaction,
+  orgId: string,
+  now: Date,
+  table: MileageRateTable = IRS_BUSINESS_RATES,
+): Promise<number> {
+  await lockOrgWrites(tx, orgId);
+  const rows = await tx
+    .select(mileageColumns)
+    .from(mileageLogs)
+    .innerJoin(
+      expenses,
+      and(eq(expenses.orgId, mileageLogs.orgId), eq(expenses.id, mileageLogs.expenseId)),
+    )
+    .where(stillPriced)
+    .orderBy(expenses.id)
+    .for('update');
+  const actor = { type: 'system', id: 'mileage-rates' } as const;
+  const repriced: string[] = [];
+  for (const row of rows) {
+    const drive = recordOf(row);
+    const rate = newerIrsRate(drive, table);
+    if (!rate) continue;
+    const claim = reimburse(drive.miles, drive.unit, rate);
+    await tx
+      .update(mileageLogs)
+      .set(rateColumns(rate))
+      .where(eq(mileageLogs.expenseId, drive.expenseId));
+    await tx
+      .update(expenses)
+      .set({
+        amountMinor: claim.amount.amountMinor,
+        currency: claim.amount.currency,
+        updatedAt: now,
+      })
+      .where(eq(expenses.id, drive.expenseId));
+    await appendAuditEvent(tx, orgId, {
+      actor,
+      entityType: 'expense',
+      entityId: drive.expenseId,
+      action: 'expense.repriced',
+      payload: {
+        source: 'mileage',
+        reason: 'the IRS rate in force on its date was added after it was logged',
+        miles: drive.miles,
+        ...claimPayload(claim),
+        previousAmountMinor: drive.amountMinor,
+        previousPerUnit: drive.rate.perUnit,
+      },
+    });
+    repriced.push(drive.expenseId);
+  }
+  await reopenChangedReports(
+    tx,
+    orgId,
+    await reportsOfExpenses(tx, repriced),
+    actor,
+    'a drive on it was priced again at the IRS rate for its date',
+    now,
+  );
+  return repriced.length;
+}
+
+/**
+ * The organizations with a drive repriceOutdatedDrives() would price again, asked outside any
+ * organization: the database answers with ids and nothing else (outdated_drives_due()).
+ */
+export async function outdatedDrivesDue(
+  db: Database,
+  table: MileageRateTable = IRS_BUSINESS_RATES,
+): Promise<string[]> {
+  const from = `{${table.rates.map((r) => r.effectiveFrom).join(',')}}`;
+  const { rows } = await db.execute<{ org_id: string }>(
+    sql`select outdated_drives_due as org_id
+          from outdated_drives_due(${from}::date[], ${table.through}::date)`,
+  );
+  return rows.map((r) => r.org_id);
+}
 
 export type LogMileageResult =
   | { readonly status: 'logged'; readonly expenseId: string }

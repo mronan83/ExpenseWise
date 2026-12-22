@@ -534,12 +534,13 @@ export const FEATURES: readonly Feature[] = [
     kind: 'product',
     phase: 'P1',
     status: 'Verified',
-    delivered: 'PR #58, PR #59',
+    delivered: 'PR #58, PR #59, PR #116',
     decisions: ['ADR-0038'],
     code: [
       'packages/domain/src/mileage.ts',
       'packages/db/src/mileage.ts',
       'packages/db/src/mileage-rates.ts',
+      'packages/db/migrations/0068_outdated_drives_due.sql',
       'packages/api/src/mileage.ts',
       'packages/api/src/mileage-routes.ts',
       'packages/api/src/mileage-views.ts',
@@ -574,7 +575,7 @@ export const FEATURES: readonly Feature[] = [
       'e2e/expenses',
       'e2e/signed-in',
     ],
-    note: 'A drive is an expense of the person’s, source mileage, for miles × the rate in force on its date, with the drive and that rate on its mileage log (ADR-0038). So it lists with expenses, files to the trip its date falls in, joins its report and counts in every total with no change to them; its destination is its merchant and its purpose its justification. Add mileage is on the Expenses page and the drive on its expense’s page, both hidden while the flag is off. The rate is the IRS business rate by default; since PR #59 an owner or finance admin sets the organization’s own rate a mile in Settings › Mileage, in its home currency, from a day, or goes back to the IRS rate from a day (Q28, #77), and every drive is priced through one domain function, `rateOn`, so logging, correcting and quoting all take it. The IRS rates are known through 2026; a drive dated later is refused until the 2027 rate is added (#76), unless the organization’s own rate is in force, which has no last day.',
+    note: 'A drive is an expense of the person’s, source mileage, for miles × the rate in force on its date, with the drive and that rate on its mileage log (ADR-0038). So it lists with expenses, files to the trip its date falls in, joins its report and counts in every total with no change to them; its destination is its merchant and its purpose its justification. Add mileage is on the Expenses page and the drive on its expense’s page, both hidden while the flag is off. The rate is the IRS business rate by default; since PR #59 an owner or finance admin sets the organization’s own rate a mile in Settings › Mileage, in its home currency, from a day, or goes back to the IRS rate from a day (Q28, #77), and every drive is priced through one domain function, `rateOn`, so logging, correcting and quoting all take it. The IRS rates are known through 2026; a drive dated later is refused until the 2027 rate is added (#76), unless the organization’s own rate is in force, which has no last day. Since PR #116 a drive not yet submitted that was logged before its IRS rate was added is priced again on the hour (US-MILE-15).',
   },
   {
     id: 'F-14',

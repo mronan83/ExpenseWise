@@ -1007,6 +1007,7 @@ export const BACKLOG: readonly BacklogItem[] = [
     blocker: { kind: 'none' },
     source: 'Product owner Dec 22 (Q66)',
     affects: ['FR-CAP-03', 'F-13'],
+    done: { date: '2026-12-22', in: 'PR #116' },
   },
   {
     num: 124,

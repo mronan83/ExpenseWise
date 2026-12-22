@@ -1,4 +1,5 @@
 import {
+  IRS_BUSINESS_RATES,
   mileageRate,
   newId,
   type MileageRateTable,
@@ -8,7 +9,7 @@ import { and, asc, eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { withMember, withOrg } from '../src/client.ts';
 import { getExpense } from '../src/expenses.ts';
-import { editMileage } from '../src/mileage.ts';
+import { editMileage, repriceOutdatedDrives } from '../src/mileage.ts';
 import { setMileageRate } from '../src/mileage-rates.ts';
 import {
   changeRouteDrive,
@@ -127,6 +128,29 @@ async function workspace(name: string) {
   };
   return { org, owner, inOrg, as, log, record, change, claim, drive, expense, audit, colleague };
 }
+
+describe('a route drive measured before its IRS rate was added (GAP-65, Q66)', () => {
+  it('prices the miles claimed again and never measures it again, and leaves one still being measured', async () => {
+    const w = await workspace('route-outdated');
+    const before: MileageRateTable = {
+      ...IRS_BUSINESS_RATES,
+      rates: IRS_BUSINESS_RATES.rates.filter((r) => r.effectiveFrom !== '2026-07-01'),
+    };
+    const { expenseId: id, event } = await w.log();
+    await w.record(id, event.outboxId, measured(), before);
+    const { expenseId: measuring } = await w.log();
+    const was = (await w.drive(id))!;
+    // 38.4 mi × $0.725
+    expect(was.mileage).toMatchObject({ miles: '38.4', amountMinor: 2784 });
+
+    expect(await w.inOrg((tx) => repriceOutdatedDrives(tx, w.org.orgId, NOW))).toBe(1);
+    const now = (await w.drive(id))!;
+    // 38.4 mi × $0.76
+    expect(now.mileage).toMatchObject({ miles: '38.4', amountMinor: 2918, method: 'route' });
+    expect(now.route).toEqual(was.route);
+    expect(await w.expense(measuring)).toMatchObject({ status: 'processing', amountMinor: null });
+  });
+});
 
 describe('logging a route drive (FR-CAP-04, ADR-0039)', () => {
   it('logs a route drive as processing, with its stops as typed, the rate copied on and a request to measure it', async () => {

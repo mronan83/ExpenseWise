@@ -35,6 +35,7 @@ import { featureOn } from './features.ts';
 import { CONVERSION_FLAG, getReimbursementCurrency, requestConversions } from './conversions.ts';
 import { listReportExpenses, type ReportExpenseRecord } from './expenses.ts';
 import { organizationTimeZone } from './organizations.ts';
+import { outdatedDrivesDue, repriceOutdatedDrives } from './mileage.ts';
 import type { ReportAmount } from './report-amounts.ts';
 import { followPurchases } from './refunds.ts';
 import { reopenChangedReports, reportsOfExpenses } from './report-touch.ts';
@@ -825,26 +826,29 @@ export async function justifyExpense(
 }
 
 /**
- * The organizations with report work due at `now`, asked outside any organization: the
- * database answers with ids and nothing else (report_work_due()).
+ * The organizations with report work due at `now`, or a drive to price again, asked outside any
+ * organization: the database answers with ids and nothing else (report_work_due() and
+ * outdated_drives_due()).
  */
 export async function reportWorkDue(db: Database, now: Date): Promise<string[]> {
   const { rows } = await db.execute<{ org_id: string }>(
     sql`select report_work_due as org_id from report_work_due(${now.toISOString()}::timestamptz)`,
   );
-  return rows.map((r) => r.org_id);
+  return [...new Set([...rows.map((r) => r.org_id), ...(await outdatedDrivesDue(db))])];
 }
 
 export interface ReportScheduleResult {
   readonly orgId: string;
+  /** Drives priced again at an IRS rate added late (GAP-65). */
+  readonly repriced: number;
   readonly joined: { trips: number; expenses: number; opened: number };
   readonly closed: { closed: number; moved: number; dropped: number };
 }
 
 /**
- * The hourly work for one organization, in one transaction as the app: what is due joins
- * reports, then day 28 closes them. Safe to repeat: nothing joins twice and a closed report
- * stays closed.
+ * The hourly work for one organization, in one transaction as the app: drives at an outdated
+ * IRS rate are priced again, what is due joins reports, then day 28 closes them. Safe to
+ * repeat: nothing is priced again or joins twice, and a closed report stays closed.
  */
 export function runReportSchedule(
   db: Database,
@@ -854,6 +858,7 @@ export function runReportSchedule(
   return withOrg(db, orgId, async (tx) => {
     const result = {
       orgId,
+      repriced: await repriceOutdatedDrives(tx, orgId, now),
       joined: await joinDueItems(tx, orgId, now),
       closed: await closeDueReports(tx, orgId, now),
     };
