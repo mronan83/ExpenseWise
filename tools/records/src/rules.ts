@@ -647,4 +647,21 @@ export const RULES: readonly Rule[] = [
     code: { file: 'apps/web/e2e/signed-in.spec.ts', constant: 'LARGEST_TEXT_PX', literal: '23' },
     note: 'The accessibility sizes go further, to about three times standard; a screen there scrolls more, and is checked by hand.',
   },
+  {
+    id: 'R-TAPS-CLEAN',
+    name: 'Taps to beat: a receipt read with confidence',
+    value: '9 from capture to a submitted claim: 4 get the receipt filed, 5 submit the claim',
+    decided: { by: 'owner', source: 'Q65' },
+    code: { file: 'apps/web/e2e/main-path.spec.ts', constant: 'CLEAN_TAPS', literal: '9' },
+    note: 'Counted in the app itself on Dec 22, 2026. The camera’s own two taps and scrolling are left out.',
+  },
+  {
+    id: 'R-TAPS-CORRECTED',
+    name: 'Taps to beat: a receipt whose total was misread',
+    value:
+      '12 from capture to a submitted claim, and 11 keys: 7 taps get the receipt right and filed, 5 submit the claim',
+    decided: { by: 'owner', source: 'owner 2026-12-22' },
+    code: { file: 'apps/web/e2e/main-path.spec.ts', constant: 'CORRECTED_TAPS', literal: '12' },
+    note: 'Counted in the app itself on Dec 22, 2026, the same way as R-TAPS-CLEAN.',
+  },
 ];

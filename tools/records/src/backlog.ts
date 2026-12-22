@@ -666,8 +666,8 @@ export const BACKLOG: readonly BacklogItem[] = [
     effort: 'S',
     severity: 'Low',
     blocker: {
-      kind: 'none',
-      note: 'Claude builds the prototype and counts the taps; then you try it and decide',
+      kind: 'owner',
+      ask: 'Ready for you: the prototype is built (5 and 7 taps) and today’s taps are counted (9 and 12, PR #114). Try it on your iPhone and decide',
     },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-12'],
@@ -995,6 +995,19 @@ export const BACKLOG: readonly BacklogItem[] = [
   },
 
   // P3: this quarter
+  {
+    num: 124,
+    title: 'A report’s buttons stay put while the rest of it loads',
+    type: 'Gap',
+    detail:
+      'GAP-64, found counting the main path’s taps. Close the report drops as the approval and the breakdown by category arrive above it, so a tap can miss. The report shows once all of it is read, or keeps the room the late parts need, with a check that its buttons don’t move after they appear; the other screens that read a part late are looked over for the same.',
+    priority: 'P2',
+    effort: 'S',
+    severity: 'Low',
+    blocker: { kind: 'none' },
+    source: 'Claude Dec 22',
+    affects: ['NFR-UX-02'],
+  },
   {
     num: 123,
     title: 'Screens that move forward and back the same way',

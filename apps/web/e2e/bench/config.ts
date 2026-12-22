@@ -54,3 +54,8 @@ export interface Seeded {
   /** Card charges by name: the flight's, with no expense, for adding its receipt (AC17). */
   readonly charges: Record<'delta', string>;
 }
+
+/** A person made for one walk of the main path (US-UX-13), whom the bench signs in by name. */
+export interface MainPathWalker {
+  readonly user: string;
+}

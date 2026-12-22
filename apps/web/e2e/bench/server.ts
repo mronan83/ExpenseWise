@@ -71,7 +71,7 @@ import {
   routeMeasuringPorts,
   settleReading,
 } from '@expensewise/workflows';
-import { BENCH_PORT, benchDay, E2E_USER, type Seeded } from './config';
+import { BENCH_PORT, benchDay, E2E_USER, type MainPathWalker, type Seeded } from './config';
 
 const baseUrl = process.env.DATABASE_URL;
 if (!baseUrl) {
@@ -187,6 +187,8 @@ const scripts = new Map<string, Script>();
  * primary, then each back-up only while the ones before it read nothing. Empty: every model off.
  */
 const orders = new Map<string, ModelId[]>();
+/** What the next receipt captured in the app reads as, by organization, for the main path's walk. */
+const nextReading = new Map<string, Script>();
 
 const reading = (
   merchant: string,
@@ -303,6 +305,12 @@ async function dispatch(
       continue;
     }
     const { receiptId } = event.payload as { receiptId: string };
+    const upNext = nextReading.get(event.orgId);
+    if (upNext) {
+      nextReading.delete(event.orgId);
+      scripts.set(receiptId, upNext);
+      orders.set(receiptId, [COMPARISON_MODELS[0]]);
+    }
     const script = scripts.get(receiptId);
     if (!script) continue; // left reading
     const ports = {
@@ -1285,12 +1293,93 @@ const seeded: Seeded = {
   charges: { delta: chargeOf('DELTA AIR') },
 };
 
+/**
+ * A person of their own for one walk of the main path (US-UX-13): alone in their organization,
+ * with every feature on, back from a trip whose report is open with its hotel already Ready.
+ * What they capture next reads as `kind` says: a taxi read with confidence, or a dinner whose
+ * total was read without the tip written on it. Each walk gets its own, so none meets another's.
+ */
+let walkers = 0;
+async function mainPathWalker(kind: 'clean' | 'corrected'): Promise<MainPathWalker> {
+  const user = `alex-${kind}-${++walkers}`;
+  const as = <T>(method: string, path: string, body?: unknown) =>
+    callAs<T>(user, method, path, body);
+  const org = await as<{ organization: { id: string } }>('POST', '/v1/me/organization');
+  for (const key of ORG_FEATURE_KEYS) {
+    await as('PUT', `/v1/settings/features/${key}`, { enabled: true });
+  }
+  await as('PUT', '/v1/settings/ai-providers/anthropic', { apiKey: 'sk-ant-bench-0000-wxyz' });
+  await as('POST', '/v1/trips', {
+    name: 'Omaha · architecture review',
+    purpose: 'Quarterly architecture review',
+    primaryCity: 'Omaha, NE',
+    startDate: day(-10),
+    endDate: day(-8),
+  });
+  const bytes = receiptImage(user);
+  const described = {
+    contentType: 'image/png',
+    byteSize: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  };
+  const ticket = await as<{ receiptId: string; path: string }>(
+    'POST',
+    '/v1/receipts/uploads',
+    described,
+  );
+  files.set(ticket.path, bytes);
+  nextReading.set(
+    org.organization.id,
+    both(reading('Hilton Omaha', day(-8), 'USD', '412.60', { documentType: 'hotel_folio' })),
+  );
+  await as('POST', '/v1/receipts', { id: ticket.receiptId, source: 'upload', ...described });
+  const hotel = await as<{ status: string; expenseId: string }>(
+    'GET',
+    `/v1/receipts/${ticket.receiptId}`,
+  );
+  if (hotel.status !== 'extracted') throw new Error(`The walker's hotel is ${hotel.status}`);
+  const catalog = await as<{
+    categories: { id: string; name: string }[];
+    types: { id: string; name: string }[];
+  }>('GET', '/v1/categories');
+  await as('PUT', `/v1/expenses/${hotel.expenseId}/category`, {
+    categoryId: catalog.categories.find((c) => c.name === 'Travel')!.id,
+    typeId: catalog.types.find((t) => t.name === 'Lodging')!.id,
+  });
+  await runReportSchedule(db, org.organization.id, new Date());
+  nextReading.set(
+    org.organization.id,
+    both(
+      kind === 'clean'
+        ? reading('Yellow Cab Omaha', day(-9), 'USD', '24.00', { documentType: 'ride_receipt' })
+        : reading('Juniper Grill', day(-9), 'USD', '84.50', {
+            total: { value: '84.50', confidence: 'low' },
+          }),
+    ),
+  );
+  return { user };
+}
+
 const server = createServer((req, res) => {
   void (async () => {
     const url = req.url ?? '/';
     if (url === '/__bench/seeded') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(seeded));
+      return;
+    }
+    if (url.startsWith('/__bench/main-path/') && req.method === 'POST') {
+      const kind = url.endsWith('/corrected') ? 'corrected' : 'clean';
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(await mainPathWalker(kind)));
+      return;
+    }
+    // Where the app's uploads land, in place of the storage bucket.
+    if (url.startsWith('/files/') && req.method === 'PUT') {
+      const sent: Buffer[] = [];
+      for await (const chunk of req) sent.push(chunk as Buffer);
+      files.set(decodeURIComponent(url.slice('/files/'.length)), Buffer.concat(sent));
+      res.writeHead(204).end();
       return;
     }
     if (url.startsWith('/files/')) {
