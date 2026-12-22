@@ -341,7 +341,7 @@ export const GAPS: readonly Gap[] = [
     severity: 'Medium',
     evidence:
       'Found looking for the 2027 rate (#76). The IRS raised 2026’s business rate to 76 cents for drives on or after Jul 1 (Announcement 2026-11), and the app’s table held 72.5 cents for the whole year, with nothing to notice the change. A drive falls 3.5 cents a mile short: $3.50 in 100 miles. Drives at an organization’s own rate are right.',
-    fix: 'PR #115 pays drives logged or corrected from then on at 76 cents. Those already logged keep the rate copied on until you choose (#125, Q66).',
+    fix: 'PR #115 pays drives logged or corrected from then on at 76 cents. Those already logged are put right as you chose on Dec 22 (Q66): not yet submitted, priced again (#125); submitted or approved, corrected (#87).',
     backlog: 125,
   },
   {
@@ -1622,6 +1622,10 @@ export const QUESTIONS: readonly Question[] = [
     why: 'A drive keeps the rate copied on when it was logged, so a later change never alters a claim (NFR-DAT-04). These copied a rate that was already out of date, 3.5 cents a mile short, and pricing them again changes money already recorded.',
     recommendation: 'A: the claim hasn’t been made yet, so it can still be right.',
     affects: ['FR-CAP-03', 'NFR-DAT-04', 'F-13'],
+    answer: {
+      date: '2026-12-22',
+      text: 'C: every drive logged at the old rate is put right. Those not yet submitted are priced again at 76 cents (#125); submitted and approved ones follow once a correction can be made (#87).',
+    },
   },
 ];
 
@@ -1630,7 +1634,7 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-22',
     change:
-      'The IRS mileage rate, at your word of Dec 22 (#76, PR #115). The 2027 rate isn’t announced yet, so #76 stays open. Looking for it found that the IRS raised 2026’s rate to 76 cents a mile from Jul 1 and the app still paid 72.5: drives dated from then are now paid at 76 cents (R-MILEAGE-RATE). Drives already logged keep the old rate until you choose what to do with them (GAP-65, #125, Q66).',
+      'The IRS mileage rate, at your word of Dec 22 (#76, PR #115). The 2027 rate isn’t announced yet, so #76 stays open. Looking for it found that the IRS raised 2026’s rate to 76 cents a mile from Jul 1 and the app still paid 72.5: drives dated from then are now paid at 76 cents (R-MILEAGE-RATE). You chose to put every drive already logged right too (Q66, option C): those not yet submitted next (#125), submitted and approved ones once a correction can be made (#87, now P1). GAP-65 stays open until both are done.',
     by: 'Claude, at your direction',
   },
   {

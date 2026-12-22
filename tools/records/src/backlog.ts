@@ -1000,15 +1000,12 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'Drives logged at the old IRS rate since July, paid at the right one',
     type: 'Gap',
     detail:
-      'GAP-65: a drive dated on or after Jul 1, 2026 and logged before PR #115 keeps 72.5 cents a mile, where the IRS rate was 76. Not yet submitted, it can be priced again; submitted or approved, it needs the correction of #87. You choose which (Q66).',
+      'GAP-65: a drive dated on or after Jul 1, 2026 and logged before PR #115 keeps 72.5 cents a mile, where the IRS rate was 76. Your answer to Q66: every one not yet submitted is priced again at 76 cents, with an entry in the audit trail, and a closed report it is on reopens. Submitted and approved ones follow with #87.',
     priority: 'P1',
     effort: 'S',
     severity: 'Medium',
-    blocker: {
-      kind: 'owner',
-      ask: 'Your answer to Q66: price unsubmitted drives again, or leave them',
-    },
-    source: 'Claude Dec 22',
+    blocker: { kind: 'none' },
+    source: 'Product owner Dec 22 (Q66)',
     affects: ['FR-CAP-03', 'F-13'],
   },
   {
@@ -1133,8 +1130,8 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'Correct an approved expense with a reversal and a new version',
     type: 'Gap',
     detail:
-      'GAP-34, found building #24. An approved expense is locked, in the app and in the database, but nothing makes the reversal and new version that correct one (FR-EXP-03): reverse it with a copy that cancels it, pointing at it, and file a new version for its member to correct and submit, each in the audit trail. Until then an approved mistake stays as approved.',
-    priority: 'P3',
+      'GAP-34, found building #24. An approved expense is locked, in the app and in the database, but nothing makes the reversal and new version that correct one (FR-EXP-03): reverse it with a copy that cancels it, pointing at it, and file a new version for its member to correct and submit, each in the audit trail. Until then an approved mistake stays as approved. First needed for the drives paid at the old IRS rate since July (GAP-65), as you chose in Q66.',
+    priority: 'P1',
     effort: 'M',
     severity: 'Medium',
     blocker: { kind: 'none' },
