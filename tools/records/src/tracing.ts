@@ -341,8 +341,8 @@ export const GAPS: readonly Gap[] = [
     severity: 'Medium',
     evidence:
       'Found looking for the 2027 rate (#76). The IRS raised 2026’s business rate to 76 cents for drives on or after Jul 1 (Announcement 2026-11), and the app’s table held 72.5 cents for the whole year, with nothing to notice the change. A drive falls 3.5 cents a mile short: $3.50 in 100 miles. Drives at an organization’s own rate are right.',
-    fix: 'PR #115 pays drives logged or corrected from then on at 76 cents. Those already logged are put right as you chose on Dec 22 (Q66): not yet submitted, priced again (#125); submitted or approved, corrected (#87).',
-    backlog: 125,
+    fix: 'PR #115 pays drives logged or corrected from then on at 76 cents. Those already logged are put right as you chose on Dec 22 (Q66): those not yet submitted are priced again on the hour after PR #116 is released (#125), and a submitted one if its report is returned; approved ones wait for corrections (#87).',
+    backlog: 87,
   },
   {
     id: 'GAP-64',
@@ -1631,6 +1631,12 @@ export const QUESTIONS: readonly Question[] = [
 
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
+  {
+    date: '2026-12-22',
+    change:
+      'Drives at the old IRS rate are put right, part A of your answer to Q66 (#125, PR #116). Every drive not yet submitted and dated from Jul 1 at 72.5 cents is priced again at 76 on the first hour after release, with its old rate and amount in the audit trail; a closed report it is on reopens (US-MILE-15). Drives at an organization’s own rate, and submitted or approved ones, are left as they are. The same step covers any IRS rate added late from now on. GAP-65 stays open for the approved ones (#87).',
+    by: 'Claude, at your direction',
+  },
   {
     date: '2026-12-22',
     change:

@@ -6,6 +6,7 @@ import {
   IRS_ONLY,
   MILEAGE_MAX_MILES,
   mileageRate,
+  newerIrsRate,
   ownMileageRate,
   plainMiles,
   quoteMileage,
@@ -306,5 +307,24 @@ describe('business miles added up (FR-INS-01, #73)', () => {
 
   it('is 0 for no drives', () => {
     expect(sumMiles([])).toBe('0');
+  });
+});
+
+describe('a drive logged before its IRS rate was added (GAP-65)', () => {
+  const at = (source: string, effectiveFrom: string) => ({ source, effectiveFrom });
+
+  it('finds the newer rate only when it was in force on the drive’s date', () => {
+    const old = at('irs-business', '2026-01-01');
+    expect(newerIrsRate({ date: '2026-07-01', rate: old })).toMatchObject({
+      perUnit: '0.76',
+      effectiveFrom: '2026-07-01',
+    });
+    expect(newerIrsRate({ date: '2026-06-30', rate: old })).toBeNull();
+    expect(newerIrsRate({ date: '2026-09-22', rate: at('irs-business', '2026-07-01') })).toBeNull();
+  });
+
+  it('leaves a drive paid at the organization’s own rate, or one past the last day known', () => {
+    expect(newerIrsRate({ date: '2026-09-22', rate: at('organization', '2026-01-01') })).toBeNull();
+    expect(newerIrsRate({ date: '2027-01-02', rate: at('irs-business', '2026-01-01') })).toBeNull();
   });
 });

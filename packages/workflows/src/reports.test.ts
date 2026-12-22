@@ -5,6 +5,7 @@ import { scheduleReports, type ReportSchedulePorts } from './reports.ts';
 const NOW = new Date('2026-10-04T12:07:00Z');
 const result = (orgId: string): ReportScheduleResult => ({
   orgId,
+  repriced: 1,
   joined: { trips: 2, expenses: 1, opened: 1 },
   closed: { closed: 1, moved: 1, dropped: 0 },
 });
@@ -35,6 +36,7 @@ describe('the hourly report schedule', () => {
     const { p, ran, asked } = ports(['org-a', 'org-b']);
     expect(await scheduleReports(p)).toEqual({
       organizations: 2,
+      repriced: 2,
       joined: 6,
       opened: 2,
       closed: 2,

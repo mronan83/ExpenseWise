@@ -7897,6 +7897,16 @@
       ]
     },
     {
+      "name": "outdated_drives_due",
+      "arguments": "rates_from date[], known_through date",
+      "returns": "SETOF uuid",
+      "security": "definer",
+      "volatility": "stable",
+      "executableBy": [
+        "expensewise_app"
+      ]
+    },
+    {
       "name": "person_has_authenticator",
       "arguments": "sign_in_user text",
       "returns": "boolean",
