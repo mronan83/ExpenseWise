@@ -16,7 +16,7 @@ A drive has to behave like any expense where people see and claim them: list wit
 ## Decision
 
 1. **A drive is an expense with source `mileage`, plus one mileage log.** The expense holds the amount, miles × rate rounded half-up to the cent in integer minor units, in the rate's currency; the destination as its merchant; the date as its transaction date; and the business purpose as its justification. It is Ready at once. Because it is an ordinary expense row, filing to trips, joining reports, closing them and every total work unchanged. The log holds the drive (method `manual`, date, destination, purpose, miles) and the rate copied on: per mile, currency, the day it took effect and its source. Both rows and the audit event are written in one transaction.
-2. **The rate is the IRS standard mileage rate for business use on the drive's date.** It is a table in the domain, each rate from the day it took effect, 2022 to 2026, with the last day it is known for (31 Dec 2026). A date after that day, or before the first rate, has no rate and is refused rather than paid at a rate that was not in force; each December, when the IRS announces the next year's, it is added. Q28 asks the product owner whether to keep it or set their own.
+2. **The rate is the IRS standard mileage rate for business use on the drive's date.** It is a table in the domain, each rate from the day it took effect, 2022 to 2026, with the last day it is known for (31 Dec 2026). A date after that day, or before the first rate, has no rate and is refused rather than paid at a rate that was not in force; each December, when the IRS announces the next year's, it is added. The IRS can also change it part-way through a year, as on 1 Jul 2022 and 1 Jul 2026: 2026's change was missed until December and added in PR #115 (GAP-65). Q28 asks the product owner whether to keep it or set their own.
 3. **A drive is changed only as mileage, until it is submitted.** `PATCH /v1/mileage/{id}` takes its date, destination, purpose or miles. A new date or new miles price it again at the rate in force on its date, copied on afresh; a new destination or purpose leaves the rate and amount alone. Editing it as an ordinary expense is refused with 409 `mileage`, so its amount is always miles × its rate. Submitted or approved, it is locked like any expense. Its reason on a report is its purpose: changing one changes the other, and it can't be cleared.
 4. **A member's drives are their own.** Every read and change of a drive names the member as well as the organization, whatever row security adds.
 5. **Its guards are rules in the register:** at most 1,000 miles a drive (an odometer reading typed as the distance), two decimal places, and a date at most a day after today in UTC.
@@ -43,7 +43,7 @@ Out of scope: kilometres, routes and saved places (#20), automatic mileage (Phas
 
 ### Negative
 
-- **The rate table needs a December edit each year.** Until the next year's rate is added, a drive dated in it is refused. The register's rule (R-MILEAGE-RATE) names the last day known.
+- **The rate table needs a December edit each year, and a check for a mid-year change each July.** Until the next year's rate is added, a drive dated in it is refused. The register's rule (R-MILEAGE-RATE) names the last day known.
 - **A drive's merchant is its destination.** Lists show the destination, marked as mileage where the list is the person's own expenses.
 - **Rates are in dollars.** An organization outside the US would need its own rate and currency (Q28).
 

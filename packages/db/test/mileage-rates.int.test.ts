@@ -187,8 +187,8 @@ describe('the organization’s own rate a mile (Q28, #77)', () => {
     // Moved before its rate took effect, it is priced again at the IRS rate of its new date.
     expect(await w.edit(id, { date: '2026-08-31' })).toMatchObject({ repriced: true });
     ({ mileage, expense } = await w.drive(id));
-    expect(mileage?.rate).toMatchObject({ perUnit: '0.7250', source: 'irs-business' });
-    expect(expense?.amountMinor).toBe(2784);
+    expect(mileage?.rate).toMatchObject({ perUnit: '0.7600', source: 'irs-business' });
+    expect(expense?.amountMinor).toBe(2918);
     // And back again, at the organization's own.
     await w.edit(id, { date: '2026-09-02', miles: '10' });
     ({ mileage, expense } = await w.drive(id));
@@ -203,13 +203,13 @@ describe('the organization’s own rate a mile (Q28, #77)', () => {
     await w.set('2026-09-01', '0.55');
 
     let { mileage, expense } = await w.drive(id);
-    expect(mileage?.rate).toMatchObject({ perUnit: '0.7250', source: 'irs-business' });
-    expect(expense?.amountMinor).toBe(2784);
+    expect(mileage?.rate).toMatchObject({ perUnit: '0.7600', source: 'irs-business' });
+    expect(expense?.amountMinor).toBe(2918);
     // A new destination prices nothing again, so it keeps the rate it was logged at.
     expect(await w.edit(id, { destination: 'Hobby Airport' })).toMatchObject({ repriced: false });
     ({ mileage, expense } = await w.drive(id));
     expect(mileage?.rate.source).toBe('irs-business');
-    expect(expense?.amountMinor).toBe(2784);
+    expect(expense?.amountMinor).toBe(2918);
   });
 
   it('keeps rates inside their organization, and every member reads them', async () => {

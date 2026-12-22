@@ -605,7 +605,7 @@ export const CAPTURE_STORIES: readonly Story[] = [
         id: 'AC2',
         given: 'a drive’s date, with no rate of my organization’s own in force on it',
         when: 'its rate is chosen',
-        then: 'it is the IRS business rate that took effect on or before that date: 70 cents a mile on 31 Dec 2025, 72.5 cents from 1 Jan 2026',
+        then: 'it is the IRS business rate that took effect on or before that date: 70 cents a mile on 31 Dec 2025, 72.5 cents from 1 Jan 2026, 76 cents from 1 Jul 2026',
         decided: { by: 'claude', source: 'ADR-0038' },
         rules: ['R-MILEAGE-RATE'],
         checks: [

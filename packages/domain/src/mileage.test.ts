@@ -89,6 +89,10 @@ describe('the IRS business rate (ADR-0038)', () => {
       effectiveFrom: '2026-01-01',
       source: 'irs-business',
     });
+    // Announcement 2026-11 raised 2026's rate part-way through the year, as 2022's was.
+    expect(on('2026-06-30').perUnit).toBe('0.725');
+    expect(on('2026-07-01')).toMatchObject({ perUnit: '0.76', effectiveFrom: '2026-07-01' });
+    expect(on('2026-12-31').perUnit).toBe('0.76');
     expect(IRS_BUSINESS_RATES.through).toBe('2026-12-31');
   });
 
@@ -118,12 +122,12 @@ describe('logging a drive by hand (FR-CAP-03)', () => {
     const logged = applyMileageInput(null, drive, TODAY);
     if (!logged.ok) throw new Error(logged.error.message);
     expect(logged.value.values).toEqual(drive);
-    // 38.4 × $0.725 = $27.84
-    expect(logged.value.claim?.amount).toEqual({ amountMinor: 2784, currency: 'USD' });
-    expect(logged.value.claim?.rate.effectiveFrom).toBe('2026-01-01');
-    // 12.3 × $0.725 = $8.9175, rounded up to $8.92
+    // 38.4 × $0.76 = $29.184, rounded down to $29.18
+    expect(logged.value.claim?.amount).toEqual({ amountMinor: 2918, currency: 'USD' });
+    expect(logged.value.claim?.rate.effectiveFrom).toBe('2026-07-01');
+    // 12.3 × $0.76 = $9.348, rounded up to $9.35
     const quoted = quoteMileage({ date: '2026-09-22', miles: '12.3' }, TODAY);
-    expect(quoted.ok && quoted.value.amount.amountMinor).toBe(892);
+    expect(quoted.ok && quoted.value.amount.amountMinor).toBe(935);
   });
 
   it.each<[Partial<typeof drive>, string, RegExp]>([
@@ -181,7 +185,7 @@ describe('editing a drive before it is submitted', () => {
     const longer = applyMileageInput(current, { miles: '40' }, TODAY);
     if (!longer.ok) throw new Error(longer.error.message);
     expect(longer.value.changes).toEqual([{ field: 'miles', from: '38.4', to: '40' }]);
-    expect(longer.value.claim?.amount.amountMinor).toBe(2900);
+    expect(longer.value.claim?.amount.amountMinor).toBe(3040);
   });
 
   it('keeps the rate it has when only where or why changes, and sees no change in the same miles', () => {
@@ -216,7 +220,7 @@ describe('the organization’s own rate a mile (Q28, #77)', () => {
 
   it('pays its own rate from the day it takes effect, and the IRS rate before it', () => {
     const rates = policy(own('2026-09-01', '0.65'));
-    expect(on('2026-08-31', rates)).toMatchObject({ perUnit: '0.725', source: 'irs-business' });
+    expect(on('2026-08-31', rates)).toMatchObject({ perUnit: '0.76', source: 'irs-business' });
     expect(on('2026-09-01', rates)).toEqual({
       currency: 'USD',
       perUnit: '0.65',

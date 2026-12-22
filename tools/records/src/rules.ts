@@ -240,14 +240,14 @@ export const RULES: readonly Rule[] = [
     id: 'R-MILEAGE-RATE',
     name: 'The rate a drive is paid at',
     value:
-      'the organization’s own rate a mile from the day it takes effect, where it set one; otherwise the IRS standard mileage rate for business use on its date: 72.5 cents a mile in 2026, 70 cents in 2025; known from 1 Jan 2022 to 31 Dec 2026',
+      'the organization’s own rate a mile from the day it takes effect, where it set one; otherwise the IRS standard mileage rate for business use on its date: 76 cents a mile from 1 Jul 2026, 72.5 cents from 1 Jan 2026, 70 cents in 2025; known from 1 Jan 2022 to 31 Dec 2026',
     decided: { by: 'owner', source: 'Q28' },
     code: {
       file: 'packages/domain/src/mileage.ts',
       constant: 'IRS_BUSINESS_RATES_THROUGH',
       literal: "'2026-12-31'",
     },
-    note: 'Your answer to Q28: the IRS rate by default, and your own in Settings when you want it, built in PR #59 (#77). The latest change on or before a drive’s date decides: your own rate, which has no last day known, or the IRS rate again. Each year’s IRS rate is added when the IRS announces it in December (#76 for 2027); until then a drive paid at the IRS rate and dated after the last day known is refused rather than paid at the old rate.',
+    note: 'Your answer to Q28: the IRS rate by default, and your own in Settings when you want it, built in PR #59 (#77). The latest change on or before a drive’s date decides: your own rate, which has no last day known, or the IRS rate again. The IRS can change it mid-year, as it did on 1 Jul 2026 (Announcement 2026-11), added late, in PR #115 (GAP-65). Each year’s IRS rate is added when the IRS announces it in December (#76 for 2027); until then a drive paid at the IRS rate and dated after the last day known is refused rather than paid at the old rate.',
   },
   {
     id: 'R-MILEAGE-OWN-RATE',

@@ -157,7 +157,7 @@ describe('logging a route drive (FR-CAP-04, ADR-0039)', () => {
       method: 'route',
       destination: 'Eppley Airfield, Omaha',
       miles: '0',
-      rate: { perUnit: '0.7250', effectiveFrom: '2026-01-01', source: 'irs-business' },
+      rate: { perUnit: '0.7600', effectiveFrom: '2026-07-01', source: 'irs-business' },
     });
     expect(found?.route).toMatchObject({
       status: 'measuring',
@@ -229,8 +229,8 @@ describe('recording a measurement', () => {
       ['Eppley Airfield, Omaha, NE, USA', '-95.894069', 52_400],
     ]);
     expect(mileage.miles).toBe('38.4');
-    // 38.4 mi × $0.725
-    expect(await w.expense(id)).toMatchObject({ status: 'ready', amountMinor: 2784 });
+    // 38.4 mi × $0.76
+    expect(await w.expense(id)).toMatchObject({ status: 'ready', amountMinor: 2918 });
     expect((await w.audit(id)).at(-1)).toMatchObject({
       action: 'expense.route_measured',
       payload: { provider: 'openrouteservice', distanceMetres: 61_800, miles: '38.4' },
@@ -309,7 +309,7 @@ describe('recording a measurement', () => {
     expect(await w.change(id, { stops: [...toClient.stops!] })).toEqual({ status: 'unchanged' });
     const { route } = (await w.drive(id))!;
     expect(route).toMatchObject({ status: 'measured', distanceMetres: 61_800, measuredAt: NOW });
-    expect((await w.expense(id))?.amountMinor).toBe(2784);
+    expect((await w.expense(id))?.amountMinor).toBe(2918);
   });
 
   it('asks for a look, with the reason, when a stop can’t be found, the route is too long or measures nothing', async () => {
@@ -396,8 +396,8 @@ describe('changing a route drive before it is submitted', () => {
       miles: '41',
       reason: 'Road closed at the bridge',
     });
-    // 41 mi × $0.725 = $29.725
-    expect(await w.expense(id)).toMatchObject({ status: 'ready', amountMinor: 2973 });
+    // 41 mi × $0.76 = $31.16
+    expect(await w.expense(id)).toMatchObject({ status: 'ready', amountMinor: 3116 });
     expect((await w.drive(id))?.route).toMatchObject({
       measuredMiles: '38.4',
       distanceMetres: 61_800,
@@ -410,8 +410,8 @@ describe('changing a route drive before it is submitted', () => {
         changes: [{ field: 'miles', from: '38.4', to: '41' }],
         reason: 'Road closed at the bridge',
         measuredMiles: '38.4',
-        amountMinor: 2973,
-        previousAmountMinor: 2784,
+        amountMinor: 3116,
+        previousAmountMinor: 2918,
       },
     });
     expect(await w.claim(id, { miles: '38.4' })).toEqual({
@@ -430,7 +430,7 @@ describe('changing a route drive before it is submitted', () => {
     expect(await w.claim(id, { miles: '12.5', reason: 'From the odometer' })).toMatchObject({
       status: 'claimed',
     });
-    expect(await w.expense(id)).toMatchObject({ status: 'ready', amountMinor: 906 });
+    expect(await w.expense(id)).toMatchObject({ status: 'ready', amountMinor: 950 });
     expect((await w.drive(id))?.route).toMatchObject({
       status: 'failed',
       milesReason: 'From the odometer',
@@ -457,7 +457,7 @@ describe('changing a route drive before it is submitted', () => {
         current: status,
       });
     }
-    expect((await w.expense(id))?.amountMinor).toBe(2784);
+    expect((await w.expense(id))?.amountMinor).toBe(2918);
   });
 });
 

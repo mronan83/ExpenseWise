@@ -970,7 +970,7 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'Add the 2027 IRS mileage rate before January',
     type: 'Ops',
     detail:
-      'Mileage is paid at the IRS business rate on the drive’s date (R-MILEAGE-RATE, ADR-0038), known through Dec 31, 2026. A drive dated in 2027 is refused, not paid at the old rate, until the IRS announces the 2027 rate, usually in mid-December, and it is added. Each year the same: a one-line change and its test. From Jan 9 the signed-in checks’ bench stops too, naming this, since its drives are dated from the day it runs (PR #78).',
+      'Mileage is paid at the IRS business rate on the drive’s date (R-MILEAGE-RATE, ADR-0038), known through Dec 31, 2026. A drive dated in 2027 is refused, not paid at the old rate, until the IRS announces the 2027 rate, usually in mid-December, and it is added. On Dec 22, 2026 it was not announced: no IRS notice or page gives it. Until it is, an owner can set your own rate from Jan 1 in Settings › Mileage. The IRS page is checked again each July too, as the rate can change mid-year (GAP-65). Each year the same: a one-line change and its test. From Jan 9 the signed-in checks’ bench stops too, naming this, since its drives are dated from the day it runs (PR #78).',
     priority: 'P2',
     effort: 'S',
     severity: 'Medium',
@@ -995,6 +995,22 @@ export const BACKLOG: readonly BacklogItem[] = [
   },
 
   // P3: this quarter
+  {
+    num: 125,
+    title: 'Drives logged at the old IRS rate since July, paid at the right one',
+    type: 'Gap',
+    detail:
+      'GAP-65: a drive dated on or after Jul 1, 2026 and logged before PR #115 keeps 72.5 cents a mile, where the IRS rate was 76. Not yet submitted, it can be priced again; submitted or approved, it needs the correction of #87. You choose which (Q66).',
+    priority: 'P1',
+    effort: 'S',
+    severity: 'Medium',
+    blocker: {
+      kind: 'owner',
+      ask: 'Your answer to Q66: price unsubmitted drives again, or leave them',
+    },
+    source: 'Claude Dec 22',
+    affects: ['FR-CAP-03', 'F-13'],
+  },
   {
     num: 124,
     title: 'A report’s buttons stay put while the rest of it loads',

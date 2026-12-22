@@ -98,8 +98,8 @@ describe('logging a drive (FR-CAP-03, ADR-0038)', () => {
       source: 'mileage',
       merchant: toAirport.destination,
       transactionDate: '2026-09-22',
-      // 38.4 mi × $0.725
-      amountMinor: 2784,
+      // 38.4 mi × $0.76
+      amountMinor: 2918,
       currency: 'USD',
       justification: toAirport.purpose,
       receiptId: null,
@@ -112,12 +112,12 @@ describe('logging a drive (FR-CAP-03, ADR-0038)', () => {
       purpose: toAirport.purpose,
       miles: '38.4',
       unit: 'mi',
-      amountMinor: 2784,
+      amountMinor: 2918,
       rate: {
         currency: 'USD',
-        perUnit: '0.7250',
+        perUnit: '0.7600',
         unit: 'mi',
-        effectiveFrom: '2026-01-01',
+        effectiveFrom: '2026-07-01',
         source: 'irs-business',
       },
     });
@@ -128,8 +128,8 @@ describe('logging a drive (FR-CAP-03, ADR-0038)', () => {
         source: 'mileage',
         status: 'ready',
         miles: '38.4',
-        rate: { perUnit: '0.725', effectiveFrom: '2026-01-01', source: 'irs-business' },
-        amountMinor: 2784,
+        rate: { perUnit: '0.76', effectiveFrom: '2026-07-01', source: 'irs-business' },
+        amountMinor: 2918,
         currency: 'USD',
       },
     });
@@ -174,7 +174,7 @@ describe('a drive is an expense like any other', () => {
 
     expect((await w.expense(id))?.tripId).toBe(tripId);
     expect(await w.inOrg((tx) => tallyTrips(tx, [tripId]))).toEqual([
-      { tripId, status: 'ready', currency: 'USD', count: 1, amountMinor: 2784 },
+      { tripId, status: 'ready', currency: 'USD', count: 1, amountMinor: 2918 },
     ]);
     const listed = await w.inOrg((tx) => listExpenses(tx, 10));
     expect(listed.map((e) => [e.id, e.source])).toEqual([[id, 'mileage']]);
@@ -195,11 +195,11 @@ describe('a drive is an expense like any other', () => {
     const report = (await w.inOrg((tx) => getReport(tx, reportId!)))!;
     expect(report.trips.map((t) => t.id)).toEqual([tripId]);
     expect(report.tallies).toEqual([
-      { tripId, status: 'ready', currency: 'USD', count: 1, amountMinor: 2784 },
+      { tripId, status: 'ready', currency: 'USD', count: 1, amountMinor: 2918 },
     ]);
-    // 12.3 mi × $0.725 = $8.9175, rounded half-up to $8.92
+    // 12.3 mi × $0.76 = $9.348, rounded half-up to $9.35
     expect(report.locals.map((e) => [e.id, e.amountMinor, e.justification])).toEqual([
-      [local, 892, toAirport.purpose],
+      [local, 935, toAirport.purpose],
     ]);
     expect((await w.expense(onTrip))?.tripReportId).toBe(reportId);
     // Its purpose is its reason, so nothing holds the report open.
@@ -229,13 +229,13 @@ describe('correcting a drive before it is submitted', () => {
     });
 
     await w.edit(id, { date: '2026-09-23', miles: '40' });
-    expect(await w.expense(id)).toMatchObject({ amountMinor: 2900, tripId });
+    expect(await w.expense(id)).toMatchObject({ amountMinor: 3040, tripId });
     expect(await w.edit(id, { miles: '40.00' })).toEqual({ status: 'unchanged' });
 
     const edits = (await w.audit(id)).filter((e) => e.action === 'expense.edited');
     expect(edits.map((e) => e.payload)).toEqual([
-      expect.objectContaining({ amountMinor: 2688, previousAmountMinor: 2784 }),
-      expect.objectContaining({ amountMinor: 2900, previousAmountMinor: 2688 }),
+      expect.objectContaining({ amountMinor: 2688, previousAmountMinor: 2918 }),
+      expect.objectContaining({ amountMinor: 3040, previousAmountMinor: 2688 }),
     ]);
   });
 
@@ -253,7 +253,7 @@ describe('correcting a drive before it is submitted', () => {
         current: status,
       });
     }
-    expect((await w.expense(id))?.amountMinor).toBe(2784);
+    expect((await w.expense(id))?.amountMinor).toBe(2918);
   });
 
   it('changes its business purpose when its reason changes on its report, and never clears it', async () => {
