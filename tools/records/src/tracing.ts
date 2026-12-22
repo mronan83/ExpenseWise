@@ -335,6 +335,27 @@ export const GAPS: readonly Gap[] = [
     },
   },
   {
+    id: 'GAP-64',
+    title: 'Close the report moves just as you go to tap it.',
+    affects: ['NFR-UX-02'],
+    severity: 'Low',
+    evidence:
+      'Found counting the taps of the main path (#120): about 1 walk in 15 missed the button. A report’s approval and its breakdown by category are read after the report itself and show nothing until they arrive, then push the buttons below them down by 118 to 163 px. The tap lands on the breakdown and does nothing, so nothing is harmed but the tap is lost.',
+    fix: 'The report’s buttons stay where they first appear (#124).',
+    backlog: 124,
+  },
+  {
+    id: 'GAP-63',
+    title:
+      'A receipt still takes 9 taps to reach a submitted claim, and 12 when its total was misread.',
+    affects: ['NFR-UX-12'],
+    severity: 'Medium',
+    evidence:
+      'Counted in the app on Dec 22 (#120). Of a well-read receipt’s 9, two only confirm its category, on a page of its own; three of the 5 that submit the claim follow one another on the report. A misread total adds 3 taps and 11 keys.',
+    fix: 'The main path rebuilt, once you have tried its prototype, which takes 5 and 7 (#121).',
+    backlog: 121,
+  },
+  {
     id: 'GAP-62',
     title: 'The screens share no parts, so each change to how the app looks is made 25 times.',
     affects: ['NFR-UX-05', 'NFR-UX-09', 'NFR-UX-10', 'NFR-UX-11'],
@@ -1588,6 +1609,12 @@ export const QUESTIONS: readonly Question[] = [
 
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
+  {
+    date: '2026-12-22',
+    change:
+      'The gate before the main path is rebuilt, at your word of Dec 22 (#120, PR #114). Two receipts are counted, not one: from capture to a submitted claim, one read with confidence takes 9 taps today, and one whose total was misread takes 12 taps and 11 keys (R-TAPS-CLEAN, R-TAPS-CORRECTED). A walk through the app itself counts them on every pull request. Your second word is a rule for the rebuild: the amount, date and category are always on screen before a receipt is confirmed or a claim submitted, even where that costs a tap (US-UX-11, US-UX-13). GAP-63 is what the rebuild has to close. Counting also found that Close the report moves as you go to tap it (GAP-64, #124). The prototype takes 5 and 7. Nothing in the app changed; #120 waits for you to try it.',
+    by: 'Claude, at your direction',
+  },
   {
     date: '2026-12-17',
     change:
