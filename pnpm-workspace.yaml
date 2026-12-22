@@ -21,6 +21,10 @@ overrides:
   'joi@>=18.0.0 <18.3.1': ^18.3.1
   # Inngest's OpenTelemetry host metrics: Windows command injection (GHSA-3f7j-7jwc-fxfj).
   'systeminformation@<5.33.16': ^5.33.16
+  # html-to-text's htmlparser2 pins 3.x, and html-to-text 10 still does: slow or outsized results
+  # from a crafted feed in getFeed(), which reading an email never calls (GHSA-42h4-gpjh-8xhf,
+  # GHSA-67qx-9g9r-35qr).
+  'domutils@>=2.8.0 <4.1.0': ^4.1.2
 
 # Advisories the dependency audit (G4) lets through. Each has no fixed version yet, is
 # recorded as a gap, and is checked weekly by .github/workflows/advisory-watch.yml.
