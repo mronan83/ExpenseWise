@@ -1709,7 +1709,7 @@ export const READING_STORIES: readonly Story[] = [
         id: 'AC6',
         given: 'a receipt whose expense is submitted or approved',
         when: 'I try to correct it',
-        then: 'it is refused and the page says why: an approved expense is locked, and its correction is a reversal plus a new version, still to come (#87)',
+        then: 'it is refused and the page says why: an approved expense is locked, and its correction is a reversal plus a new version, still to come for one from a receipt (#126)',
         decided: { by: 'blueprint', source: 'ADR-0008' },
         checks: [
           'db/receipt-corrections.int › refuses one not Ready, read again since, or locked, and leaves nothing behind',

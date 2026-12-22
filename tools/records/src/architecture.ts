@@ -50,10 +50,9 @@ export const PRINCIPLES: readonly Principle[] = [
     id: 'AP4',
     name: 'Append-only history',
     built:
-      'Every state change appends a hash-chained audit event in its own transaction. The database refuses to change or remove one. Confirmations of readings are append-only too. Settings › Audit trail recomputes the chain from every stored event each time it opens (FR-GOV-06). An approved expense is locked: the database refuses any change to it but settling it, whoever asks, and each round of a report’s approval keeps its step and rejections (ADR-0043).',
-    short:
-      'Correcting an approved expense, with a reversal and a new version, isn’t built (GAP-34, #87).',
-    refs: ['ADR-0008', 'ADR-0043', 'GAP-34', '#87'],
+      'Every state change appends a hash-chained audit event in its own transaction. The database refuses to change or remove one. Confirmations of readings are append-only too. Settings › Audit trail recomputes the chain from every stored event each time it opens (FR-GOV-06). An approved expense is locked: the database refuses any change to it but settling it, whoever asks, and each round of a report’s approval keeps its step and rejections (ADR-0043). An approved drive is corrected by adding to the history: a reversal that cancels it to the cent and a new version, both on the open report (ADR-0056).',
+    short: 'Correcting an approved expense from a receipt the same way isn’t built (GAP-34, #126).',
+    refs: ['ADR-0008', 'ADR-0043', 'ADR-0056', 'GAP-34', '#126'],
   },
   {
     id: 'AP5',
@@ -384,6 +383,7 @@ export const FLOWS: readonly Flow[] = [
   A->>DB: report_work_due(now), outdated_drives_due(rates): organization ids only
   loop Each organization, in one transaction as the app
     A->>DB: Unsubmitted drives at an outdated IRS rate are priced again, audited
+    A->>DB: Approved ones get a reversal and a new version on the open report
     A->>DB: Due trips and local expenses join the open report, or a new one
     A->>DB: Day 28: close with what is ready, move the rest to the next report
   end
@@ -913,7 +913,7 @@ export const BACKGROUND: Readonly<Record<string, string>> = {
   'push-sweep':
     'Every five minutes, and at once when a test is asked for: asks which organizations have notifications to make or send (push_work_due(), ids only), then in each, as the system in one transaction, reads the audit trail past its cursor, makes a notification once for each person a change tells who has a device and that kind on, adds the morning reminder of a report still to submit, and moves the cursor on; then sends each person’s waiting ones as one push to each device and records how it went. A device whose subscription has ended (404, 410) is removed; anything else is tried again at the next sweeps, three times at most. One run at a time; one asked for meanwhile waits. Logs one line of counts (ADR-0053).',
   'report-schedule':
-    'Hourly, at seven past: asks which organizations have report work due (report_work_due()) or a drive to price again (outdated_drives_due()), ids only, then in each, as the app and in one transaction, prices again each unsubmitted drive whose IRS rate was replaced by its date (GAP-65), puts due trips and local expenses on the open report or a new one, closes reports on day 28 with what is ready, moves the rest on, and drops reports with nothing to claim. The days are the organization’s own when organization settings are on and it keeps a time zone, and UTC−12’s otherwise (ADR-0037). Safe to repeat; logs one line of counts (ADR-0029).',
+    'Hourly, at seven past: asks which organizations have report work due (report_work_due()) or a drive to price again or correct (outdated_drives_due()), ids only, then in each, as the app and in one transaction, prices again each unsubmitted drive whose IRS rate was replaced by its date, corrects each approved one with a reversal and a new version on its member’s open report (GAP-65, ADR-0056), puts due trips and local expenses on the open report or a new one, closes reports on day 28 with what is ready, moves the rest on, and drops reports with nothing to claim. The days are the organization’s own when organization settings are on and it keeps a time zone, and UTC−12’s otherwise (ADR-0037). Safe to repeat; logs one line of counts (ADR-0029).',
 };
 
 export interface Quality {

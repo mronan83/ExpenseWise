@@ -562,12 +562,16 @@ export async function setClaimReason(
   if ('error' in cleaned) return { status: 'invalid', message: cleaned.error };
   await lockOrgWrites(tx, orgId);
   const [expense] = await tx
-    .select({ status: expenses.status, reason: expenses.claimReason })
+    .select({
+      status: expenses.status,
+      reason: expenses.claimReason,
+      reversalOfId: expenses.reversalOfId,
+    })
     .from(expenses)
     .where(eq(expenses.id, expenseId))
     .for('update');
   if (!expense) return { status: 'missing' };
-  if (expense.status !== 'needs_review' && expense.status !== 'ready') {
+  if (expense.reversalOfId || (expense.status !== 'needs_review' && expense.status !== 'ready')) {
     return { status: 'not_editable' };
   }
   if (cleaned.value === expense.reason) return { status: 'unchanged', reason: expense.reason };

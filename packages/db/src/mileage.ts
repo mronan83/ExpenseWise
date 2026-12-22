@@ -47,7 +47,7 @@ export interface MileageRecord extends MileageValues {
   readonly amountMinor: number | null;
 }
 
-const mileageColumns = {
+export const mileageColumns = {
   expenseId: mileageLogs.expenseId,
   memberId: expenses.memberId,
   status: expenses.status,
@@ -77,7 +77,7 @@ const mine = (tx: Transaction, memberId: string, expenseId: string) =>
 
 type MileageRow = Awaited<ReturnType<typeof mine>>[number];
 
-const recordOf = (row: MileageRow): MileageRecord => ({
+export const recordOf = (row: MileageRow): MileageRecord => ({
   expenseId: row.expenseId,
   memberId: row.memberId,
   status: row.status,
@@ -110,7 +110,7 @@ export async function getMileage(
   return row && recordOf(row);
 }
 
-const rateColumns = (rate: MileageRate) => ({
+export const rateColumns = (rate: MileageRate) => ({
   rateCurrency: rate.currency,
   ratePerUnit: rate.perUnit,
   rateEffectiveFrom: rate.effectiveFrom,
@@ -118,7 +118,7 @@ const rateColumns = (rate: MileageRate) => ({
 });
 
 /** What the audit trail keeps of what a drive pays. */
-const claimPayload = (claim: MileageReimbursement) => ({
+export const claimPayload = (claim: MileageReimbursement) => ({
   rate: {
     perUnit: claim.rate.perUnit,
     currency: claim.rate.currency,
@@ -208,7 +208,8 @@ export async function repriceOutdatedDrives(
 }
 
 /**
- * The organizations with a drive repriceOutdatedDrives() would price again, asked outside any
+ * The organizations with a drive repriceOutdatedDrives() would price again, or
+ * correctOutdatedDrives() correct, asked outside any
  * organization: the database answers with ids and nothing else (outdated_drives_due()).
  */
 export async function outdatedDrivesDue(

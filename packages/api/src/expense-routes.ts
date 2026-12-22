@@ -17,6 +17,7 @@ import { paidByView, readPaidBy, showCompanyPaid, type CompanyPaidStore } from '
 import { expenseSummaries, proofOf } from './expense-views.ts';
 import { amountView } from './receipt-views.ts';
 import type { RefundStore } from './refunds.ts';
+import type { CorrectionStore } from './corrections.ts';
 import type { ExpenseStore } from './expenses.ts';
 import { featureGate, type FeatureGate } from './features.ts';
 import type { ItemizedStore } from './itemized.ts';
@@ -50,6 +51,8 @@ export interface ExpenseRouteOptions {
   readonly cards?: CardStore;
   /** Refunds: what each is paired with, and the refunds paired with a purchase (FR-EXP-21). */
   readonly refunds?: RefundStore;
+  /** Corrections: what an expense cancels or replaces, or what corrected it (FR-EXP-03). */
+  readonly corrections?: CorrectionStore;
   /** Which features are on. Built from `workspace` when not given. */
   readonly features?: FeatureGate;
 }
@@ -153,12 +156,27 @@ export function registerExpenseRoutes(
   const sections = itemizedSections(options.itemized, features);
   /** A refund's purchase, or a purchase's refunds (FR-EXP-21); nothing for any other expense. */
   const refundSection = async (orgId: string, expense: ExpenseRecord) => {
-    if (!options.refunds) return {};
+    // A reversal is below zero too, and refunds nothing (FR-EXP-03).
+    if (!options.refunds || expense.reversalOfId) return {};
     const links = await options.refunds.links(orgId, expense.id);
     const refund = expense.amountMinor !== null && expense.amountMinor < 0;
     if (!refund && links.refunds.length === 0) return {};
     return {
       refund: { of: links.of && refundLink(links.of), refunds: links.refunds.map(refundLink) },
+    };
+  };
+  /** What an expense corrects, or what corrected it (FR-EXP-03); nothing for any other. */
+  const correctionSection = async (orgId: string, expenseId: string) => {
+    if (!options.corrections) return {};
+    const links = await options.corrections.links(orgId, expenseId);
+    if (!Object.values(links).some(Boolean)) return {};
+    return {
+      correction: {
+        reverses: links.reverses && refundLink(links.reverses),
+        replaces: links.replaces && refundLink(links.replaces),
+        reversal: links.reversal && refundLink(links.reversal),
+        replacement: links.replacement && refundLink(links.replacement),
+      },
     };
   };
   const refundStore = () => {
@@ -201,6 +219,7 @@ export function registerExpenseRoutes(
         : {}),
       ...(await cardCharge(orgId, found.expense.id)),
       ...(await refundSection(orgId, found.expense)),
+      ...(await correctionSection(orgId, found.expense.id)),
     };
     return (await features.isOn(orgId, 'receipts.journeys')) ? withTravel(shown, found) : shown;
   };
@@ -445,6 +464,12 @@ export function registerExpenseRoutes(
       throw new ProblemError(409, 'not-movable', 'A refund goes with its purchase', {
         code: 'refund',
         detail: 'Pair it with the purchase it refunds, and it goes on that purchase’s trip.',
+      });
+    }
+    if (result.status === 'correction') {
+      throw new ProblemError(409, 'not-movable', 'A correction goes on a report, not a trip', {
+        code: 'correction',
+        detail: 'It is claimed beside the reversal of what it corrects.',
       });
     }
     if (result.status === 'trip_submitted') {

@@ -48,6 +48,7 @@ ADR-0035 lets a member change only their own records, and an approver see only t
    - **Locking.** An approved expense is changed by nothing but settling it, whoever asks.
    - A report that has been through approval is never dropped, even emptied.
 5. **Correcting an approved expense** with a reversal and a new version is not built (GAP-34, #87).
+   - *Amended Dec 22 by [ADR-0056](0056-an-approved-expense-is-corrected-by-a-reversal-and-a-new-version.md):* built for drives (#87). Expenses from a receipt follow (#126).
 
 ## Alternatives considered
 

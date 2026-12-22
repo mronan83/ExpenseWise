@@ -24,6 +24,7 @@ export interface ReportSchedulePorts {
 export interface ReportScheduleSummary {
   readonly organizations: number;
   readonly repriced: number;
+  readonly corrected: number;
   readonly joined: number;
   readonly opened: number;
   readonly closed: number;
@@ -54,6 +55,7 @@ export async function scheduleReports(ports: ReportSchedulePorts): Promise<Repor
   const summary: ReportScheduleSummary = {
     organizations: organizations.length,
     repriced: sum((r) => r.repriced),
+    corrected: sum((r) => r.corrected),
     joined: sum((r) => r.joined.trips + r.joined.expenses),
     opened: sum((r) => r.joined.opened),
     closed: sum((r) => r.closed.closed),

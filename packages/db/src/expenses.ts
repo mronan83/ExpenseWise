@@ -91,6 +91,8 @@ export interface ExpenseRecord extends ExpenseValues, ExpenseDetails, Partial<Ex
    * it out.
    */
   readonly refundOfId?: string | null;
+  /** The approved expense this one cancels (FR-EXP-03): it can't be changed. */
+  readonly reversalOfId?: string | null;
   readonly editedAt: Date | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -132,6 +134,7 @@ export const expenseColumns = {
   companyPaid: expenses.companyPaid,
   companyPaidPinned: expenses.companyPaidPinned,
   refundOfId: expenses.refundOfId,
+  reversalOfId: expenses.reversalOfId,
   editedAt: expenses.editedAt,
   createdAt: expenses.createdAt,
   updatedAt: expenses.updatedAt,
@@ -267,6 +270,7 @@ export function listUnpairedRefunds(
         eq(expenses.memberId, memberId),
         sql`${expenses.amountMinor} < 0`,
         isNull(expenses.refundOfId),
+        isNull(expenses.reversalOfId),
         inArray(expenses.status, ['needs_review', 'ready']),
         sql`(${receipts.id} is null or ${receipts.status} = 'extracted')`,
       ),
@@ -292,6 +296,8 @@ export function listUncodedExpenses(
         eq(expenses.memberId, memberId),
         eq(expenses.status, 'ready'),
         isNull(expenses.typeId),
+        // A reversal keeps the category of what it cancels.
+        isNull(expenses.reversalOfId),
         sql`not ${heldAsDuplicate(expenses.id)}`,
       ),
     )

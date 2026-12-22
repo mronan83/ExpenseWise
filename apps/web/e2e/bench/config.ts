@@ -55,7 +55,7 @@ export interface Seeded {
   readonly charges: Record<'delta', string>;
 }
 
-/** A person made for one walk of the main path (US-UX-13), whom the bench signs in by name. */
+/** A person made for one walk, such as the main path's (US-UX-13), whom the bench signs in by name. */
 export interface MainPathWalker {
   readonly user: string;
 }

@@ -5,6 +5,7 @@ export * from './auth.ts';
 export * from './categories.ts';
 export * from './company-paid.ts';
 export * from './refunds.ts';
+export * from './corrections.ts';
 export * from './schemas.ts';
 export * from './redact.ts';
 export * from './ai-providers.ts';

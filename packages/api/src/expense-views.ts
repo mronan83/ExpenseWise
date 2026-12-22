@@ -64,7 +64,8 @@ export function expenseDetail(expense: ExpenseRecord, proof: ReceiptWithReadings
     city: expense.city,
     region: expense.region,
     country: expense.country,
-    editable: isExpenseEditable(expense.status),
+    // A reversal stays as it was made (FR-EXP-03).
+    editable: isExpenseEditable(expense.status) && !expense.reversalOfId,
     editedAt: expense.editedAt?.toISOString() ?? null,
     proof: shown
       ? {

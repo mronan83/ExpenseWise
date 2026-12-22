@@ -160,6 +160,11 @@ export function registerReportRoutes(
           code: 'refund',
           detail: 'Pair it with the purchase it refunds, and it goes where that purchase is.',
         });
+      case 'reversal':
+        throw new ProblemError(422, 'not-local', 'A reversal goes with its new version', {
+          code: 'reversal',
+          detail: 'Move the corrected expense, and its reversal goes with it.',
+        });
       case 'not_open':
         throw conflict('not_open', 'That report is not open', {
           detail: 'Reopen it first; a submitted report is locked.',

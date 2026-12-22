@@ -40,7 +40,7 @@ Out of scope: kilometres, routes and saved places (#20), automatic mileage (Phas
 
 - **Nothing that reads expenses changed.** Trips, reports, Home's spend and search take drives as they are.
 - **Every drive keeps its rate.** A later rate, or a change to the table, never alters one already claimed (NFR-DAT-04).
-  - *Amended Dec 22 (Q66, #125):* one exception, for a drive not yet submitted. When an IRS rate is added to the table after the day it took effect, the hourly schedule prices such drives again at the rate for their date, with the old rate and amount in the audit trail. A submitted or approved drive, and one at the organization's own rate, is never touched.
+  - *Amended Dec 22 (Q66, #125):* one exception, for a drive not yet submitted. When an IRS rate is added to the table after the day it took effect, the hourly schedule prices such drives again at the rate for their date, with the old rate and amount in the audit trail. A submitted or approved drive, and one at the organization's own rate, is never touched; an approved one is corrected with a reversal and a new version ([ADR-0056](0056-an-approved-expense-is-corrected-by-a-reversal-and-a-new-version.md), #87).
 
 ### Negative
 

@@ -31,7 +31,7 @@ import { expenses, receipts } from './schema.ts';
  */
 
 /** A refund waiting to be paired: it counts in no total until it is (FR-EXP-21). */
-export const unpairedRefund = sql`(coalesce(${expenses.amountMinor} < 0, false) and ${expenses.refundOfId} is null)`;
+export const unpairedRefund = sql`(coalesce(${expenses.amountMinor} < 0, false) and ${expenses.refundOfId} is null and ${expenses.reversalOfId} is null)`;
 
 /** What is read of an expense to pair it, place it or check its pairing still fits. */
 const pairingColumns = {
@@ -46,6 +46,7 @@ const pairingColumns = {
   tripId: expenses.tripId,
   reportId: expenses.reportId,
   refundOfId: expenses.refundOfId,
+  reversalOfId: expenses.reversalOfId,
   justification: expenses.justification,
   companyPaid: expenses.companyPaid,
   categoryId: expenses.categoryId,
@@ -78,6 +79,7 @@ type PairingRow = {
   readonly tripId: string | null;
   readonly reportId: string | null;
   readonly refundOfId: string | null;
+  readonly reversalOfId: string | null;
   readonly justification: string | null;
   readonly companyPaid: boolean;
   readonly categoryId: string | null;
@@ -164,6 +166,8 @@ export async function listRefundCandidates(
 ): Promise<RefundOption[] | undefined> {
   const refund = await pairingRow(tx, refundId);
   if (!refund) return undefined;
+  // A reversal cancels an approved expense: it is no refund (FR-EXP-03).
+  if (refund.reversalOfId) return [];
   if (!isRefund(refund) || !refund.currency || !refund.transactionDate) return [];
   const purchases = await tx
     .select(pairingColumns)
@@ -230,7 +234,7 @@ export async function pairRefund(
 ): Promise<PairRefundResult> {
   await lockOrgWrites(tx, orgId);
   const refund = await pairingRow(tx, refundId, true);
-  if (!refund) return { status: 'missing' };
+  if (!refund || refund.reversalOfId) return { status: 'missing' };
   if (!isExpenseEditable(refund.status)) return { status: 'not_editable', current: refund.status };
   if (refund.refundOfId === purchaseId) return { status: 'unchanged' };
   const purchase = purchaseId === refundId ? undefined : await pairingRow(tx, purchaseId, true);
@@ -553,6 +557,7 @@ export async function holdUnpairedRefunds(db: {
         and(
           lt(expenses.amountMinor, 0),
           isNull(expenses.refundOfId),
+          isNull(expenses.reversalOfId),
           inArray(expenses.status, ['processing', 'needs_review', 'ready']),
           sql`(${expenses.status} = 'ready' or ${expenses.tripId} is not null or ${expenses.reportId} is not null)`,
         ),

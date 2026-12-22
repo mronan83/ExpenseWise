@@ -916,7 +916,7 @@ const FIELD_INPUT: Record<CorrectableField, Record<string, string | number>> = {
  * What a Ready receipt is filed with, each field beside the line of the receipt it was read
  * from, and one tap to correct it (GAP-14). The correction changes its expense too, so it waits
  * for the expense: once that is submitted it is locked, and correcting an approved one is a
- * reversal, which isn't built yet.
+ * reversal, built for drives only so far (#126).
  */
 function Correct({
   receipt,
@@ -1000,8 +1000,8 @@ function Correct({
       </h2>
       {editable === false ? (
         <p className="text-xs text-ink-2">
-          Its expense is submitted, so these are locked. Correcting an approved expense is a
-          reversal, which isn’t built yet.
+          Its expense is submitted, so these are locked. Correcting an approved one is a reversal,
+          which isn’t built yet for an expense from a receipt.
         </p>
       ) : (
         <p className="text-xs text-ink-2">
