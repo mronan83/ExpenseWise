@@ -169,7 +169,7 @@ describe('mileage (FR-CAP-03)', () => {
       source: 'mileage',
       merchant: drive.destination,
       date: '2026-09-22',
-      amount: { amountMinor: 2784, currency: 'USD', decimal: '27.84' },
+      amount: { amountMinor: 2918, currency: 'USD', decimal: '29.18' },
       justification: drive.purpose,
       editable: true,
       proof: null,
@@ -181,10 +181,10 @@ describe('mileage (FR-CAP-03)', () => {
         unit: 'mi',
         method: 'manual',
         rate: {
-          perUnit: '0.725',
+          perUnit: '0.76',
           currency: 'USD',
           unit: 'mi',
-          effectiveFrom: '2026-01-01',
+          effectiveFrom: '2026-07-01',
           source: 'irs-business',
         },
       },
@@ -233,8 +233,8 @@ describe('mileage (FR-CAP-03)', () => {
     const res = await s.call('PATCH', `/v1/mileage/${body.id as string}`, { miles: '40' });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      amount: { amountMinor: 2900 },
-      mileage: { miles: '40', rate: { perUnit: '0.725' } },
+      amount: { amountMinor: 3040 },
+      mileage: { miles: '40', rate: { perUnit: '0.76' } },
     });
     const empty = await s.call('PATCH', `/v1/mileage/${body.id as string}`, {});
     expect(empty.status).toBe(400);

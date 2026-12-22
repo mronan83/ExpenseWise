@@ -99,7 +99,7 @@ describe('a route drive, logged and changed', () => {
     if (!logged.ok) throw new Error(logged.error.message);
     expect(logged.value.values).toEqual({ ...drive, roundTrip: false });
     expect(logged.value.remeasure).toBe(true);
-    expect(logged.value.rate).toMatchObject({ perUnit: '0.725', effectiveFrom: '2026-01-01' });
+    expect(logged.value.rate).toMatchObject({ perUnit: '0.76', effectiveFrom: '2026-07-01' });
     expect(applyRouteDriveInput(null, { ...drive, purpose: ' ' }, TODAY)).toMatchObject({
       ok: false,
       error: { field: 'purpose' },
@@ -253,8 +253,8 @@ describe('the miles claimed for a route drive (Q33)', () => {
     if (!claimed.ok) throw new Error(claimed.error.message);
     expect(claimed.value.miles).toBe('38.4');
     expect(claimed.value.reason).toBeNull();
-    // 38.4 × $0.725
-    expect(claimed.value.claim.amount).toEqual({ amountMinor: 2784, currency: 'USD' });
+    // 38.4 × $0.76
+    expect(claimed.value.claim.amount).toEqual({ amountMinor: 2918, currency: 'USD' });
     const back = claimRouteMiles({ miles: '38.4', reason: 'no longer' }, '38.4', drive.date, TODAY);
     expect(back.ok && back.value.reason).toBeNull();
   });
@@ -287,7 +287,7 @@ describe('the miles claimed for a route drive (Q33)', () => {
     expect(detour.ok && detour.value).toMatchObject({
       miles: '41',
       reason: 'Road closed at the bridge',
-      claim: { amount: { amountMinor: 2973 } },
+      claim: { amount: { amountMinor: 3116 } },
     });
   });
 

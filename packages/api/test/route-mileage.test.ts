@@ -520,7 +520,7 @@ describe('a route drive (FR-CAP-04)', () => {
       source: 'mileage',
       merchant: '12 Elm St → Eppley Airfield',
       amount: null,
-      mileage: { method: 'route', purpose: drive.purpose, rate: { perUnit: '0.725' } },
+      mileage: { method: 'route', purpose: drive.purpose, rate: { perUnit: '0.76' } },
       route: {
         status: 'measuring',
         problem: null,
@@ -584,7 +584,7 @@ describe('a route drive (FR-CAP-04)', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
       status: 'ready',
-      amount: { amountMinor: 2784, currency: 'USD' },
+      amount: { amountMinor: 2918, currency: 'USD' },
       route: {
         status: 'measured',
         stops: [
@@ -641,7 +641,7 @@ describe('a route drive (FR-CAP-04)', () => {
     });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      amount: { amountMinor: 2973 },
+      amount: { amountMinor: 3116 },
       route: {
         measured: { miles: '38.4', metres: 61_800 },
         claimedMiles: '41',

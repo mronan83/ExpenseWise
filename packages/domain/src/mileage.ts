@@ -106,7 +106,8 @@ export const IRS_BUSINESS_RATES_THROUGH = '2026-12-31';
 
 /**
  * The rates mileage is paid at (ADR-0038): the IRS standard mileage rate for business use, in
- * dollars a mile, each from the day it took effect. 2022's changed on 1 July.
+ * dollars a mile, each from the day it took effect. The IRS can change it part-way through a year,
+ * as it did on 1 July 2022 and on 1 July 2026 (Announcement 2026-11).
  */
 export const IRS_BUSINESS_RATES: MileageRateTable = Object.freeze({
   rates: Object.freeze([
@@ -116,6 +117,7 @@ export const IRS_BUSINESS_RATES: MileageRateTable = Object.freeze({
     irs('0.67', '2024-01-01'),
     irs('0.70', '2025-01-01'),
     irs('0.725', '2026-01-01'),
+    irs('0.76', '2026-07-01'),
   ]),
   through: IRS_BUSINESS_RATES_THROUGH,
 });

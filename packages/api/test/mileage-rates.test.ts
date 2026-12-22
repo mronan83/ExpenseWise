@@ -92,10 +92,10 @@ function setup(flags = 'expenses.mileage=on') {
 }
 
 const IRS_TODAY = {
-  perUnit: '0.725',
+  perUnit: '0.76',
   currency: 'USD',
   unit: 'mi',
-  effectiveFrom: '2026-01-01',
+  effectiveFrom: '2026-07-01',
   source: 'irs-business',
 };
 
