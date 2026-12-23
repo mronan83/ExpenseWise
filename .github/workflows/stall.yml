@@ -18,8 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [asis, noglass, plainbackdrop, notrace, nospring]
-        part: [1, 2]
+        variant: [asis, plainbackdrop]
+        part: [1, 2, 3, 4, 5]
     services:
       postgres:
         image: ghcr.io/mronan83/expensewise-ci-postgres:16
@@ -51,4 +51,4 @@ jobs:
         run: >-
           pnpm --filter @expensewise/web exec playwright test e2e/stall.spec.ts
           --project=iphone-webkit --workers=3 --reporter=line
-          --trace ${{ matrix.variant == 'notrace' && 'off' || 'retain-on-failure' }}
+          --trace off

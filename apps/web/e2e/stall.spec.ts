@@ -36,7 +36,7 @@ async function alive(page: Page) {
 
 for (let part = 0; part < 30; part++) {
   test(`part ${part}`, async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(420_000);
     if (VARIANT === 'nospring') await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(([k, v]) => localStorage.setItem(k!, v!), [E2E_SESSION_KEY, JSON.stringify(session)]);
     await page.route('**/api/v1/**', async (route) => {
@@ -46,12 +46,12 @@ for (let part = 0; part < 30; part++) {
     });
     await page.route(`${E2E_SUPABASE_URL}/**`, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     let step = 'start';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 6; i++) {
       const go = async () => {
         step = 'load';
         await page.goto('/', { waitUntil: 'networkidle' });
         if (CSS[VARIANT]) await page.addStyleTag({ content: CSS[VARIANT] });
-        for (let j = 0; j < 3; j++) {
+        for (let j = 0; j < 12; j++) {
           step = 'open';
           await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Capture' }).click();
           const sheet = page.getByRole('dialog', { name: 'Bring something in' });
@@ -63,13 +63,13 @@ for (let part = 0; part < 30; part++) {
           await expect(sheet).toBeHidden();
         }
       };
-      const fine = await within(go(), 25_000);
+      const fine = await within(go(), 60_000);
       if (!fine) {
         const now = await alive(page);
         console.log(`STALL ${VARIANT} part ${part} round ${i} at ${step}: script ${now.script}, frames ${now.frames}`);
         return;
       }
-      console.log(`ROUND ${VARIANT}`);
+      console.log(`ROUND ${VARIANT} 12`);
     }
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
