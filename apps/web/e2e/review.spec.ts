@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BENCH_URL } from './bench/config';
 import { captureReceipt, onScreen, signInWalker } from './walker';
+import { still } from './layout';
 
 /*
  * The rebuilt main path past its tap count (US-UX-11, #121): a correction stays over the receipt
@@ -9,8 +10,6 @@ import { captureReceipt, onScreen, signInWalker } from './walker';
  */
 
 const DATE = /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/;
-const settled = (page: Page) =>
-  page.waitForFunction(() => !document.querySelector('[data-moving]'));
 
 /** The API's answer to a path, changed on its way to the page. */
 async function answer(
@@ -37,7 +36,7 @@ async function openTheClaim(page: Page) {
   await page.getByRole('button', { name: /^Check and submit/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Your claim' });
   await expect(sheet.getByRole('button', { name: 'Submit the claim' })).toBeVisible();
-  await settled(page);
+  await still(page);
   return sheet;
 }
 
@@ -53,7 +52,7 @@ test('corrects a field on a sheet over the receipt, and keeps it when the person
   const receipt = page.url();
   await page.getByRole('button', { name: /^Total, not sure of it/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Total' });
-  await settled(page);
+  await still(page);
   await expect(sheet.getByRole('group', { name: 'The receipt, at its total' })).toBeVisible();
   // A keyboard types into it as the keypad does: the first figure replaces what was read.
   await page.keyboard.type('10140');

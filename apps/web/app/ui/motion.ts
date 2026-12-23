@@ -44,6 +44,9 @@ export function rubberband(overshoot: number, dimension: number, constant = 0.55
   return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
 }
 
+/** How long, in milliseconds, a spring waits for the browser's next frame before it just arrives. */
+const NO_FRAME_MS = 500;
+
 /** A spring in motion: where it is now, and a way to stop it there. */
 export interface Spring {
   /** Stops it where it is and says where that is, for a finger to take hold from. */
@@ -55,7 +58,9 @@ export interface Spring {
 /**
  * Moves a value from where it is to `to` on a spring (R-SPRING), starting at `velocity` in units
  * a second, so motion a finger started carries on at the finger's speed. It can be stopped at
- * any moment, and starting another from the stopped value never jumps.
+ * any moment, and starting another from the stopped value never jumps. If the browser stops
+ * drawing frames, as Safari's engine has been seen to, it goes straight to `to` rather than leave
+ * a sheet stuck half open.
  */
 export function springTo({
   from,
@@ -81,7 +86,22 @@ export function springTo({
   let last: number | null = null;
   let frame = 0;
   let stopped = false;
+  let late: ReturnType<typeof setTimeout>;
+  const arrive = () => {
+    value = to;
+    speed = 0;
+    onUpdate(value);
+    onRest?.();
+  };
+  const nextFrame = () => {
+    frame = requestAnimationFrame(tick);
+    late = setTimeout(() => {
+      cancelAnimationFrame(frame);
+      arrive();
+    }, NO_FRAME_MS);
+  };
   const tick = (now: number) => {
+    clearTimeout(late);
     // A frame that comes late, as when the tab was hidden, moves no more than a thirtieth.
     const elapsed = last === null ? 1 / 60 : Math.min((now - last) / 1000, 1 / 30);
     last = now;
@@ -92,19 +112,19 @@ export function springTo({
       value += speed * step;
     }
     if (Math.abs(value - to) < 0.5 && Math.abs(speed) < 10) {
-      value = to;
-      speed = 0;
-      onUpdate(value);
-      onRest?.();
+      arrive();
       return;
     }
     onUpdate(value);
-    frame = requestAnimationFrame(tick);
+    nextFrame();
   };
-  frame = requestAnimationFrame(tick);
+  nextFrame();
   return {
     stop() {
-      if (!stopped) cancelAnimationFrame(frame);
+      if (!stopped) {
+        cancelAnimationFrame(frame);
+        clearTimeout(late);
+      }
       stopped = true;
       return value;
     },

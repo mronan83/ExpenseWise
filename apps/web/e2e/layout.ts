@@ -232,3 +232,26 @@ function findTypeProblems(): LayoutProblem[] {
 export function typeProblems(page: Page): Promise<LayoutProblem[]> {
   return page.evaluate(findTypeProblems);
 }
+
+/**
+ * Waits until no sheet is still moving. It looks on a timer, not on the browser's frames, which
+ * Playwright does by default: iPhone WebKit in CI has stopped drawing them partway through a
+ * sheet's rise, and then the wait itself could never end.
+ */
+export const still = (page: Page) =>
+  page.waitForFunction(() => !document.querySelector('[data-moving]'), undefined, { polling: 50 });
+
+/**
+ * Puts the bars in the page's flow while `check` runs. The tab bar and the header cover whatever
+ * is scrolled under them until the person scrolls on; that is not a target too small to tap.
+ * Focus never stops behind one (scroll-padding in globals.css).
+ */
+export async function withBarsInPlace<T>(page: Page, check: () => Promise<T>): Promise<T> {
+  const style = await page.addStyleTag({
+    content:
+      'div:has(> nav[aria-label="Main"]), [data-screen-header], [data-action-bar] { position: static !important; }',
+  });
+  const result = await check();
+  await style.evaluate((el) => (el as Element).remove());
+  return result;
+}

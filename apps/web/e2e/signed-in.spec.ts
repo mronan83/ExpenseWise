@@ -11,7 +11,7 @@ import {
   E2E_USER,
   type Seeded,
 } from './bench/config';
-import { layoutProblems, typeProblems } from './layout';
+import { layoutProblems, still, typeProblems, withBarsInPlace } from './layout';
 
 /*
  * Every signed-in screen, in each state it can be in, checked as a person would see it (#54):
@@ -1124,7 +1124,7 @@ async function open(
     await page.waitForLoadState('networkidle');
   }
   // A sheet still springing into place is checked once it has settled.
-  await page.waitForFunction(() => !document.querySelector('[data-moving]'));
+  await still(page);
 }
 
 /** Amounts drawn on the glass bars: there must be none (Q64, US-UX-09). */
@@ -1183,14 +1183,9 @@ for (const [title, path, steps, at, expected] of SCREENS) {
         expect(await rawDates(page), 'dates read Sep 30, 2026').toEqual([]);
         expect(await moneyOnGlass(page), 'no amount on the glass bars').toEqual([]);
       }
-      // The tab bar and the header cover whatever is scrolled under them until the person
-      // scrolls on; that is not a target too small to tap. Axe sees the page with each bar in
-      // its place instead, and focus never stops behind one (scroll-padding in globals.css).
-      await page.addStyleTag({
-        content:
-          'div:has(> nav[aria-label="Main"]), [data-screen-header], [data-action-bar] { position: static !important; }',
-      });
-      const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+      const axe = await withBarsInPlace(page, () =>
+        new AxeBuilder({ page }).withTags(WCAG).analyze(),
+      );
       expect(
         axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
         where,

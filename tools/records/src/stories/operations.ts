@@ -1636,6 +1636,16 @@ export const OPERATIONS_STORIES: readonly Story[] = [
           'e2e/frame › fades in and out instead of sliding when the phone asks for less motion',
         ],
       },
+      {
+        id: 'AC7',
+        given: 'the browser stops drawing frames while the sheet moves',
+        when: 'half a second passes',
+        then: 'the sheet goes straight to where it was heading, never stuck half open',
+        decided: { by: 'claude' },
+        checks: [
+          'e2e/frame › opens and closes all the way even when the browser stops drawing frames',
+        ],
+      },
     ],
     note: 'Your answers of Dec 16 to Q62 and Q65, built in PR #113 (#119). A finger takes the sheet by its handle or its title row; the rest of it taps and scrolls as before. The details are Claude’s, from Apple’s guidance, for your iPhone check to confirm.',
   },
