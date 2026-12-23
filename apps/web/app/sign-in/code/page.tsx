@@ -86,7 +86,7 @@ export default function CodePage() {
         <Title>Enter your code</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}

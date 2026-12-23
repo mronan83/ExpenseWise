@@ -21,7 +21,18 @@ import { SettingsNav } from '../nav';
 import { RateSection } from './rate-section';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { Button, Field, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
+import {
+  Button,
+  cx,
+  Field,
+  inputClass,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  Title,
+  toneClass,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -110,7 +121,7 @@ export default function MileageSettingsPage() {
         <Title>Mileage</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -118,7 +129,7 @@ export default function MileageSettingsPage() {
           </p>
         ) : null}
         {load.state === 'off' ? (
-          <p className="text-sm">
+          <p className="text-base">
             Mileage is switched off for your organization. Its owner can switch it on in{' '}
             <Link href="/settings/features" className="font-semibold text-carbon underline">
               Settings › Features
@@ -204,31 +215,29 @@ function RouteMeasuring({
   return (
     <section
       aria-labelledby="route-measuring-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 text-sm"
+      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="route-measuring-title" className="text-base font-semibold">
-          Route measuring
-        </h2>
+        <SectionTitle id="route-measuring-title">Route measuring</SectionTitle>
         {status ? (
-          <span className="text-ink-2">
+          <span className="text-sm text-ink-2">
             {status.configured ? `Key ending ${status.keyHint}` : 'No key'}
           </span>
         ) : null}
       </div>
-      <p className="text-ink-2">
+      <p className="text-sm text-ink-2">
         A drive added by its route is measured by car with OpenRouteService, a free routing service
         run by HeiGIT on OpenStreetMap’s map data. Its free Standard key is enough: about 1,000
         address lookups and 2,000 routes a day, with no card. Each drive looks up each of its stops
         once and asks for one route.
       </p>
       {status === null ? (
-        <p className="text-ink-2">
+        <p className="text-sm text-ink-2">
           Your organization’s owner or a finance admin keeps its OpenRouteService key here.
         </p>
       ) : (
         <>
-          <p className="text-ink-2">
+          <p className="text-sm text-ink-2">
             Sign up at{' '}
             <a
               href="https://openrouteservice.org/dev/#/signup"
@@ -243,7 +252,7 @@ function RouteMeasuring({
             characters.
           </p>
           {status.verifiedAt ? (
-            <p className="text-ink-2">Accepted {showDateTime(status.verifiedAt)}</p>
+            <p className="text-sm text-ink-2">Accepted {showDateTime(status.verifiedAt)}</p>
           ) : null}
           <form onSubmit={save} className="flex flex-col gap-2">
             <label htmlFor="route-key" className="font-medium">
@@ -257,7 +266,7 @@ function RouteMeasuring({
               spellCheck={false}
               required
               minLength={8}
-              className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-sm"
+              className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-base"
             />
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={busy}>
@@ -275,7 +284,7 @@ function RouteMeasuring({
           </p>
         </>
       )}
-      <p className="text-xs text-ink-2">{ROUTE_ATTRIBUTION}</p>
+      <p className="text-sm text-ink-2">{ROUTE_ATTRIBUTION}</p>
     </section>
   );
 }
@@ -343,11 +352,10 @@ function SavedPlaces({
       setMessage({ tone: 'ok', text: `${place.name} is removed.` });
     });
 
-  const field = 'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base';
-  const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2';
+  const field = cx('w-full min-w-0', inputClass);
   const fields = (place?: SavedPlace) => (
     <>
-      <label className={label}>
+      <Field>
         Name
         <input
           name="name"
@@ -358,8 +366,8 @@ function SavedPlaces({
           defaultValue={place?.name}
           className={field}
         />
-      </label>
-      <label className={label}>
+      </Field>
+      <Field>
         Address
         <input
           name="address"
@@ -370,23 +378,21 @@ function SavedPlaces({
           defaultValue={place?.address}
           className={field}
         />
-      </label>
+      </Field>
     </>
   );
 
   return (
     <section
       aria-labelledby="places-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 text-sm"
+      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
     >
-      <h2 id="places-title" className="text-base font-semibold">
-        Saved places
-      </h2>
-      <p className="text-ink-2">
+      <SectionTitle id="places-title">Saved places</SectionTitle>
+      <p className="text-sm text-ink-2">
         Places you start or end drives from, such as Home or Office, to pick for a stop. Only your
         own; only the address is used for a drive, and the name stays here.
       </p>
-      {places.length === 0 ? <p className="text-ink-2">No places saved yet.</p> : null}
+      {places.length === 0 ? <p className="text-sm text-ink-2">No places saved yet.</p> : null}
       <ul className="flex flex-col gap-3">
         {places.map((place) =>
           editing === place.id ? (
@@ -408,23 +414,25 @@ function SavedPlaces({
               <span className="font-semibold">{place.name}</span>
               <span className="break-words text-ink-2">{place.address}</span>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   type="button"
                   onClick={() => setEditing(place.id)}
                   aria-label={`Edit ${place.name}`}
-                  className="tap rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold"
                 >
                   Edit
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   type="button"
                   onClick={() => remove(place)}
                   disabled={busy}
                   aria-label={`Remove ${place.name}`}
-                  className="tap rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
                 >
                   Remove
-                </button>
+                </Button>
               </div>
             </li>
           ),
@@ -498,7 +506,7 @@ function SavedRoutes({
       setMessage({ tone: 'ok', text: `${route.name} is removed.` });
     });
 
-  const field = 'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base';
+  const field = cx('w-full min-w-0', inputClass);
   /** "1520 Harney St → Eppley Airfield · 3 stops, round trip". */
   const summary = (route: SavedRoute) => {
     const first = (address: string) => address.split(',')[0]!.trim();
@@ -510,16 +518,14 @@ function SavedRoutes({
   return (
     <section
       aria-labelledby="routes-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 text-sm"
+      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
     >
-      <h2 id="routes-title" className="text-base font-semibold">
-        Saved routes
-      </h2>
-      <p className="text-ink-2">
+      <SectionTitle id="routes-title">Saved routes</SectionTitle>
+      <p className="text-sm text-ink-2">
         Routes you drive often, to log a drive from with its stops filled in. Save one from a
         drive’s page with Save as a route. Only your own.
       </p>
-      {routes.length === 0 ? <p className="text-ink-2">No routes saved yet.</p> : null}
+      {routes.length === 0 ? <p className="text-sm text-ink-2">No routes saved yet.</p> : null}
       <ul className="flex flex-col gap-3">
         {routes.map((route) =>
           editing === route.id ? (
@@ -551,23 +557,25 @@ function SavedRoutes({
               <span className="font-semibold break-words">{route.name}</span>
               <span className="break-words text-ink-2">{summary(route)}</span>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   type="button"
                   onClick={() => setEditing(route.id)}
                   aria-label={`Rename ${route.name}`}
-                  className="tap rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold"
                 >
                   Rename
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   type="button"
                   onClick={() => remove(route)}
                   disabled={busy}
                   aria-label={`Remove ${route.name}`}
-                  className="tap rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
                 >
                   Remove
-                </button>
+                </Button>
               </div>
             </li>
           ),

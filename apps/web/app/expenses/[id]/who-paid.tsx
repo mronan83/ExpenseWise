@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { paidByText, type PaidBy } from '../../../lib/company-paid';
 import type { ExpenseDetail } from '../../../lib/expenses';
-import { Button, Card } from '../../ui';
+import { Button, Card, SectionTitle } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -51,11 +51,9 @@ export function WhoPaid({
 
   return (
     <Card variant="compact" aria-labelledby="who-paid-title">
-      <h2 id="who-paid-title" className="text-base font-semibold">
-        Who paid
-      </h2>
+      <SectionTitle id="who-paid-title">Who paid</SectionTitle>
       <p role="status">{paidByText(paidBy, pinned, expense.cardCharges?.[0]?.cardLastFour)}</p>
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         {paidBy === 'company'
           ? 'It stays on its trip and in the trip’s cost, and is never claimed.'
           : 'You paid it, so it is claimed with the rest of its report.'}
@@ -72,18 +70,18 @@ export function WhoPaid({
             {paidBy === 'company' ? 'I paid it' : 'The company paid it'}
           </Button>
           {pinned ? (
-            <button
+            <Button
+              variant="quiet"
               type="button"
               onClick={() => void choose({ byPolicy: true })}
               disabled={busy}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-carbon disabled:opacity-60"
             >
               Follow the policy
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : (
-        <p className="text-xs text-ink-2">
+        <p className="text-sm text-ink-2">
           It is on a submitted report, so it stays as it went in.
         </p>
       )}

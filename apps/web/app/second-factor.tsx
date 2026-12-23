@@ -16,7 +16,17 @@ import { onAuthenticatorRequired, onNotLetIn, onStepUp } from '../lib/step-up';
 import { supabase } from '../lib/supabase';
 import { Wordmark } from './brand';
 import { RefreshButton } from './refresh';
-import { Button, Card, Field, Screen, ScreenHeader, ScreenMain, Title } from './ui';
+import {
+  Button,
+  buttonClass,
+  Card,
+  Field,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  Title,
+} from './ui';
 
 const explain = (error: unknown) =>
   error instanceof SecondFactorError ? error.message : 'Something went wrong. Try again.';
@@ -174,9 +184,7 @@ export function StepUpPrompt() {
       <ScreenMain>
         <Title>Enter your code to continue</Title>
         <Card variant="roomy" aria-labelledby="step-up-title">
-          <h2 id="step-up-title" className="font-semibold">
-            This needs your second factor
-          </h2>
+          <SectionTitle id="step-up-title">This needs your second factor</SectionTitle>
           {asked.apps === null ? <p className="text-sm text-ink-2">Loading…</p> : null}
           {asked.apps && asked.apps.length > 0 ? (
             <>
@@ -266,9 +274,9 @@ export function AuthenticatorRequiredScreen() {
       <ScreenMain>
         <Title>This email needs its own authenticator</Title>
         <Card variant="roomy" aria-labelledby="held-email-title">
-          <h2 id="held-email-title" className="font-semibold break-all">
+          <SectionTitle id="held-email-title" className="break-all">
             {held.email ?? 'The email you signed in with'}
-          </h2>
+          </SectionTitle>
           <p className="text-sm text-ink-2">
             Another email you sign in with has an authenticator app, and your organization asks each
             of your emails for its own before anything else. This one hasn&apos;t got one yet, so
@@ -287,10 +295,7 @@ export function AuthenticatorRequiredScreen() {
             </p>
           )}
           <div>
-            <Link
-              href={ADD_AN_AUTHENTICATOR}
-              className="inline-block rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink"
-            >
+            <Link href={ADD_AN_AUTHENTICATOR} className={buttonClass('primary')}>
               Add one in Settings › Sign-ins
             </Link>
           </div>
@@ -347,9 +352,9 @@ export function NotLetInScreen() {
       <ScreenMain>
         <Title>This email isn’t let in to sign in</Title>
         <Card variant="roomy" aria-labelledby="not-let-in-title">
-          <h2 id="not-let-in-title" className="font-semibold break-all">
+          <SectionTitle id="not-let-in-title" className="break-all">
             {refused.email ?? 'The email you signed in with'}
-          </h2>
+          </SectionTitle>
           {refused.noneLetIn ? (
             <>
               <p className="text-sm text-ink-2">
@@ -358,7 +363,7 @@ export function NotLetInScreen() {
                 in yet, and only the email you first signed in with is let in on its own; this
                 isn&apos;t it, even with an authenticator app of its own.
               </p>
-              <p className="text-sm">Receipts you send from this email are still filed.</p>
+              <p className="text-base">Receipts you send from this email are still filed.</p>
               <p className="text-sm text-ink-2">
                 To let it in, sign in with the email you first signed in with, add an authenticator
                 app to it if it has none, and enter its code. In Settings › Sign-ins there, choose
@@ -377,7 +382,7 @@ export function NotLetInScreen() {
                 it before anything else, so only the emails you let in open ExpenseWise. This one
                 isn&apos;t let in.
               </p>
-              <p className="text-sm">Receipts you send from this email are still filed.</p>
+              <p className="text-base">Receipts you send from this email are still filed.</p>
               <p className="text-sm text-ink-2">
                 To let it in, sign in with the email that has your authenticator app and enter its
                 code. In Settings › Sign-ins there, choose Let in beside this email. Then sign in

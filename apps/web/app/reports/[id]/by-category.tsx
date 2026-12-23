@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
 import type { ReportCategories } from '../../../lib/itemized';
 import { formatMoney } from '../../../lib/receipts';
-import { Card } from '../../ui';
+import { Card, SectionTitle } from '../../ui';
 
 /**
  * What a report comes to by category and type (FR-EXP-15): each part of a split expense under
@@ -33,30 +33,25 @@ export function ByCategory({ reportId }: { reportId: string }) {
   if (failed || !shown || shown.rows.length === 0) return null;
   return (
     <section aria-labelledby="categories-title" className="flex flex-col gap-2">
-      <h2
-        id="categories-title"
-        className="text-xs font-semibold tracking-wider text-ink-2 uppercase"
-      >
-        By category and type
-      </h2>
+      <SectionTitle id="categories-title">By category and type</SectionTitle>
       <Card variant="list" as="ul">
         {shown.rows.map((row) => (
           <li
             key={`${row.category?.id ?? 'none'}-${row.type?.id ?? 'none'}`}
-            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-3 text-sm"
+            className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-3"
           >
             <span className="break-words">
               {row.category && row.type
                 ? `${row.category.name} › ${row.type.name}`
                 : 'No category or type yet'}
             </span>
-            <span className="text-right font-mono whitespace-nowrap">
+            <span className="text-right whitespace-nowrap">
               {row.reimbursed
                 ? formatMoney(row.reimbursed)
                 : row.totals.map(formatMoney).join(' + ')}
             </span>
             {row.reimbursed ? (
-              <span className="col-span-2 text-right text-xs break-words text-ink-2">
+              <span className="col-span-2 text-right text-sm break-words text-ink-2">
                 spent {row.totals.map(formatMoney).join(' + ')}
                 {row.converting ? ` · ${row.converting} still converting` : ''}
               </span>

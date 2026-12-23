@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { still } from './layout';
 
 /*
  * The frame of every screen (#119): the Capture sheet that follows a finger (US-UX-08), the
@@ -12,9 +13,6 @@ const drawnY = (target: Locator) =>
     const t = getComputedStyle(el).transform;
     return t === 'none' ? 0 : new DOMMatrix(t).m42;
   });
-
-/** Waits until nothing on the screen is still moving. */
-const still = (page: Page) => page.waitForFunction(() => !document.querySelector('[data-moving]'));
 
 const captureButton = (page: Page) =>
   page
@@ -65,6 +63,31 @@ test.describe('the Capture sheet (#119, US-UX-08)', () => {
     expect(await drawnY(sheet)).toBeCloseTo(0, 0);
     const dim = await sheet.evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor);
     expect(dim, 'the screen behind it is dimmed').not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+  });
+
+  test('opens and closes all the way even when the browser stops drawing frames', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const real = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) =>
+        real((now) => {
+          if (!document.documentElement.hasAttribute('data-no-frames')) callback(now);
+        });
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await captureButton(page).evaluate((el) => {
+      document.documentElement.setAttribute('data-no-frames', '');
+      (el as HTMLElement).click();
+    });
+    const sheet = captureSheet(page);
+    await expect(sheet).toBeVisible();
+    await still(page);
+    expect(await drawnY(sheet)).toBeCloseTo(0, 0);
+    await sheet
+      .getByRole('button', { name: 'Close' })
+      .evaluate((el) => (el as HTMLElement).click());
+    await expect(sheet).toBeHidden();
   });
 
   test('follows a finger from where it took hold, and gives less the further it is pulled up', async ({

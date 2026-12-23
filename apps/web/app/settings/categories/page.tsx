@@ -11,12 +11,14 @@ import { RefreshButton } from '../../refresh';
 import {
   Button,
   Card,
+  Field,
   FieldRow,
   inputClass,
   ListRow,
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   Title,
   toneClass,
 } from '../../ui';
@@ -39,7 +41,6 @@ const describeError = (error: unknown) =>
     : 'Something went wrong. Try again.';
 
 const field = inputClass;
-const label = 'flex flex-col gap-1 text-xs font-medium text-ink-2';
 
 /**
  * Settings › Categories (FR-EXP-11, Q7): the organization's categories and types, two lists
@@ -95,7 +96,7 @@ export default function CategoriesPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -103,7 +104,7 @@ export default function CategoriesPage() {
           </p>
         ) : null}
         {load.state === 'off' ? (
-          <p className="text-sm">
+          <p className="text-base">
             Categories are switched off. Your organization&apos;s owner can switch them on in{' '}
             <Link href="/settings/features" className="tap font-semibold text-carbon underline">
               Features
@@ -182,9 +183,7 @@ function CategoryList({ catalog, editing, onEdit, onCancel, onDone }: ListProps)
   const open = editing?.kind === 'category' ? editing : null;
   return (
     <Card variant="compact" aria-labelledby="categories-title">
-      <h2 id="categories-title" className="text-base font-semibold">
-        Categories
-      </h2>
+      <SectionTitle id="categories-title">Categories</SectionTitle>
       <ul className="flex flex-col divide-y divide-rule">
         {catalog.categories.map((c) => (
           <ListRow variant="plain" key={c.id}>
@@ -200,24 +199,26 @@ function CategoryList({ catalog, editing, onEdit, onCancel, onDone }: ListProps)
                     {c.name}
                     {c.active ? null : <span className="text-ink-2"> · retired</span>}
                   </span>
-                  <span className="text-xs text-ink-2">
+                  <span className="text-sm text-ink-2">
                     {[c.glCode && `GL ${c.glCode}`, c.taxCode && `Tax ${c.taxCode}`]
                       .filter(Boolean)
                       .join(' · ') || 'No codes'}
                   </span>
-                  <span className="text-xs text-ink-2 break-words">
+                  <span className="text-sm text-ink-2 break-words">
                     Allows: {typeNames(catalog, c.typeIds).join(', ') || 'no types yet'}
                   </span>
                 </span>
                 {catalog.canManage ? (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     type="button"
                     aria-label={`Edit ${c.name}`}
                     onClick={() => onEdit(c.id)}
-                    className="shrink-0 rounded-lg border border-rule px-3 py-1.5 text-sm font-semibold"
+                    className="shrink-0"
                   >
                     Edit
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             )}
@@ -241,10 +242,8 @@ function TypeList({ catalog, editing, onEdit, onCancel, onDone }: ListProps) {
   const open = editing?.kind === 'type' ? editing : null;
   return (
     <Card variant="compact" aria-labelledby="types-title">
-      <h2 id="types-title" className="text-base font-semibold">
-        Types
-      </h2>
-      <p className="text-xs text-ink-2">
+      <SectionTitle id="types-title">Types</SectionTitle>
+      <p className="text-sm text-ink-2">
         A new type is offered once a category allows it: edit the category to choose.
       </p>
       <ul className="flex flex-col divide-y divide-rule">
@@ -262,14 +261,16 @@ function TypeList({ catalog, editing, onEdit, onCancel, onDone }: ListProps) {
                   {t.active ? null : <span className="text-ink-2"> · retired</span>}
                 </span>
                 {catalog.canManage ? (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     type="button"
                     aria-label={`Edit ${t.name}`}
                     onClick={() => onEdit(t.id)}
-                    className="shrink-0 rounded-lg border border-rule px-3 py-1.5 text-sm font-semibold"
+                    className="shrink-0"
                   >
                     Edit
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             )}
@@ -313,14 +314,9 @@ function FormButtons({ busy, existing, onCancel, onRetire, onDelete }: FormButto
         </Button>
       ) : null}
       {existing && !existing.inUse ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onDelete}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-warn disabled:opacity-60"
-        >
+        <Button variant="danger" type="button" disabled={busy} onClick={onDelete}>
           Delete
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -380,7 +376,7 @@ function CategoryForm({
       aria-label={category ? `Edit ${category.name}` : 'New category'}
       className="flex flex-col gap-3"
     >
-      <label className={label}>
+      <Field>
         Name
         <input
           name="name"
@@ -391,8 +387,8 @@ function CategoryForm({
           autoComplete="off"
           className={field}
         />
-      </label>
-      <label className={label}>
+      </Field>
+      <Field>
         Under
         <select
           name="parentId"
@@ -409,9 +405,9 @@ function CategoryForm({
               </option>
             ))}
         </select>
-      </label>
+      </Field>
       <FieldRow>
-        <label className={label}>
+        <Field>
           GL code
           <input
             name="glCode"
@@ -421,8 +417,8 @@ function CategoryForm({
             autoComplete="off"
             className={`${field} w-full min-w-0`}
           />
-        </label>
-        <label className={label}>
+        </Field>
+        <Field>
           Tax code
           <input
             name="taxCode"
@@ -432,14 +428,14 @@ function CategoryForm({
             autoComplete="off"
             className={`${field} w-full min-w-0`}
           />
-        </label>
+        </Field>
       </FieldRow>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-ink">Types it allows</legend>
+        <legend className="mb-1 text-sm font-semibold text-ink">Types it allows</legend>
         {types.map((t) => (
           <label
             key={t.id}
-            className="flex min-h-11 items-center gap-2 text-sm"
+            className="flex min-h-11 items-center gap-2 text-base"
             style={{ paddingLeft: `${t.depth}rem` }}
           >
             <input
@@ -518,7 +514,7 @@ function TypeForm({
       aria-label={type ? `Edit ${type.name}` : 'New type'}
       className="flex flex-col gap-3"
     >
-      <label className={label}>
+      <Field>
         Name
         <input
           name="name"
@@ -529,8 +525,8 @@ function TypeForm({
           autoComplete="off"
           className={field}
         />
-      </label>
-      <label className={label}>
+      </Field>
+      <Field>
         Under
         <select
           name="parentId"
@@ -547,7 +543,7 @@ function TypeForm({
               </option>
             ))}
         </select>
-      </label>
+      </Field>
       <FormButtons
         busy={busy}
         existing={type}

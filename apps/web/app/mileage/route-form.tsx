@@ -22,7 +22,7 @@ import {
   type StopDraft,
 } from '../../lib/route-mileage';
 import { PlaceField } from './place-field';
-import { Button } from '../ui';
+import { Button, buttonClass, cx, Field, inputClass } from '../ui';
 
 /** A drive by its stops, as the form holds it. */
 export interface RouteDraft {
@@ -178,11 +178,8 @@ export function RouteForm({
     }
   }
 
-  const field =
-    'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
-  const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2';
-  const small =
-    'tap rounded-lg border border-rule px-3 py-1.5 text-xs font-semibold disabled:opacity-40';
+  const field = cx('w-full min-w-0', inputClass);
+  const small = buttonClass('secondary', 'sm');
   const count = draft.stops.length;
   // What it goes by until it is named, as the API names it: saved places by their names.
   const filled = draft.stops.every((s) => s.address.trim() !== '');
@@ -197,7 +194,7 @@ export function RouteForm({
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
       {dateAndPurpose ? (
         <>
-          <label className={label}>
+          <Field>
             Date
             <input
               name="date"
@@ -207,8 +204,8 @@ export function RouteForm({
               onChange={(e) => setDraft({ ...draft, date: e.target.value })}
               className={field}
             />
-          </label>
-          <label className={label}>
+          </Field>
+          <Field>
             Business purpose
             <textarea
               name="purpose"
@@ -220,11 +217,11 @@ export function RouteForm({
               onChange={(e) => setDraft({ ...draft, purpose: e.target.value })}
               className={field}
             />
-          </label>
+          </Field>
         </>
       ) : null}
       {routes.length > 0 ? (
-        <label className={label}>
+        <Field>
           Start from a saved route
           <select
             value=""
@@ -241,9 +238,9 @@ export function RouteForm({
               </option>
             ))}
           </select>
-        </label>
+        </Field>
       ) : null}
-      <label className={label}>
+      <Field>
         Name (optional)
         <input
           name="name"
@@ -254,9 +251,9 @@ export function RouteForm({
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           className={field}
         />
-      </label>
+      </Field>
       <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="mb-1 text-xs font-medium text-ink-2">
+        <legend className="mb-1 text-sm font-medium text-ink-2">
           Where the drive went, in order
         </legend>
         {draft.stops.map((stop, i) => {
@@ -279,7 +276,7 @@ export function RouteForm({
                   near={nearestPicked(draft.stops, i)}
                 />
               ) : (
-                <label className={label}>
+                <Field>
                   {name}
                   <input
                     name={`stop-${i}`}
@@ -291,7 +288,7 @@ export function RouteForm({
                     onChange={(e) => setStop(i, typedStop(e.target.value))}
                     className={field}
                   />
-                </label>
+                </Field>
               )}
               <div className="flex flex-wrap items-center gap-2">
                 {places.length > 0 && !suggest ? (
@@ -302,7 +299,7 @@ export function RouteForm({
                       const place = places.find((p) => p.id === e.target.value);
                       if (place) setStop(i, typedStop(place.address));
                     }}
-                    className="tap min-w-0 rounded-lg border border-rule bg-paper px-2 py-1.5 text-xs"
+                    className="min-h-11 min-w-0 rounded-lg border border-rule bg-paper px-2 text-base"
                   >
                     <option value="">Saved place…</option>
                     {places.map((p) => (
@@ -349,7 +346,7 @@ export function RouteForm({
           </button>
         </div>
       </fieldset>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-base">
         <input
           type="checkbox"
           name="roundTrip"
@@ -359,7 +356,7 @@ export function RouteForm({
         />
         Round trip: back to the start after the end
       </label>
-      <p className="text-xs text-ink-2">{suggest ? WHAT_IS_SENT_WITH_SUGGESTIONS : WHAT_IS_SENT}</p>
+      <p className="text-sm text-ink-2">{suggest ? WHAT_IS_SENT_WITH_SUGGESTIONS : WHAT_IS_SENT}</p>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={busy}>
           {busy ? busyLabel : submitLabel}

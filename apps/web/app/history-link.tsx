@@ -12,7 +12,6 @@ export function HistoryLink({ entityType, entityId }: { entityType: string; enti
   if (!show) return null;
   return (
     <ActionLink
-      size="sm"
       href={trailHref(entityType, entityId)}
       aria-label={`History of this ${recordName(entityType).toLowerCase()}`}
     >

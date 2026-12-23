@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { captureReceipt, onScreen, signInWalker } from './walker';
+import { still } from './layout';
 
 /*
  * The taps an expense takes on the main path (NFR-UX-12, US-UX-13): a receipt captured, read,
@@ -46,7 +47,7 @@ async function submitTheClaim(page: Page, shown: (string | RegExp)[]) {
   const sheet = page.getByRole('dialog', { name: 'Your claim' });
   const submit = sheet.getByRole('button', { name: 'Submit the claim' });
   await expect(submit).toBeVisible();
-  await page.waitForFunction(() => !document.querySelector('[data-moving]'));
+  await still(page);
   await onScreen(page, shown, sheet);
   await submit.click();
   await expect(page.getByRole('status').filter({ hasText: /^Submitted: / })).toBeVisible();
@@ -75,7 +76,7 @@ test.describe('the taps an expense takes, from capture to submit (NFR-UX-12)', (
     await captureReceipt(page);
     await page.getByRole('button', { name: /^Total, not sure of it/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Total' });
-    await page.waitForFunction(() => !document.querySelector('[data-moving]'));
+    await still(page);
     for (const figure of '10140') {
       await sheet.getByRole('button', { name: figure, exact: true }).click();
     }

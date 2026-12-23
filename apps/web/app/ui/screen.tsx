@@ -49,28 +49,12 @@ export function Title({ className, ...props }: ComponentPropsWithoutRef<'h1'>) {
   return <h1 className={cx('text-title font-bold', className)} {...props} />;
 }
 
-type ActionLinkProps = ComponentPropsWithoutRef<typeof Link> & { size?: 'xs' | 'sm' };
-
 /** A link that does something rather than reads on: a header's actions, or a section's More. */
-export function ActionLink({ size = 'xs', className, ...props }: ActionLinkProps) {
-  return (
-    <Link
-      className={cx(
-        size === 'sm'
-          ? 'tap text-sm font-semibold text-carbon'
-          : 'tap text-xs font-semibold text-carbon',
-        className,
-      )}
-      {...props}
-    />
-  );
+export function ActionLink({ className, ...props }: ComponentPropsWithoutRef<typeof Link>) {
+  return <Link className={cx('tap text-sm font-semibold text-carbon', className)} {...props} />;
 }
 
 /** Back to the screen this one belongs to, named for it. */
 export function BackLink({ href, children }: { href: string; children: string }) {
-  return (
-    <ActionLink href={href} size="sm">
-      {`← ${children}`}
-    </ActionLink>
-  );
+  return <ActionLink href={href}>{`← ${children}`}</ActionLink>;
 }

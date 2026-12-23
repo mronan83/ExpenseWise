@@ -41,6 +41,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   selectClass,
   StatusText,
   Title,
@@ -215,7 +216,7 @@ export default function ReportPage() {
         <Title>{report ? reportName(report) : 'Report'}</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -232,7 +233,7 @@ export default function ReportPage() {
           <>
             <p
               role="status"
-              className={`rounded-xl border bg-sheet px-4 py-3 text-sm ${report.warning ? 'border-warn' : 'border-rule'}`}
+              className={`rounded-xl border bg-sheet px-4 py-3 ${report.warning ? 'border-warn' : 'border-rule'}`}
             >
               <StatusText tone={REPORT_STATUS[report.status].tone} className="font-semibold">
                 {REPORT_STATUS[report.status].label}.
@@ -249,30 +250,30 @@ export default function ReportPage() {
               </h2>
               {report.reimbursement ? (
                 <div className="flex flex-col">
-                  <span className="text-xs font-medium text-ink-2">To reimburse</span>
-                  <span className="font-mono text-base">
+                  <span className="text-sm font-medium text-ink-2">To reimburse</span>
+                  <span className="text-base">
                     <Money value={report.reimbursement.total} />
                   </span>
-                  <span className="text-xs break-words text-ink-2">
+                  <span className="text-sm break-words text-ink-2">
                     {leftOut(report.reimbursement) ?? `all in ${report.currency}`}
                   </span>
                 </div>
               ) : (
                 <div className="flex flex-col">
-                  <span className="text-xs font-medium text-ink-2">Total</span>
-                  <span className="font-mono text-base">{totals(report.totals)}</span>
-                  <span className="text-xs text-ink-2">each currency apart</span>
+                  <span className="text-sm font-medium text-ink-2">Total</span>
+                  <span className="text-base">{totals(report.totals)}</span>
+                  <span className="text-sm text-ink-2">each currency apart</span>
                 </div>
               )}
               <div className="flex flex-col">
-                <span className="text-xs font-medium text-ink-2">On it</span>
+                <span className="text-sm font-medium text-ink-2">On it</span>
                 <span className="text-base">{reportHolds(report)}</span>
-                <span className="text-xs text-ink-2">{reportWhen(report)}</span>
+                <span className="text-sm text-ink-2">{reportWhen(report)}</span>
               </div>
               {report.reimbursement ? (
-                <p className="col-span-2 text-xs break-words text-ink-2">
-                  As spent: <span className="font-mono">{totals(report.totals)}</span>. Each amount
-                  is converted at its purchase date’s reference rate.
+                <p className="col-span-2 text-sm break-words text-ink-2">
+                  As spent: <span>{totals(report.totals)}</span>. Each amount is converted at its
+                  purchase date’s reference rate.
                 </p>
               ) : null}
             </section>
@@ -302,7 +303,7 @@ export default function ReportPage() {
                   {busy ? 'Working…' : 'Reopen'}
                 </Button>
               ) : null}
-              <span className="text-xs text-ink-2">Opened {showDate(report.openedAt)}</span>
+              <span className="text-sm text-ink-2">Opened {showDate(report.openedAt)}</span>
             </div>
             {features('reports.export') &&
             (features(APPROVAL_FLAG)
@@ -330,12 +331,7 @@ export default function ReportPage() {
 
             {report.tripItems.length > 0 ? (
               <section aria-labelledby="trips-title" className="flex flex-col gap-2">
-                <h2
-                  id="trips-title"
-                  className="text-xs font-semibold tracking-wider text-ink-2 uppercase"
-                >
-                  Trips
-                </h2>
+                <SectionTitle id="trips-title">Trips</SectionTitle>
                 <Card variant="list" as="ul">
                   {report.tripItems.map((t) => {
                     // While Paid by the company is on, a trip counts its claim here; what the
@@ -349,24 +345,24 @@ export default function ReportPage() {
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
                           <Link
                             href={`/trips/${t.id}`}
-                            className="tap truncate text-sm font-semibold"
+                            className="tap truncate text-base font-semibold"
                           >
                             {t.name}
                           </Link>
-                          <span className="text-right font-mono text-sm whitespace-nowrap">
+                          <span className="text-right text-base whitespace-nowrap">
                             {total.main}
                           </span>
                           {total.aside ? (
-                            <span className="col-span-2 text-right text-xs break-words text-ink-2">
+                            <span className="col-span-2 text-right text-sm break-words text-ink-2">
                               {total.aside}
                             </span>
                           ) : null}
-                          <span className="text-xs text-ink-2">
+                          <span className="text-sm text-ink-2">
                             <span className="whitespace-nowrap">{tripDates(t)}</span> ·{' '}
                             {t.expenseCount} {t.expenseCount === 1 ? 'expense' : 'expenses'}
                           </span>
                           <span
-                            className={`justify-self-end text-xs font-semibold whitespace-nowrap ${t.ready ? 'text-ok' : 'text-warn'}`}
+                            className={`justify-self-end text-sm font-semibold whitespace-nowrap ${t.ready ? 'text-ok' : 'text-warn'}`}
                           >
                             {t.ready
                               ? 'Ready'
@@ -390,12 +386,7 @@ export default function ReportPage() {
 
             {claimedLocals.length > 0 ? (
               <section aria-labelledby="local-title" className="flex flex-col gap-2">
-                <h2
-                  id="local-title"
-                  className="text-xs font-semibold tracking-wider text-ink-2 uppercase"
-                >
-                  Local expenses
-                </h2>
+                <SectionTitle id="local-title">Local expenses</SectionTitle>
                 <Card variant="list" as="ul">
                   {claimedLocals.map((e) => {
                     const name = e.merchant ?? 'An expense';
@@ -404,11 +395,11 @@ export default function ReportPage() {
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
                           <Link
                             href={`/expenses/${e.id}`}
-                            className="tap truncate text-sm font-semibold"
+                            className="tap truncate text-base font-semibold"
                           >
                             {name}
                           </Link>
-                          <span className="text-right font-mono text-sm whitespace-nowrap">
+                          <span className="text-right text-base whitespace-nowrap">
                             {e.reimbursed && e.reimbursed.kind !== 'same'
                               ? reimbursedText(e.reimbursed)
                               : e.amount
@@ -416,21 +407,21 @@ export default function ReportPage() {
                                 : '–'}
                           </span>
                           {e.reimbursed && e.reimbursed.kind !== 'same' && e.amount ? (
-                            <span className="col-span-2 text-right text-xs break-words text-ink-2">
+                            <span className="col-span-2 text-right text-sm break-words text-ink-2">
                               spent <Money value={e.amount} />
                               {e.reimbursed.rate
                                 ? ` · at ${e.reimbursed.rate.rate}, ${rateSource(e.reimbursed.rate)}`
                                 : ''}
                             </span>
                           ) : null}
-                          <span className="text-xs text-ink-2">
+                          <span className="text-sm text-ink-2">
                             <span className="whitespace-nowrap">
                               {e.date ? showDate(e.date) : 'No date'}
                             </span>
                             {e.held ? ' · possible duplicate' : ''}
                           </span>
                           <span
-                            className={`justify-self-end text-xs font-semibold whitespace-nowrap ${e.ready ? 'text-ok' : 'text-warn'}`}
+                            className={`justify-self-end text-sm font-semibold whitespace-nowrap ${e.ready ? 'text-ok' : 'text-warn'}`}
                           >
                             {e.ready
                               ? 'Ready'
@@ -482,22 +473,17 @@ export default function ReportPage() {
 
             {report.rates && report.rates.length > 0 ? (
               <section aria-labelledby="rates-title" className="flex flex-col gap-2">
-                <h2
-                  id="rates-title"
-                  className="text-xs font-semibold tracking-wider text-ink-2 uppercase"
-                >
-                  Rates used
-                </h2>
+                <SectionTitle id="rates-title">Rates used</SectionTitle>
                 <Card variant="list" as="ul">
                   {report.rates.map((r) => (
                     <li
                       key={`${r.from}-${r.to}-${r.date}-${r.rate}`}
-                      className="flex flex-col gap-0.5 px-4 py-3 text-sm"
+                      className="flex flex-col gap-0.5 px-4 py-3"
                     >
-                      <span className="font-mono break-words">
+                      <span className="break-words">
                         1 {r.from} = {r.rate} {r.to}
                       </span>
-                      <span className="text-xs text-ink-2">
+                      <span className="text-sm text-ink-2">
                         {rateSource(r)} · {r.expenses} {r.expenses === 1 ? 'amount' : 'amounts'}
                       </span>
                     </li>
@@ -520,31 +506,26 @@ export default function ReportPage() {
 function CompanyPaid({ section }: { section: CompanyPaidSection }) {
   return (
     <section aria-labelledby="company-paid-title" className="flex flex-col gap-2">
-      <h2
-        id="company-paid-title"
-        className="text-xs font-semibold tracking-wider text-ink-2 uppercase"
-      >
-        Paid by the company, not claimed
-      </h2>
+      <SectionTitle id="company-paid-title">Paid by the company, not claimed</SectionTitle>
       <Card variant="list" as="ul">
         {section.expenses.map((e) => {
           const name = e.merchant ?? 'An expense';
           return (
             <ListRow variant="inset" key={e.id}>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
-                <Link href={`/expenses/${e.id}`} className="tap truncate text-sm font-semibold">
+                <Link href={`/expenses/${e.id}`} className="tap truncate text-base font-semibold">
                   {name}
                 </Link>
-                <span className="text-right font-mono text-sm whitespace-nowrap">
+                <span className="text-right text-base whitespace-nowrap">
                   {e.amount ? formatMoney(e.amount) : '–'}
                 </span>
-                <span className="text-xs break-words text-ink-2">
+                <span className="text-sm break-words text-ink-2">
                   <span className="whitespace-nowrap">{e.date ? showDate(e.date) : 'No date'}</span>
                   {e.trip ? ` · ${e.trip.name}` : ' · local'}
                   {e.held ? ' · possible duplicate' : ''}
                 </span>
                 <span
-                  className={`justify-self-end text-xs font-semibold whitespace-nowrap ${e.ready ? 'text-ok' : 'text-warn'}`}
+                  className={`justify-self-end text-sm font-semibold whitespace-nowrap ${e.ready ? 'text-ok' : 'text-warn'}`}
                 >
                   {e.ready
                     ? 'Ready'
@@ -557,13 +538,13 @@ function CompanyPaid({ section }: { section: CompanyPaidSection }) {
           );
         })}
       </Card>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-xl border border-rule bg-sheet px-4 py-3 text-sm">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-xl border border-rule bg-sheet px-4 py-3">
         <dt className="text-ink-2">Paid by the company</dt>
-        <dd className="text-right font-mono break-words">{totals(section.totals)}</dd>
+        <dd className="text-right break-words">{totals(section.totals)}</dd>
         <dt className="text-ink-2">Full cost</dt>
-        <dd className="text-right font-mono break-words">{totals(section.fullCost)}</dd>
+        <dd className="text-right break-words">{totals(section.fullCost)}</dd>
       </dl>
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         Your employer paid these directly. They are on the report so it shows the trip’s full cost,
         never in what you’re reimbursed.
       </p>
@@ -590,7 +571,7 @@ function MoveTo({
       <button
         type="button"
         onClick={() => setOpened(true)}
-        className="tap self-start text-xs font-semibold text-carbon"
+        className="tap self-start text-sm font-semibold text-carbon"
       >
         Move to another report<span className="sr-only">: {label}</span>
       </button>
@@ -598,7 +579,7 @@ function MoveTo({
   }
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink-2">
+      <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-medium text-ink-2">
         Move {label} to
         <select value={target} onChange={(e) => setTarget(e.target.value)} className={selectClass}>
           <option value="new">A new report</option>
@@ -609,21 +590,12 @@ function MoveTo({
           ))}
         </select>
       </label>
-      <button
-        type="button"
-        onClick={() => onMove(target)}
-        disabled={busy}
-        className="min-h-11 rounded-lg border border-rule px-4 text-sm font-semibold disabled:opacity-60"
-      >
+      <Button variant="secondary" type="button" onClick={() => onMove(target)} disabled={busy}>
         Move
-      </button>
-      <button
-        type="button"
-        onClick={() => setOpened(false)}
-        className="min-h-11 rounded-lg px-3 text-sm font-semibold text-ink-2"
-      >
+      </Button>
+      <Button variant="quiet" size="sm" type="button" onClick={() => setOpened(false)}>
         Cancel
-      </button>
+      </Button>
     </div>
   );
 }

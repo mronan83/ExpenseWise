@@ -14,6 +14,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   selectClass,
   Title,
   toneClass,
@@ -117,7 +118,7 @@ export default function CurrencyPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -131,9 +132,7 @@ export default function CurrencyPage() {
         ) : null}
         {ready ? (
           <Card variant="roomy" aria-labelledby="currency-title">
-            <h2 id="currency-title" className="font-semibold">
-              Reimbursed in {ready.currency}
-            </h2>
+            <SectionTitle id="currency-title">Reimbursed in {ready.currency}</SectionTitle>
             <p className="text-sm text-ink-2">
               {ready.chosen
                 ? 'You chose it. A submitted report keeps the currency it was submitted in.'

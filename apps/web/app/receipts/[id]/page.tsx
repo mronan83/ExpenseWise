@@ -48,6 +48,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   StatusText,
   Title,
 } from '../../ui';
@@ -206,7 +207,7 @@ export default function ReceiptPage() {
         {reviewable || reading ? null : <Title>{receipt?.merchant ?? 'Receipt'}</Title>}
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -266,7 +267,7 @@ export default function ReceiptPage() {
                   Its expense
                 </Link>
               ) : null}
-              <span className="text-xs text-ink-2">
+              <span className="text-sm text-ink-2">
                 Added by {receipt.uploadedBy}, {showDateTime(receipt.createdAt)}
               </span>
             </div>
@@ -346,7 +347,7 @@ function Verdict({ receipt, stale }: { receipt: ReceiptDetail; stale: boolean })
     text = 'At least one model was unsure or could not read it.';
   }
   return (
-    <p role="status" className="rounded-xl border border-rule bg-sheet px-4 py-3 text-sm">
+    <p role="status" className="rounded-xl border border-rule bg-sheet px-4 py-3">
       {/* "Reading…" already ends the sentence. */}
       <StatusText tone={status.tone} className="font-semibold">
         {status.label.endsWith('…') ? status.label : `${status.label}.`}
@@ -390,24 +391,17 @@ function DeleteReceipt({ receiptId, onDeleted }: { receiptId: string; onDeleted:
   return (
     <section
       aria-labelledby="delete-receipt"
-      className="flex flex-col gap-3 rounded-xl border border-bad bg-sheet p-4 text-sm"
+      className="flex flex-col gap-3 rounded-xl border border-bad bg-sheet p-4"
     >
-      <h2 id="delete-receipt" className="font-semibold">
-        Delete this receipt?
-      </h2>
+      <SectionTitle id="delete-receipt">Delete this receipt?</SectionTitle>
       <p>
         For something that isn’t a receipt, such as a flight confirmation. Its file, readings and
         expense go too, and this can’t be undone.
       </p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => void remove()}
-          disabled={busy}
-          className="rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-paper disabled:opacity-60"
-        >
+        <Button variant="destructive" type="button" onClick={() => void remove()} disabled={busy}>
           {busy ? 'Deleting…' : 'Delete it'}
-        </button>
+        </Button>
         <Button
           variant="secondary"
           type="button"
@@ -569,16 +563,16 @@ function Duplicate({
       />
       <span>
         {name[value]}
-        {note ? <span className="block text-xs text-ink-2">{note}</span> : null}
+        {note ? <span className="block text-sm text-ink-2">{note}</span> : null}
       </span>
     </label>
   );
 
   return (
     <Card variant="compact" aria-labelledby={`duplicate-${other.receiptId}`}>
-      <h2 id={`duplicate-${other.receiptId}`} className="text-base font-semibold">
+      <SectionTitle id={`duplicate-${other.receiptId}`}>
         {kind === 'exact' ? 'Duplicate' : 'Possible duplicate'}
-      </h2>
+      </SectionTitle>
       <p>{intro} It stays out of your totals until you decide.</p>
       <table className="w-full table-fixed">
         <caption className="sr-only">This receipt and the other, side by side</caption>
@@ -667,12 +661,12 @@ function Duplicate({
       </table>
 
       {mode === 'choose' && kind === 'exact' && !isLocked(sides[copy]) ? (
-        <p className="text-xs text-ink-2">
+        <p className="text-sm text-ink-2">
           Delete the copy keeps the earlier receipt, which takes any note or trip only the copy has.
         </p>
       ) : null}
       {mode === 'choose' && kind === 'possible' && mergeable(copy) && !isLocked(sides[original]) ? (
-        <p className="text-xs text-ink-2">
+        <p className="text-sm text-ink-2">
           Replace keeps the later receipt, as for an amended one, and deletes the earlier; any note
           or trip only the earlier has moves across.
         </p>
@@ -680,14 +674,15 @@ function Duplicate({
       {mode === 'choose' ? (
         <div className="flex flex-wrap gap-2">
           {kind === 'exact' && !isLocked(sides[copy]) ? (
-            <button
+            <Button
+              variant="destructive"
+              size="sm"
               type="button"
               onClick={deleteCopy}
               disabled={busy}
-              className="rounded-lg bg-bad px-3 py-2 text-sm font-semibold text-paper disabled:opacity-60"
             >
               {busy ? 'Deleting…' : 'Delete the copy'}
-            </button>
+            </Button>
           ) : null}
           {kind === 'possible' && mergeable(copy) && !isLocked(sides[original]) ? (
             <Button size="sm" type="button" onClick={replaceEarlier} disabled={busy}>
@@ -741,7 +736,7 @@ function Duplicate({
       {mode === 'delete' ? (
         <div className="flex flex-col gap-3">
           <fieldset className="flex flex-col">
-            <legend className="mb-1 text-xs font-medium text-ink-2">Delete</legend>
+            <legend className="mb-1 text-sm font-medium text-ink-2">Delete</legend>
             {(['self', 'other'] as const).map((which) =>
               choice(
                 'delete',
@@ -758,22 +753,22 @@ function Duplicate({
             can’t be undone. The audit trail keeps a note of what it was.
           </p>
           <div className="flex flex-wrap gap-3">
-            <button
+            <Button
+              variant="destructive"
               type="button"
               onClick={() => void decide({ action: 'delete', keep: keep(doomed) })}
               disabled={busy || isLocked(sides[doomed])}
-              className="rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-paper disabled:opacity-60"
             >
               {busy ? 'Deleting…' : `Delete ${name[doomed].toLowerCase()}`}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => setMode('choose')}
               disabled={busy}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -781,7 +776,7 @@ function Duplicate({
       {mode === 'merge' ? (
         <div className="flex flex-col gap-3">
           <fieldset className="flex flex-col">
-            <legend className="mb-1 text-xs font-medium text-ink-2">Keep</legend>
+            <legend className="mb-1 text-sm font-medium text-ink-2">Keep</legend>
             {(['self', 'other'] as const).map((which) =>
               choice(
                 'primary',
@@ -805,7 +800,7 @@ function Duplicate({
           </p>
           {choices.length > 0 ? (
             <fieldset className="flex flex-col">
-              <legend className="mb-1 text-xs font-medium text-ink-2">
+              <legend className="mb-1 text-sm font-medium text-ink-2">
                 Also take from the other
               </legend>
               {choices.map((field) => (
@@ -834,14 +829,14 @@ function Duplicate({
             >
               {busy ? 'Merging…' : 'Merge and delete the other'}
             </Button>
-            <button
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => setMode('choose')}
               disabled={busy}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -922,10 +917,8 @@ function FillIn({
       aria-labelledby="fill-in-title"
       className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4"
     >
-      <h2 id="fill-in-title" className="text-base font-semibold">
-        Fill it in
-      </h2>
-      <p className="text-xs text-ink-2">No model read it, so enter the details yourself.</p>
+      <SectionTitle id="fill-in-title">Fill it in</SectionTitle>
+      <p className="text-sm text-ink-2">No model read it, so enter the details yourself.</p>
       <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
         {input('merchant', { autoComplete: 'off', maxLength: 200 })}
         <FieldRow>
@@ -1136,7 +1129,7 @@ function Original({ receipt }: { receipt: ReceiptDetail }) {
         alt={`The original receipt${receipt.merchant ? ` from ${receipt.merchant}` : ''}`}
         className="w-full rounded-xl border border-rule"
       />
-      <figcaption className="text-xs text-ink-2">The original, as uploaded.</figcaption>
+      <figcaption className="text-sm text-ink-2">The original, as uploaded.</figcaption>
     </figure>
   );
 }
@@ -1196,11 +1189,9 @@ function ForCharge({ receipt }: { receipt: ReceiptDetail }) {
   return (
     <section
       aria-labelledby="for-charge-title"
-      className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-4 text-sm"
+      className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-4"
     >
-      <h2 id="for-charge-title" className="text-base font-semibold">
-        Its card charge
-      </h2>
+      <SectionTitle id="for-charge-title">Its card charge</SectionTitle>
       {paid ? (
         <p>
           It pays for {described}.{' '}
@@ -1209,7 +1200,7 @@ function ForCharge({ receipt }: { receipt: ReceiptDetail }) {
           </Link>
         </p>
       ) : !receipt.expenseId ? (
-        <p className="text-ink-2">Once it is read, you can match it to {described}.</p>
+        <p className="text-sm text-ink-2">Once it is read, you can match it to {described}.</p>
       ) : charge.state === 'missing' ? (
         <>
           <p>You added it for {described}.</p>
@@ -1218,7 +1209,7 @@ function ForCharge({ receipt }: { receipt: ReceiptDetail }) {
           </Button>
         </>
       ) : (
-        <p className="text-ink-2">
+        <p className="text-sm text-ink-2">
           {described} is already matched or set aside.{' '}
           <Link href={`/card#charge-${charge.id}`} className="font-semibold text-carbon underline">
             See it on your card

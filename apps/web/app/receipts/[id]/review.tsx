@@ -90,7 +90,7 @@ export function ReceiptPhoto({ receipt, onOpen }: { receipt: ReceiptDetail; onOp
       {photo}
       <span
         aria-hidden="true"
-        className="absolute right-2 bottom-2 rounded-md bg-ink px-2 py-1 text-xs font-semibold text-paper"
+        className="absolute right-2 bottom-2 rounded-md bg-ink px-2 py-1 text-sm font-semibold text-paper"
       >
         See it all
       </span>
@@ -390,7 +390,7 @@ export function ReceiptReview({
           large={large}
           under={
             line ? (
-              <span className="font-mono text-xs break-words text-ink-2">
+              <span className="font-mono text-sm break-words text-ink-2">
                 <span className="sr-only">Read from the line </span>“{line}”
               </span>
             ) : null

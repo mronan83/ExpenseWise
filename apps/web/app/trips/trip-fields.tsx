@@ -1,14 +1,12 @@
 import type { TripSummary } from '../../lib/trips';
-import { FieldRow } from '../ui';
+import { cx, Field, FieldRow, inputClass } from '../ui';
 
 /** The fields of a trip, for making or editing one. */
 export function TripFields({ trip }: { trip?: TripSummary }) {
-  const field =
-    'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
-  const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2';
+  const field = cx('w-full min-w-0', inputClass);
   return (
     <>
-      <label className={label}>
+      <Field>
         Name
         <input
           name="name"
@@ -19,8 +17,8 @@ export function TripFields({ trip }: { trip?: TripSummary }) {
           placeholder="Houston · Acme onsite"
           className={field}
         />
-      </label>
-      <label className={label}>
+      </Field>
+      <Field>
         Purpose
         <input
           name="purpose"
@@ -30,8 +28,8 @@ export function TripFields({ trip }: { trip?: TripSummary }) {
           placeholder="Client onsite"
           className={field}
         />
-      </label>
-      <label className={label}>
+      </Field>
+      <Field>
         Where
         <input
           name="primaryCity"
@@ -41,9 +39,9 @@ export function TripFields({ trip }: { trip?: TripSummary }) {
           placeholder="Houston"
           className={field}
         />
-      </label>
+      </Field>
       <FieldRow>
-        <label className={label}>
+        <Field>
           First day
           <input
             name="startDate"
@@ -52,8 +50,8 @@ export function TripFields({ trip }: { trip?: TripSummary }) {
             defaultValue={trip?.startDate}
             className={field}
           />
-        </label>
-        <label className={label}>
+        </Field>
+        <Field>
           Last day
           <input
             name="endDate"
@@ -62,7 +60,7 @@ export function TripFields({ trip }: { trip?: TripSummary }) {
             defaultValue={trip?.endDate}
             className={field}
           />
-        </label>
+        </Field>
       </FieldRow>
     </>
   );
