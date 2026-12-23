@@ -1096,13 +1096,13 @@ function requestsInFlight(page: Page) {
 }
 
 /**
- * Stops the page's timers before it is left. A screen that asks again every few seconds, such as
- * a receipt being read, could otherwise start a request just after `settled()` found none, for the
- * navigation to cancel.
+ * Lets the page start no more requests before it is left. A screen that asks again every few
+ * seconds, such as a receipt being read, could otherwise start one just after `settled()` found
+ * none, for the navigation to cut off.
  */
 const stopAsking = (page: Page) =>
   page.evaluate(() => {
-    for (let id = window.setTimeout(() => {}, 0); id > 0; id--) window.clearInterval(id);
+    window.fetch = () => new Promise(() => {});
   });
 
 async function open(
