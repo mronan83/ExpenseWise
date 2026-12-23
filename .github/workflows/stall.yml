@@ -1,0 +1,54 @@
+# Temporary, on this branch alone: how often iPhone WebKit freezes with a sheet open, and which
+# part of the sheet it takes. Never merged.
+name: WebKit stall
+on:
+  push:
+    branches: [claude/webkit-stall]
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: stall
+  cancel-in-progress: true
+jobs:
+  stall:
+    name: ${{ matrix.variant }} ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [asis, noglass, plainbackdrop, notrace, nospring]
+        part: [1, 2]
+    services:
+      postgres:
+        image: ghcr.io/mronan83/expensewise-ci-postgres:16
+        credentials:
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://e2e.supabase.invalid
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_e2e
+      - run: pnpm --filter @expensewise/web exec playwright install --with-deps webkit
+      - name: Open and close the sheet, over and over
+        run: >-
+          pnpm --filter @expensewise/web exec playwright test e2e/stall.spec.ts
+          --project=iphone-webkit --workers=3 --reporter=line
+          --trace ${{ matrix.variant == 'notrace' && 'off' || 'retain-on-failure' }}
