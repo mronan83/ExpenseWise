@@ -89,11 +89,10 @@ export const ACCESS_STORIES: readonly Story[] = [
       {
         id: 'AC8',
         given: 'I am signed in',
-        when: 'I press Sign out in Settings',
+        when: 'I press Sign out at the end of Settings',
         then: 'I am signed out, and Settings asks me to sign in again',
         decided: { by: 'claude' },
-        checks: [],
-        untested: 66,
+        checks: ['e2e/signed-in › signs out from the end of Settings, and asks to sign in again'],
       },
     ],
     note: 'There is no sign-up screen: accounts are made in the sign-in service’s dashboard and public sign-ups stay off. Sign-in is a password alone unless the organization switches the second factor on and the person adds an authenticator app (F-11, US-ACC-11). No test signs in through the Sign in page itself; the signed-in screen checks start from a session already made.',

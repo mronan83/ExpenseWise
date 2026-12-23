@@ -996,18 +996,17 @@ export const BACKLOG: readonly BacklogItem[] = [
   {
     num: 128,
     title: 'Settings opens on a list, not under eleven tabs',
-    type: 'Decision',
+    type: 'Feature',
     detail:
-      'Seen bringing the settings screens onto the type scale (#122). Eleven tabs wrap onto three rows at the top of every settings screen, about a sixth of an iPhone, and Settings opens on AI providers because it is the first one built. As on iOS, Settings could open on a list, grouped (you, your organization, how receipts are read, records), each row saying how it stands, such as which model reads or whether approval is on.',
+      'Your answers of Dec 23. Eleven tabs wrapped onto three rows over every settings screen, about a sixth of an iPhone, and three of them refused anyone who wasn’t an owner or a manager. Settings now opens on a list in four groups (you, your organization, reading receipts, records and features), each row saying how it stands, with only what the person’s role can open. Each screen goes back to it, and Sign out is at its end.',
     priority: 'P3',
-    effort: 'S',
+    effort: 'M',
     severity: 'Low',
-    blocker: {
-      kind: 'owner',
-      ask: 'Should Settings open on a grouped list, with each screen one tap in and Back to return, in place of the tabs?',
-    },
-    source: 'Claude, building #122',
-    affects: ['NFR-UX-11'],
+    blocker: { kind: 'none' },
+    source:
+      'Product owner Dec 23, from Claude’s proposal (https://claude.ai/artifact/2NrCZz5rwjDaqCrs8Fyui3)',
+    affects: ['FR-PLT-13'],
+    done: { date: '2026-12-23', in: 'PR #126' },
   },
   {
     num: 127,

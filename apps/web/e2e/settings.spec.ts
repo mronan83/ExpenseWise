@@ -6,7 +6,8 @@ test.describe('sign-in and AI provider settings', () => {
   test('links to settings from the home page', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Settings' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'AI providers' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   });
 
   test('asks a signed-out visitor to sign in before showing any keys', async ({ page }) => {
@@ -70,6 +71,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const path of [
       '/sign-in',
       '/sign-in/code',
+      '/settings',
       '/settings/ai',
       '/settings/sign-ins',
       '/settings/features',

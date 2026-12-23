@@ -18,10 +18,9 @@ import {
 } from '../../../lib/audit';
 import { formText } from '../../../lib/form';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   Card,
   cx,
@@ -151,13 +150,10 @@ export default function AuditTrailPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/audit" />
         <Title>Audit trail</Title>
         <p className="text-sm text-ink-2">
           Every change to every record, newest first: when, who, and what changed. Each event is

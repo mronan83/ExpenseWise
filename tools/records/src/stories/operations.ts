@@ -1878,6 +1878,81 @@ export const OPERATIONS_STORIES: readonly Story[] = [
     note: 'From Apple’s guidance, as your answer to Q65 asks of polish; built in PR #113 (#119); one height for every button in PR #123 (#122). A button also gives a little under the finger unless the phone asks for less motion.',
   },
   {
+    id: 'US-UX-15',
+    title: 'See my settings and how each stands, on one list',
+    as: 'Alex, who travels for work',
+    want: 'Settings to open on a list of what I can set, each saying how it stands',
+    soThat: 'I can often check a setting without opening it, and nothing I tap turns me away',
+    feature: 'F-77',
+    requirements: ['FR-PLT-13'],
+    status: 'Delivered',
+    criteria: [
+      {
+        id: 'AC1',
+        given: 'I am signed in',
+        when: 'I tap Settings on Home',
+        then: 'I see my settings in groups: my own, my organization’s, how receipts are read, and records and features, each saying in a few words how it stands',
+        decided: { by: 'owner', source: 'owner 2026-12-23' },
+        checks: [
+          'api/settings.int › says how each setting stands, grouped by whose it is',
+          'e2e/signed-in',
+        ],
+      },
+      {
+        id: 'AC2',
+        given: 'any role in the organization',
+        when: 'I open Settings',
+        then: 'every setting listed opens for me, and one that my role can’t open isn’t listed',
+        decided: { by: 'owner', source: 'owner 2026-12-23' },
+        checks: [
+          'domain/settings-screens › leaves out what a %s can’t open',
+          'api/settings.int › offers a %s every screen that opens for them, and none that refuses',
+        ],
+      },
+      {
+        id: 'AC3',
+        given: 'a setting opened from the list',
+        when: 'I tap Back',
+        then: 'I am on the list again',
+        decided: { by: 'owner', source: 'owner 2026-12-23' },
+        checks: ['e2e/signed-in › opens every setting from the list, and each comes back to it'],
+      },
+      {
+        id: 'AC4',
+        given:
+          'a setting that needs someone to act, such as an approver who can’t approve now or no AI key',
+        when: 'the list shows it',
+        then: 'its line says so, in the color of a warning',
+        decided: { by: 'claude' },
+        checks: [
+          'api/settings.int › says how each setting stands, grouped by whose it is',
+          'e2e/signed-in',
+        ],
+      },
+      {
+        id: 'AC5',
+        given: 'one setting can’t be read just now',
+        when: 'I open Settings',
+        then: 'it is listed without its line, and the rest are as usual',
+        decided: { by: 'claude' },
+        checks: [
+          'api/settings.int › leaves a setting’s line out when it can’t be read, and still lists the rest',
+        ],
+      },
+      {
+        id: 'AC6',
+        given: 'a feature my organization hasn’t switched on',
+        when: 'I open Settings',
+        then: 'its setting isn’t listed',
+        decided: { by: 'claude' },
+        checks: [
+          'api/settings.int › lists only what is switched on, and nothing to someone in no organization',
+        ],
+      },
+    ],
+    note: 'Your answers of Dec 23 to the Settings proposal (#128). Going from one setting straight to another takes one more tap than the tabs did. The audit trail’s line never says its chain is intact, since checking it reads every event; Notifications says how many of your devices get them, not whether this one does.',
+  },
+  {
     id: 'US-UX-13',
     title: 'Know how many taps an expense takes',
     as: 'the product owner',

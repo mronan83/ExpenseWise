@@ -1569,6 +1569,23 @@ export const FUNCTIONAL: readonly Requirement[] = [
     capabilities: ['Platform · SCIM, once the identity provider supports it'],
   },
   {
+    id: 'FR-PLT-13',
+    text: 'Settings opens on a list of the settings a person can open, grouped by whose they are, each saying how it stands; one their role can’t open isn’t shown.',
+    sources: ['owner 2026-12-23'],
+    priority: 'Should',
+    phase: 'P1',
+    status: 'Verified',
+    features: ['F-77'],
+    checks: [
+      'domain/settings-screens › lists every screen to an owner, each group together and in order',
+      'domain/settings-screens › leaves out what a %s can’t open',
+      'api/settings.int › offers a %s every screen that opens for them, and none that refuses',
+      'api/settings.int › says how each setting stands, grouped by whose it is',
+      'e2e/signed-in › opens every setting from the list, and each comes back to it',
+    ],
+    note: 'Your answers of Dec 23 to the Settings proposal, built in PR #126 (#128). It took the place of eleven tabs, three rows of them on an iPhone, shown to everyone though three refused members. The groups, their order and each row’s words are Claude’s, for you to confirm.',
+  },
+  {
     id: 'FR-PLT-12',
     text: 'Push notifications on the phone, to the app on its Home Screen: a receipt emailed in and filed, an expense needing a look, a trip ended and put on its report, a report closed on its day, a report to approve, a report to submit, and what else needs the person, each linking to it. Each person switches each kind on or off; a notification says what and where, never an amount.',
     sources: ['owner 2026-10-19'],

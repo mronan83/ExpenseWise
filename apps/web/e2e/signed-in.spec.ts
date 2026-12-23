@@ -695,6 +695,7 @@ const SCREENS: [string, (s: Seeded) => string, Step[], (() => string)?, RegExp?]
       (page) => expect(page.getByRole('button', { name: 'I paid it' })).toBeVisible(),
     ],
   ],
+  ['Settings, each saying how it stands', () => '/settings', []],
   ['AI provider settings', () => '/settings/ai', []],
   ['sign-in settings', () => '/settings/sign-ins', []],
   [
@@ -1214,6 +1215,32 @@ for (const [title, path, steps, at, expected] of SCREENS) {
     expect(errors, 'errors in the console').toEqual([]);
   });
 }
+
+test('opens every setting from the list, and each comes back to it', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  const rows = page.getByRole('main').getByRole('listitem').getByRole('link');
+  // The owner's list, with every feature on: one row for each screen.
+  await expect(rows).toHaveCount(11);
+  await expect(rows.filter({ hasText: 'Sonnet 5.5 reads' })).toBeVisible();
+  for (let i = 0; i < 11; i++) {
+    const href = await rows.nth(i).getAttribute('href');
+    await rows.nth(i).click();
+    await expect(page).toHaveURL(href!);
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Settings');
+    await page.getByRole('link', { name: '← Settings' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await expect(rows).toHaveCount(11);
+  }
+});
+
+test('signs out from the end of Settings, and asks to sign in again', async ({ page }) => {
+  await page.goto('/settings', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(0);
+});
 
 test('brings in a downloaded list from the Capture menu, then shows the Card page', async ({
   page,

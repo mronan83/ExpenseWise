@@ -18,7 +18,7 @@ export default async function HomePage() {
         <Wordmark />
         <span className="flex items-baseline gap-3">
           {showBuild ? <span className="font-mono text-xs text-ink-3">build {build}</span> : null}
-          <ActionLink href="/settings/ai">Settings</ActionLink>
+          <ActionLink href="/settings">Settings</ActionLink>
           <RefreshButton />
         </span>
       </ScreenHeader>

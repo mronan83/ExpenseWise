@@ -109,7 +109,7 @@ export default function ReceiptsPage() {
           <Wordmark />
         </Link>
         <span className="flex items-baseline gap-3">
-          <ActionLink href="/settings/ai">Settings</ActionLink>
+          <ActionLink href="/settings">Settings</ActionLink>
           <RefreshButton />
         </span>
       </ScreenHeader>

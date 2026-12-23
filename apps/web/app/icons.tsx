@@ -119,3 +119,19 @@ export const RefreshIcon = () => (
     <path d="M6.5 20.5v-3.4h3.4" />
   </svg>
 );
+
+/** At the end of a row that opens a screen or a sheet of its own. */
+export const ChevronIcon = () => (
+  <svg
+    viewBox="0 0 8 14"
+    aria-hidden="true"
+    className="h-3.5 w-2 shrink-0 text-ink-3"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M1 1l6 6-6 6" />
+  </svg>
+);

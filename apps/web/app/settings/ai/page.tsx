@@ -7,10 +7,9 @@ import { api, ApiProblem } from '../../../lib/api';
 import { useFeatures } from '../../../lib/features';
 import { formText } from '../../../lib/form';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   Card,
   Screen,
@@ -96,32 +95,13 @@ export default function AiSettingsPage() {
         : prev,
     );
 
-  async function signOut() {
-    await supabase()?.auth.signOut();
-    setLoad({ state: 'signed-out' });
-  }
-
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
-        <span className="flex items-baseline gap-3">
-          {load.state === 'ready' || load.state === 'error' ? (
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="tap text-sm text-carbon"
-            >
-              Sign out
-            </button>
-          ) : null}
-          <RefreshButton />
-        </span>
+        <BackLink href="/settings">Settings</BackLink>
+        <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/ai" />
         <Title>AI providers</Title>
         <p className="text-sm text-ink-2">
           Receipts are read with your own provider keys. Each key is checked with the provider when

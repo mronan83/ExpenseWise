@@ -14,10 +14,9 @@ import { COMPANY_PAID_FLAG } from '../../../lib/company-paid';
 import { timeZones } from '../../../lib/expenses';
 import type { FeatureList } from '../../../lib/features';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   Field,
   FieldRow,
@@ -176,13 +175,10 @@ export default function OrganizationSettingsPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/organization" />
         <Title>Organization</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (

@@ -23,6 +23,8 @@ Traditional expense tools are forms that people fill in. ExpenseWise fills in it
 | Contextual | Shown where the work happens, not in the tab bar | Mileage (from Capture and Trips), Approvals (for approvers, badged), Insights, Settings and notifications |
 | Admin | Role-gated: finance admins and owners only | Members and roles, Policies, Categories and GL codes, Mileage rates, Integrations, Audit log |
 
+**Settings opens on a list** (#128), from Home. It has four groups, by whose setting it is: you, your organization, reading receipts, and records and features. Each row says how the setting stands, and a person sees only the rows their role can open (`packages/domain/src/settings-screens.ts`). Each screen's Back returns to the list, and Sign out is at its end.
+
 ## 5.3 Key screens
 
 The screens are low-fidelity and illustrative, with sample data. They show the Phase 2 experience; Phase 1 omits the parts marked P2 elsewhere in these docs. All four are phone layouts with the five-item tab bar (Home, Expenses, +, Trips, Reports) at the bottom.

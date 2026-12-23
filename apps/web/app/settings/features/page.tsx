@@ -7,10 +7,9 @@ import { api, ApiProblem } from '../../../lib/api';
 import { loadFeatures, type Feature, type FeatureList } from '../../../lib/features';
 import { SECOND_FACTOR_FLAG } from '../../../lib/second-factor';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   buttonClass,
   Card,
   cx,
@@ -98,13 +97,10 @@ export default function FeaturesPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/features" />
         <Title>Features</Title>
         <p className="text-sm text-ink-2">
           New features arrive switched off. Try one on your phone, then switch it on for everyone in
