@@ -39,6 +39,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   StatusText,
   Title,
 } from '../ui';
@@ -155,7 +156,7 @@ export default function CardPage() {
         <Title>Card</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -163,7 +164,7 @@ export default function CardPage() {
           </p>
         ) : null}
         {load.state === 'off' ? (
-          <p className="text-sm">
+          <p className="text-base">
             Card statements are switched off for your organization. Its owner can switch them on in{' '}
             <Link href="/settings/features" className="font-semibold text-carbon underline">
               Settings › Features
@@ -180,10 +181,8 @@ export default function CardPage() {
         {data ? (
           <>
             <section aria-labelledby="bring-title" className={card}>
-              <h2 id="bring-title" className="text-base font-semibold">
-                Bring in a statement
-              </h2>
-              <p className="text-ink-2">
+              <SectionTitle id="bring-title">Bring in a statement</SectionTitle>
+              <p className="text-sm text-ink-2">
                 Upload your card’s monthly statement as a PDF, or forward it to your receipts
                 address with “statement” in the subject. Your primary AI model reads it, for a few
                 cents on its key (Settings › AI models). Or upload the transaction list you download
@@ -215,7 +214,7 @@ export default function CardPage() {
                   />
                 </label>
               </div>
-              <p role="status" className="min-h-5 text-ink-2">
+              <p role="status" className="text-sm min-h-5 text-ink-2">
                 {progress}
               </p>
               {said ? (
@@ -229,7 +228,7 @@ export default function CardPage() {
             </section>
 
             {!paidOn ? (
-              <p role="note" className="rounded-xl border border-warn p-4 text-sm">
+              <p role="note" className="rounded-xl border border-warn p-4">
                 Your card is billed to your employer, so what it paid for is never claimed. Switch
                 on Paid by the company in{' '}
                 <Link href="/settings/features" className="font-semibold text-carbon underline">
@@ -242,9 +241,7 @@ export default function CardPage() {
 
             {data.statements.length > 0 ? (
               <section aria-labelledby="statements-title" className={card}>
-                <h2 id="statements-title" className="text-base font-semibold">
-                  Statements
-                </h2>
+                <SectionTitle id="statements-title">Statements</SectionTitle>
                 <ul className="flex flex-col divide-y divide-rule">
                   {data.statements.map((s) => (
                     <StatementRow key={s.id} statement={s} onSaved={saved} />
@@ -255,9 +252,7 @@ export default function CardPage() {
 
             {others.length > 0 ? (
               <section aria-labelledby="others-title" className={card}>
-                <h2 id="others-title" className="text-base font-semibold">
-                  Other charges and credits
-                </h2>
+                <SectionTitle id="others-title">Other charges and credits</SectionTitle>
                 <ul className="flex flex-col divide-y divide-rule">
                   {others.map((t) => (
                     <ChargeRow
@@ -312,12 +307,12 @@ function Missing({
 
   return (
     <section aria-labelledby="missing-title" className={card}>
-      <h2 id="missing-title" className="text-base font-semibold">
+      <SectionTitle id="missing-title">
         {missing.length === 0
           ? 'Every charge has an expense'
           : `${missing.length} ${missing.length === 1 ? 'charge has' : 'charges have'} no receipt`}
-      </h2>
-      <p className="text-ink-2">
+      </SectionTitle>
+      <p className="text-sm text-ink-2">
         A charge matches an expense of the same amount within three days, the closest merchant
         first, and a ride and its tip charged apart match their receipt together. Add the receipt
         for one that has none, match it to an expense yourself, or say why there isn’t one.
@@ -343,7 +338,7 @@ function Missing({
         >
           {busy ? 'Matching…' : 'Match again'}
         </button>
-        <p role="status" className="text-ink-2">
+        <p role="status" className="text-sm text-ink-2">
           {said}
         </p>
       </div>
@@ -416,7 +411,7 @@ function ChargeRow({
           <Money value={charge.amount} />
         </span>
       </div>
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         {[showDate(charge.transactionDate), onCard].filter(Boolean).join(' · ')} ·{' '}
         <span
           className={`font-semibold ${charge.state === 'missing' ? 'text-warn' : charge.state === 'matched' ? 'text-ok' : ''}`}
@@ -425,7 +420,7 @@ function ChargeRow({
         </span>
       </p>
       {statement ? (
-        <p className="text-xs text-ink-2">
+        <p className="text-sm text-ink-2">
           From{' '}
           <a href={`#statement-${statement.id}`} className="font-semibold text-carbon underline">
             {statement.source === 'list' ? 'the downloaded list' : 'the statement'}{' '}
@@ -476,10 +471,10 @@ function ChargeRow({
         </>
       ) : null}
       {charge.state === 'credit' ? (
-        <p className="text-ink-2">A credit or refund: it needs no receipt.</p>
+        <p className="text-sm text-ink-2">A credit or refund: it needs no receipt.</p>
       ) : null}
       {charge.state === 'waiting' ? (
-        <p className="text-ink-2">Its statement needs a look before anything is matched.</p>
+        <p className="text-sm text-ink-2">Its statement needs a look before anything is matched.</p>
       ) : null}
       {charge.state === 'missing' && mode === 'idle' ? (
         <div className="flex flex-wrap gap-2">
@@ -504,7 +499,7 @@ function ChargeRow({
         </div>
       ) : null}
       {progress ? (
-        <p role="status" className="text-ink-2">
+        <p role="status" className="text-sm text-ink-2">
           {progress}
         </p>
       ) : null}
@@ -577,12 +572,12 @@ function MatchForm({
   return (
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3 pt-1">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-ink">
+        <legend className="mb-1 text-sm font-semibold text-ink">
           Which expense did it pay for?
         </legend>
-        {offered === null && !error ? <p className="text-ink-2">Loading…</p> : null}
+        {offered === null && !error ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {offered?.length === 0 ? (
-          <p className="text-ink-2">
+          <p className="text-sm text-ink-2">
             None of your expenses with a receipt is within a week of it. Add its receipt instead.
           </p>
         ) : null}
@@ -658,7 +653,7 @@ function SetAsideForm({
   return (
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3 pt-1">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-ink">Why is there no expense?</legend>
+        <legend className="mb-1 text-sm font-semibold text-ink">Why is there no expense?</legend>
         {SET_ASIDE_CHOICES.map(([value, label]) => (
           <label key={value} className="flex min-h-11 items-center gap-2">
             <input
@@ -726,11 +721,11 @@ function StatementRow({ statement, onSaved }: { statement: CardStatement; onSave
     <ListRow variant="plain" className="scroll-mt-4" id={`statement-${statement.id}`}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">{SOURCE_LABEL[statement.source]}</span>
-        <StatusText tone={status.tone} className="shrink-0 text-xs font-semibold">
+        <StatusText tone={status.tone} className="shrink-0 text-sm font-semibold">
           {status.label}
         </StatusText>
       </div>
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         {[period, cardText(statement.cardLastFour), `${statement.added} new`]
           .filter(Boolean)
           .join(' · ')}
@@ -742,7 +737,7 @@ function StatementRow({ statement, onSaved }: { statement: CardStatement; onSave
       ) : null}
       {statement.status === 'needs_look' ? (
         // What to check, and what each choice does (US-CAP-07 AC14, GAP-52).
-        <p className="text-ink-2">
+        <p className="text-sm text-ink-2">
           Nothing on it is matched until you look. Check its charges below against{' '}
           {statement.source === 'list' ? 'your list' : 'the statement'}. If they’re right, as when
           the statement prints its purchases after a credit, tap It’s right: its charges are then

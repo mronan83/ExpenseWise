@@ -18,7 +18,7 @@ import {
   type SavedRoute,
 } from '../../lib/route-mileage';
 import { RouteForm } from './route-form';
-import { Button, Card, Field } from '../ui';
+import { Button, Card, cx, Field, inputClass, SectionTitle } from '../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -99,14 +99,12 @@ export function RouteDriveDetails({
   const count = route?.stops.length ?? 0;
   return (
     <Card variant="compact" aria-labelledby="drive-title">
-      <h2 id="drive-title" className="text-base font-semibold">
-        This drive
-      </h2>
-      {!drive && !error ? <p className="text-ink-2">Loading…</p> : null}
+      <SectionTitle id="drive-title">This drive</SectionTitle>
+      {!drive && !error ? <p className="text-sm text-ink-2">Loading…</p> : null}
       {drive && route ? (
         <>
           {route.status === 'measuring' ? (
-            <p role="status" className="text-ink-2">
+            <p role="status" className="text-sm text-ink-2">
               <span className="font-semibold text-ink">Measuring…</span>{' '}
               {looks >= POLLS
                 ? 'This is taking longer than usual. Look again in a minute.'
@@ -169,17 +167,17 @@ export function RouteDriveDetails({
               <ol className="flex flex-col gap-2" aria-label="Its stops, in order">
                 {route.stops.map((stop, i) => (
                   <li key={i} className="flex min-w-0 flex-col">
-                    <span className="text-xs font-medium text-ink-2">
+                    <span className="text-sm font-medium text-ink-2">
                       {stopLabel(i, count)}
                       {stop.legMetres !== null ? ` · ${legMiles(stop.legMetres)}` : ''}
                     </span>
                     <span className="break-words">{stop.address}</span>
                     {stop.pinned ? (
-                      <span className="text-xs break-words text-ink-2">
+                      <span className="text-sm break-words text-ink-2">
                         Picked, so it is measured from exactly this place
                       </span>
                     ) : stop.place && stop.place.label !== stop.address ? (
-                      <span className="text-xs break-words text-ink-2">
+                      <span className="text-sm break-words text-ink-2">
                         Found as {stop.place.label}
                       </span>
                     ) : null}
@@ -187,7 +185,7 @@ export function RouteDriveDetails({
                 ))}
                 {route.roundTrip ? (
                   <li className="flex flex-col">
-                    <span className="text-xs font-medium text-ink-2">
+                    <span className="text-sm font-medium text-ink-2">
                       Back to the start
                       {route.returnMetres !== null ? ` · ${legMiles(route.returnMetres)}` : ''}
                     </span>
@@ -208,7 +206,7 @@ export function RouteDriveDetails({
                 <Row label="Amount" value={drive.amount ? formatMoney(drive.amount) : null} />
               </dl>
               {route.measured ? (
-                <p className="text-xs text-ink-2">
+                <p className="text-sm text-ink-2">
                   {measuredBy(route.measured)}. {route.attribution}
                 </p>
               ) : null}
@@ -334,7 +332,7 @@ function SaveAsRoute({
           className="w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink"
         />
       </Field>
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         Its stops and round trip are saved with it, to fill in a drive you log from it. Only yours.
       </p>
       <div className="flex flex-wrap gap-3">
@@ -388,17 +386,15 @@ function MilesForm({
     }
   }
 
-  const field =
-    'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
-  const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2';
+  const field = cx('w-full min-w-0', inputClass);
   return (
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-      <p className="text-ink-2">
+      <p className="text-sm text-ink-2">
         {route.measured
           ? `Measured: ${route.measured.miles} mi. Claim the miles you actually drove, and say why they differ.`
           : 'It couldn’t be measured. Enter the miles you drove, and say how you know them.'}
       </p>
-      <label className={label}>
+      <Field>
         Miles
         <input
           name="miles"
@@ -411,9 +407,9 @@ function MilesForm({
           onChange={(e) => setMiles(e.target.value)}
           className={field}
         />
-      </label>
+      </Field>
       {asMeasured ? null : (
-        <label className={label}>
+        <Field>
           Why
           <textarea
             name="reason"
@@ -425,7 +421,7 @@ function MilesForm({
             onChange={(e) => setReason(e.target.value)}
             className={field}
           />
-        </label>
+        </Field>
       )}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={busy}>
@@ -447,7 +443,7 @@ function MilesForm({
 function Row({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="contents">
-      <dt className="text-xs font-medium text-ink-2">{label}</dt>
+      <dt className="text-sm font-medium text-ink-2">{label}</dt>
       <dd className="tabular-nums break-words">{value ?? '–'}</dd>
     </div>
   );

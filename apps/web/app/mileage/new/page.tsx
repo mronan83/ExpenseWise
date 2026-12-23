@@ -12,7 +12,7 @@ import { localToday } from '../../../lib/trips';
 import { MileageForm } from '../mileage-form';
 import { routeBody, RouteForm } from '../route-form';
 import { RefreshButton } from '../../refresh';
-import { BackLink, Card, Screen, ScreenHeader, ScreenMain, Title } from '../../ui';
+import { BackLink, buttonClass, Card, Screen, ScreenHeader, ScreenMain, Title } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -58,7 +58,7 @@ export default function NewMileagePage() {
         <Title>Add mileage</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -66,7 +66,7 @@ export default function NewMileagePage() {
           </p>
         ) : null}
         {load.state === 'off' ? (
-          <p className="text-sm">
+          <p className="text-base">
             Mileage is switched off for your organization. Its owner can switch it on in{' '}
             <Link href="/settings/features" className="font-semibold text-carbon underline">
               Settings › Features
@@ -76,7 +76,7 @@ export default function NewMileagePage() {
         ) : null}
         {load.state === 'ready' ? (
           <Card variant="compact" aria-label="The drive">
-            <p className="text-ink-2">
+            <p className="text-sm text-ink-2">
               A business drive, paid at the rate in force on its date. It files to your trip on that
               day, like any expense.
             </p>
@@ -93,9 +93,7 @@ export default function NewMileagePage() {
                     type="button"
                     aria-pressed={by === value}
                     onClick={() => setBy(value)}
-                    className={`tap rounded-lg border px-3 py-1.5 text-sm font-semibold ${
-                      by === value ? 'border-carbon bg-carbon text-carbon-ink' : 'border-rule'
-                    }`}
+                    className={buttonClass(by === value ? 'primary' : 'secondary')}
                   >
                     {text}
                   </button>
@@ -104,7 +102,7 @@ export default function NewMileagePage() {
             ) : null}
             {load.routes && by === 'route' ? (
               <>
-                <p className="text-ink-2">
+                <p className="text-sm text-ink-2">
                   Its start, stops and end are measured by car with OpenRouteService, and it is paid
                   for the miles measured, which you can change with a reason.
                 </p>

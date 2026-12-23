@@ -19,6 +19,7 @@ export {
   springTo,
   type Spring,
 } from './motion';
+export { SectionTitle } from './section-title';
 export { ActionLink, BackLink, Screen, ScreenHeader, ScreenMain, Title } from './screen';
 export { Sheet } from './sheet';
 export { SheetFrame } from './sheet-frame';

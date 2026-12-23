@@ -11,7 +11,7 @@ import {
   E2E_USER,
   type Seeded,
 } from './bench/config';
-import { layoutProblems } from './layout';
+import { layoutProblems, typeProblems } from './layout';
 
 /*
  * Every signed-in screen, in each state it can be in, checked as a person would see it (#54):
@@ -1179,6 +1179,7 @@ for (const [title, path, steps, at, expected] of SCREENS) {
       await snapshot(page, testInfo.project.name, title, colorScheme);
       expect(await layoutProblems(page), where).toEqual([]);
       if (colorScheme === 'light') {
+        expect.soft(await typeProblems(page), 'set as every screen is').toEqual([]);
         expect(await rawDates(page), 'dates read Sep 30, 2026').toEqual([]);
         expect(await moneyOnGlass(page), 'no amount on the glass bars').toEqual([]);
       }

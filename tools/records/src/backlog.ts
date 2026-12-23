@@ -994,6 +994,22 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 128,
+    title: 'Settings opens on a list, not under eleven tabs',
+    type: 'Decision',
+    detail:
+      'Seen bringing the settings screens onto the type scale (#122). Eleven tabs wrap onto three rows at the top of every settings screen, about a sixth of an iPhone, and Settings opens on AI providers because it is the first one built. As on iOS, Settings could open on a list, grouped (you, your organization, how receipts are read, records), each row saying how it stands, such as which model reads or whether approval is on.',
+    priority: 'P3',
+    effort: 'S',
+    severity: 'Low',
+    blocker: {
+      kind: 'owner',
+      ask: 'Should Settings open on a grouped list, with each screen one tap in and Back to return, in place of the tabs?',
+    },
+    source: 'Claude, building #122',
+    affects: ['NFR-UX-11'],
+  },
+  {
     num: 127,
     title: 'Needs you rows handled with a swipe',
     type: 'Feature',
@@ -1079,13 +1095,14 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'Every other screen on the type scale and the frame',
     type: 'Feature',
     detail:
-      'Phase 4: trips, mileage, reports, card statements, the receipts and expenses lists, the 11 settings screens and sign-in, brought onto the type scale and the frame. Most of it comes with #117 and #118, so the changes are light.',
+      'Phase 4: trips, mileage, reports, card statements, the receipts and expenses lists, the 11 settings screens and sign-in, brought onto the type scale and the frame. The frame was in place already (#117 to #119). What was left was how type is used: headings of two looks, 12 px text to be read, amounts in two typefaces, buttons of many heights and fields an iPhone zooms in on. A check now holds every screen to one way (US-UX-10, US-UX-12).',
     priority: 'P3',
     effort: 'M',
     severity: 'Low',
-    blocker: { kind: 'none', note: 'The frame it builds on is in (#119)' },
+    blocker: { kind: 'none' },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-11'],
+    done: { date: '2026-12-23', in: 'PR #123' },
   },
   {
     num: 70,

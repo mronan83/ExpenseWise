@@ -18,7 +18,7 @@ import {
   type ItemizedPurchase,
 } from '../../../lib/itemized';
 import { formatMoney } from '../../../lib/receipts';
-import { buttonClass, cardClass, Field, inputClass, Money } from '../../ui';
+import { buttonClass, cardClass, Field, inputClass, Money, SectionTitle } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -98,13 +98,13 @@ export function ItemizedLines({ expense, onSaved }: { expense: ExpenseDetail; on
         </span>
       </div>
       {line.share && line.claimed ? (
-        <p className="text-xs text-ink-2">
+        <p className="text-sm text-ink-2">
           With {formatMoney(line.share)} of {purchases.length > 0 ? 'its purchase’s' : 'the'} tax,
           tip and fees: {formatMoney(line.claimed)}
         </p>
       ) : null}
       {line.excluded ? (
-        <p className="text-xs text-warn">
+        <p className="text-sm text-warn">
           Left out: {reasonLabel(line.excluded.reason)}
           {line.excluded.note ? ` (${line.excluded.note})` : ''}
         </p>
@@ -153,9 +153,7 @@ export function ItemizedLines({ expense, onSaved }: { expense: ExpenseDetail; on
 
   return (
     <section aria-labelledby="lines-title" className={card}>
-      <h2 id="lines-title" className="text-base font-semibold">
-        What its total is made of
-      </h2>
+      <SectionTitle id="lines-title">What its total is made of</SectionTitle>
       <ClaimSummary lines={lines} />
       {purchases.length > 0 ? (
         <Purchases
@@ -186,14 +184,14 @@ export function ItemizedLines({ expense, onSaved }: { expense: ExpenseDetail; on
                 : ' or split by line; it can still be split by amount.'}
             </p>
           ) : lines.byLine.message ? (
-            <p role="status" className="text-ink-2">
+            <p role="status" className="text-sm text-ink-2">
               {lines.byLine.message}
             </p>
           ) : null}
           {purchases.length > 0 ? (
             purchases.map((p) => (
               <div key={p.number} className="flex flex-col">
-                <h3 className="text-xs font-semibold text-ink-2">{p.description}</h3>
+                <h3 className="text-sm font-semibold text-ink-2">{p.description}</h3>
                 <ul className="flex flex-col divide-y divide-rule">
                   {lines.lines.filter((l) => l.purchase === p.number).map(row)}
                 </ul>
@@ -250,7 +248,7 @@ function Purchases({
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{lines.purchases.length} purchases on this receipt</h3>
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         Each has its own taxes and fees. Leave one out, such as a seat you paid for yourself, and
         they go with it.
       </p>
@@ -269,9 +267,9 @@ function Purchases({
                 </span>
                 <span className="text-right tabular-nums">{amount ? formatMoney(amount) : ''}</span>
               </div>
-              {when.length > 0 ? <p className="text-xs text-ink-2">{when.join(', ')}</p> : null}
+              {when.length > 0 ? <p className="text-sm text-ink-2">{when.join(', ')}</p> : null}
               {p.excluded ? (
-                <p className="text-xs text-warn">
+                <p className="text-sm text-warn">
                   Left out: {reasonLabel(p.excluded.reason)}
                   {p.excluded.note ? ` (${p.excluded.note})` : ''}
                 </p>
@@ -331,7 +329,7 @@ function Purchases({
 function ClaimSummary({ lines }: { lines: Itemized }) {
   if (!lines.claim) {
     return (
-      <p className="text-ink-2">
+      <p className="text-sm text-ink-2">
         {lines.lines.length} lines as read
         {lines.total ? `, a total of ${formatMoney(lines.total)}` : ''}.
       </p>
@@ -358,19 +356,19 @@ function ClaimSummary({ lines }: { lines: Itemized }) {
   ];
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-      <dt className="text-xs font-medium text-ink-2">Receipt</dt>
+      <dt className="text-sm font-medium text-ink-2">Receipt</dt>
       <dd className="tabular-nums">
         <Money value={receipt} />
       </dd>
       {left.length > 0 ? (
         <>
-          <dt className="text-xs font-medium text-ink-2">Left out</dt>
+          <dt className="text-sm font-medium text-ink-2">Left out</dt>
           <dd className="flex flex-col">
             <span className="tabular-nums">
               <Money value={excluded} />
             </span>
             {left.map((l) => (
-              <span key={l.key} className="text-xs text-ink-2">
+              <span key={l.key} className="text-sm text-ink-2">
                 {l.what}: {l.amount ? formatMoney(l.amount) : ''},{' '}
                 {reasonLabel(l.why.reason).toLowerCase()}
                 {l.why.note ? ` (${l.why.note})` : ''}
@@ -379,7 +377,7 @@ function ClaimSummary({ lines }: { lines: Itemized }) {
           </dd>
         </>
       ) : null}
-      <dt className="text-xs font-medium text-ink-2">Claimed</dt>
+      <dt className="text-sm font-medium text-ink-2">Claimed</dt>
       <dd className="font-semibold tabular-nums">
         <Money value={claimed} />
       </dd>
@@ -392,7 +390,7 @@ function PartOf({ line, split }: { line: ItemizedLine; split: ExpenseSplit | nul
   const part = split?.parts.find((p) => !p.own && p.lines.includes(line.position));
   if (!part?.category || !part.type) return null;
   return (
-    <p className="text-xs text-ink-2">
+    <p className="text-sm text-ink-2">
       A part of its own: {part.category.name} › {part.type.name}
     </p>
   );
@@ -443,7 +441,7 @@ function ExcludeForm({
   return (
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3 pt-1">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-ink">
+        <legend className="mb-1 text-sm font-semibold text-ink">
           Why leave {what} out?
           {takesOff ? ` It takes ${formatMoney(takesOff)} off the claim.` : ''}
         </legend>
@@ -540,9 +538,7 @@ export function SplitParts({ expense, onSaved }: { expense: ExpenseDetail; onSav
 
   return (
     <section aria-labelledby="split-title" className={card}>
-      <h2 id="split-title" className="text-base font-semibold">
-        Parts
-      </h2>
+      <SectionTitle id="split-title">Parts</SectionTitle>
       {split ? (
         <ul className="flex flex-col gap-1">
           {split.parts.map((p) => (
@@ -562,7 +558,7 @@ export function SplitParts({ expense, onSaved }: { expense: ExpenseDetail; onSav
           ))}
         </ul>
       ) : (
-        <p className="text-ink-2">
+        <p className="text-sm text-ink-2">
           One part, as this expense: {own}. Split it to report part of it under another category and
           type.
         </p>
@@ -658,7 +654,7 @@ function SplitByLine({
       }}
       className="flex flex-col gap-3"
     >
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         Give a line a category and type to make it a part of its own, with its share of the tax, tip
         and fees. The lines you leave stay with this expense’s own.
       </p>
@@ -752,7 +748,7 @@ function SplitByAmount({
     >
       {parts.map((p, i) => (
         <fieldset key={i} className="flex flex-col gap-2">
-          <legend className="mb-1 text-xs font-semibold text-ink">Part {i + 1}</legend>
+          <legend className="mb-1 text-sm font-semibold text-ink">Part {i + 1}</legend>
           <Field>
             Category and type of part {i + 1}
             <select

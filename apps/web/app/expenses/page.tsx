@@ -17,7 +17,10 @@ import {
   ActionLink,
   Button,
   Card,
+  cx,
+  Field,
   FieldRow,
+  inputClass,
   Screen,
   ScreenHeader,
   ScreenMain,
@@ -115,7 +118,7 @@ export default function ExpensesPage() {
         <Title>Expenses</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -151,10 +154,10 @@ export default function ExpensesPage() {
                   className="flex items-center justify-between gap-3 px-4 py-3"
                 >
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium">
+                    <span className="truncate text-base font-semibold">
                       {e.merchant ?? (e.status === 'processing' ? 'A receipt' : 'Expense')}
                     </span>
-                    <span className="text-xs text-ink-2">
+                    <span className="text-sm text-ink-2">
                       <StatusText tone={statusOf(e).tone}>{statusOf(e).label}</StatusText>
                       {e.date ? ` · ${showDate(e.date)}` : ''}
                       {e.source === 'mileage' ? ' · Mileage' : ''}
@@ -174,7 +177,7 @@ export default function ExpensesPage() {
                       ) : null}
                     </span>
                   </span>
-                  <span className="text-sm tabular-nums">
+                  <span className="text-base tabular-nums">
                     {e.amount ? formatMoney(e.amount) : ''}
                   </span>
                 </Link>
@@ -200,9 +203,7 @@ function SearchExpenses({ search, onSearch }: { search: Search; onSearch: (s: Se
     });
   };
   const searching = Object.values(search).some((v) => v !== '');
-  const field =
-    'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
-  const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2';
+  const field = cx('w-full min-w-0', inputClass);
   return (
     <form
       role="search"
@@ -212,7 +213,7 @@ function SearchExpenses({ search, onSearch }: { search: Search; onSearch: (s: Se
       className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4"
     >
       <div className="grid grid-cols-[2fr_1fr] gap-3">
-        <label className={label}>
+        <Field>
           Merchant
           <input
             name="q"
@@ -222,8 +223,8 @@ function SearchExpenses({ search, onSearch }: { search: Search; onSearch: (s: Se
             maxLength={200}
             className={field}
           />
-        </label>
-        <label className={label}>
+        </Field>
+        <Field>
           Amount
           <input
             name="amount"
@@ -234,35 +235,31 @@ function SearchExpenses({ search, onSearch }: { search: Search; onSearch: (s: Se
             title="An amount such as 18.92"
             className={field}
           />
-        </label>
+        </Field>
       </div>
       <FieldRow>
-        <label className={label}>
+        <Field>
           From
           <input name="from" type="date" defaultValue={search.from} className={field} />
-        </label>
-        <label className={label}>
+        </Field>
+        <Field>
           To
           <input name="to" type="date" defaultValue={search.to} className={field} />
-        </label>
+        </Field>
       </FieldRow>
       {search.onTrip === 'no' ? (
-        <p className="text-xs text-ink-2">Only expenses on no trip.</p>
+        <p className="text-sm text-ink-2">Only expenses on no trip.</p>
       ) : search.onTrip === 'yes' ? (
-        <p className="text-xs text-ink-2">Only expenses on a trip.</p>
+        <p className="text-sm text-ink-2">Only expenses on a trip.</p>
       ) : null}
       <div className="flex flex-wrap gap-3">
         <Button variant="secondary" type="submit">
           Search
         </Button>
         {searching ? (
-          <button
-            type="button"
-            onClick={() => onSearch(NO_SEARCH)}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-carbon"
-          >
+          <Button variant="quiet" type="button" onClick={() => onSearch(NO_SEARCH)}>
             Show all expenses
-          </button>
+          </Button>
         ) : null}
       </div>
     </form>

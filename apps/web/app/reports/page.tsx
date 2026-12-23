@@ -16,7 +16,7 @@ import {
   type ReportSummary,
 } from '../../lib/reports';
 import { supabase } from '../../lib/supabase';
-import { Card, Screen, Title, toneClass } from '../ui';
+import { Card, Screen, SectionTitle, Title, toneClass } from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -88,7 +88,7 @@ export default function ReportsPage() {
         <Title>Reports</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -102,7 +102,7 @@ export default function ReportsPage() {
         ) : null}
         {load.state === 'ready' && load.reports.length === 0 ? (
           <section className="rounded-xl border border-rule bg-sheet p-5">
-            <h2 className="font-semibold">No reports yet</h2>
+            <SectionTitle>No reports yet</SectionTitle>
             <p className="mt-1 text-sm text-ink-2">
               A trip goes on a report 24 hours after you’re back, and so does an expense on no trip.
               You then have 28 days to close it.
@@ -137,9 +137,7 @@ function ReportList({
   const approval = useFeatures()(APPROVAL_FLAG);
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-2">
-      <h2 id={`${id}-title`} className="text-xs font-semibold tracking-wider text-ink-2 uppercase">
-        {title}
-      </h2>
+      <SectionTitle id={`${id}-title`}>{title}</SectionTitle>
       <Card variant="list" as="ul">
         {reports.map((r) => {
           const progress = reportProgress(r, approval);
@@ -150,21 +148,21 @@ function ReportList({
                 href={`/reports/${r.id}`}
                 className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-3"
               >
-                <span className="truncate text-sm font-semibold">
+                <span className="truncate text-base font-semibold">
                   {showOwner ? `${r.owner} · ` : ''}
                   {reportName(r)}
                 </span>
-                <span className="text-right font-mono text-sm whitespace-nowrap">{total.main}</span>
+                <span className="text-right text-base whitespace-nowrap">{total.main}</span>
                 {total.aside ? (
-                  <span className="col-span-2 text-right text-xs break-words text-ink-2">
+                  <span className="col-span-2 text-right text-sm break-words text-ink-2">
                     {total.aside}
                   </span>
                 ) : null}
-                <span className="text-xs text-ink-2">
+                <span className="text-sm text-ink-2">
                   {reportHolds(r)} · <span className="whitespace-nowrap">{reportWhen(r)}</span>
                 </span>
                 <span
-                  className={`justify-self-end text-xs font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
+                  className={`justify-self-end text-sm font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
                 >
                   {progress.text}
                 </span>

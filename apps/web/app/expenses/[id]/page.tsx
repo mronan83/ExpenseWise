@@ -63,6 +63,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   StatusText,
   Title,
 } from '../../ui';
@@ -125,7 +126,7 @@ export default function ExpensePage() {
         {expense ? <Travel journey={expense.journey} stay={expense.stay} /> : null}
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -266,7 +267,7 @@ function Verdict({ expense }: { expense: ExpenseDetail }) {
     text = 'It is on a report, so it can’t be edited here.';
   }
   return (
-    <p role="status" className="rounded-xl border border-rule bg-sheet px-4 py-3 text-sm">
+    <p role="status" className="rounded-xl border border-rule bg-sheet px-4 py-3">
       {/* "Reading…" already ends the sentence. */}
       <StatusText tone={status.tone} className="font-semibold">
         {label.endsWith('…') ? label : `${label}.`}
@@ -373,9 +374,7 @@ function Claim({
 
   return (
     <Card variant="compact" aria-labelledby="claim-title">
-      <h2 id="claim-title" className="text-base font-semibold">
-        This expense
-      </h2>
+      <SectionTitle id="claim-title">This expense</SectionTitle>
       {editing ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
           {input('merchant', { autoComplete: 'off', maxLength: 200 })}
@@ -385,7 +384,7 @@ function Claim({
             {input('currency', { maxLength: 3, autoCapitalize: 'characters', autoComplete: 'off' })}
           </FieldRow>
           <fieldset className="flex flex-col gap-3 pt-1">
-            <legend className="mb-2 text-xs font-semibold text-ink">When and where</legend>
+            <legend className="mb-2 text-sm font-semibold text-ink">When and where</legend>
             <FieldRow>
               {input('time', { type: 'time' })}
               {input('country', {
@@ -419,7 +418,7 @@ function Claim({
           {/* Only while Journeys and stays is on: the expense then carries both. */}
           {expense.journey && expense.stay ? (
             <fieldset className="flex flex-col gap-3 pt-1">
-              <legend className="mb-2 text-xs font-semibold text-ink">Journey and stay</legend>
+              <legend className="mb-2 text-sm font-semibold text-ink">Journey and stay</legend>
               <FieldRow>
                 {input('journeyFrom', { maxLength: 200, autoComplete: 'off' })}
                 {input('journeyTo', { maxLength: 200, autoComplete: 'off' })}
@@ -534,10 +533,8 @@ function Drive({
   }
   return (
     <Card variant="compact" aria-labelledby="drive-title">
-      <h2 id="drive-title" className="text-base font-semibold">
-        This drive
-      </h2>
-      {!drive && !error ? <p className="text-ink-2">Loading…</p> : null}
+      <SectionTitle id="drive-title">This drive</SectionTitle>
+      {!drive && !error ? <p className="text-sm text-ink-2">Loading…</p> : null}
       {drive && editing ? (
         <MileageForm
           initial={drive}
@@ -626,11 +623,11 @@ function CardCharges({
   return (
     <section
       aria-labelledby="card-charge-title"
-      className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-4 text-sm"
+      className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-4"
     >
-      <h2 id="card-charge-title" className="text-base font-semibold">
+      <SectionTitle id="card-charge-title">
         {charges.length === 1 ? 'Its card charge' : 'Its card charges'}
-      </h2>
+      </SectionTitle>
       <ul className="flex flex-col gap-2">
         {charges.map((charge) => {
           const onCard = charge.cardLastFour ? ` ending ${charge.cardLastFour}` : '';
@@ -664,7 +661,7 @@ function CardCharges({
         </p>
       ) : null}
       {abroad && expense.amount ? (
-        <p className="text-ink-2">
+        <p className="text-sm text-ink-2">
           It claims <Money value={expense.amount} />, which its report converts at its purchase
           date’s reference rate, not at your card’s rate.
         </p>
@@ -676,10 +673,10 @@ function CardCharges({
 function Row({ label, value, differs }: { label: string; value: string | null; differs: boolean }) {
   return (
     <div className="contents">
-      <dt className="text-xs font-medium text-ink-2">{label}</dt>
+      <dt className="text-sm font-medium text-ink-2">{label}</dt>
       <dd className="flex flex-col">
         <span className="tabular-nums">{value ?? '–'}</span>
-        {differs ? <span className="text-xs text-warn">differs from its receipt</span> : null}
+        {differs ? <span className="text-sm text-warn">differs from its receipt</span> : null}
       </dd>
     </div>
   );
@@ -716,10 +713,8 @@ function Proof({ expense }: { expense: ExpenseDetail }) {
   ];
   return (
     <Card variant="compact" aria-labelledby="proof-title">
-      <h2 id="proof-title" className="text-base font-semibold">
-        Its receipt
-      </h2>
-      <p className="text-xs text-ink-2">
+      <SectionTitle id="proof-title">Its receipt</SectionTitle>
+      <p className="text-sm text-ink-2">
         <StatusText tone={status.tone} className="font-semibold">
           {status.label}
         </StatusText>
@@ -855,11 +850,9 @@ function CategoryChoice({
   return (
     <section
       aria-labelledby="category-title"
-      className={`flex flex-col gap-3 rounded-xl border bg-sheet p-4 text-sm ${shown.state === 'confirmed' ? 'border-rule' : 'border-warn'}`}
+      className={`flex flex-col gap-3 rounded-xl border bg-sheet p-4 ${shown.state === 'confirmed' ? 'border-rule' : 'border-warn'}`}
     >
-      <h2 id="category-title" className="text-base font-semibold">
-        Category and type
-      </h2>
+      <SectionTitle id="category-title">Category and type</SectionTitle>
       {summary}
       {catalog ? (
         <form
@@ -907,7 +900,7 @@ function CategoryChoice({
             </select>
           </Field>
           {category && offered.length === 0 ? (
-            <p className="text-xs text-warn">This category allows no type in use yet.</p>
+            <p className="text-sm text-warn">This category allows no type in use yet.</p>
           ) : null}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" disabled={busy || !categoryId || !typeId}>
@@ -1046,9 +1039,7 @@ function TripChoice({
 
   return (
     <Card variant="compact" aria-labelledby="trip-title">
-      <h2 id="trip-title" className="text-base font-semibold">
-        Trip
-      </h2>
+      <SectionTitle id="trip-title">Trip</SectionTitle>
       <p>{where}</p>
       {expense.reportId ? (
         <p>
@@ -1061,7 +1052,7 @@ function TripChoice({
           {expense.trip ? ', with its trip.' : ', as a local expense.'}
         </p>
       ) : expense.local ? (
-        <p className="text-ink-2">It goes on a report 24 hours after its date.</p>
+        <p className="text-sm text-ink-2">It goes on a report 24 hours after its date.</p>
       ) : null}
       {trips ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
@@ -1163,11 +1154,9 @@ function ClaimLess({
   return (
     <section
       aria-labelledby="less-title"
-      className={`flex flex-col gap-3 rounded-xl border bg-sheet p-4 text-sm ${warn ? 'border-warn' : 'border-rule'}`}
+      className={`flex flex-col gap-3 rounded-xl border bg-sheet p-4 ${warn ? 'border-warn' : 'border-rule'}`}
     >
-      <h2 id="less-title" className="text-base font-semibold">
-        Against its receipt
-      </h2>
+      <SectionTitle id="less-title">Against its receipt</SectionTitle>
       {check.over ? (
         <p className="text-warn">
           It claims more than its receipt, which an expense never may. Change its amount to the
@@ -1271,11 +1260,9 @@ function Justification({
   return (
     <section
       aria-labelledby="why-title"
-      className={`flex flex-col gap-3 rounded-xl border bg-sheet p-4 text-sm ${expense.justification ? 'border-rule' : 'border-warn'}`}
+      className={`flex flex-col gap-3 rounded-xl border bg-sheet p-4 ${expense.justification ? 'border-rule' : 'border-warn'}`}
     >
-      <h2 id="why-title" className="text-base font-semibold">
-        Why it was for business
-      </h2>
+      <SectionTitle id="why-title">Why it was for business</SectionTitle>
       {editing ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
           <Field>

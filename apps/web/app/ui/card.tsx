@@ -7,7 +7,7 @@ import { cx } from './classes';
  */
 const CARD = {
   roomy: 'flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5',
-  compact: 'flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4 text-sm',
+  compact: 'flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4',
   list: 'flex flex-col divide-y divide-rule rounded-xl border border-rule bg-sheet',
 } as const;
 

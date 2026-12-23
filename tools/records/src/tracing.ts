@@ -1646,6 +1646,12 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-23',
     change:
+      'Phase 4, the last of the design overhaul, at your word of Dec 23 (#122, PR #123): every other screen uses the type scale the same way. Section headings had two looks and now have one. Names, amounts and what is read first are 16 px, with 14 px for what goes with them; the 12 px once used in about 170 places is kept for tab labels, dense tables and small print. Amounts are in the brand’s sans everywhere, no longer in the typeface kept for what a receipt prints. Every button is the shared one, 44 points tall. No field’s text is under 16 px, which made an iPhone zoom in on a tap in Settings and on a route’s stops. A check now holds every signed-in screen to this (US-UX-10, US-UX-12). For you to decide: whether Settings should open on a list rather than under eleven tabs (#128).',
+    by: 'Claude, at your direction',
+  },
+  {
+    date: '2026-12-23',
+    change:
       'The main path rebuilt, at your “Go” of Dec 23 on the prototype (#120, #121, PR #118). From capture to a submitted claim, a receipt read well takes 5 taps, from 9, and one whose total was misread takes 7, from 12, and 5 keys, from 11 (R-TAPS-CLEAN, R-TAPS-CORRECTED). The receipt page asks “Is this right?” under the photo, with the total, date, category and merchant each opening a sheet to correct it; one Looks right covers them all and goes Home. Check and submit, on Home and on the report, shows the whole claim on a sheet and submits it with one more tap (US-UX-11). Your rule of Dec 22 is checked at both: nothing is confirmed or submitted before its amount, date and category are on screen. Different from the prototype: after filing, the notice offers Change, not Undo, since a confirmation is never erased. A report’s buttons no longer move as it loads (GAP-64, #124). GAP-63 is closed. Swiping rows in Needs you wasn’t in the prototype, so it is its own item (#127, US-UX-14).',
     by: 'Claude, at your direction',
   },

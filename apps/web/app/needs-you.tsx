@@ -8,7 +8,7 @@ import { useFeatures } from '../lib/features';
 import { inboxCard } from '../lib/needs-you';
 import type { InboxItem } from '../lib/receipts';
 import { CheckAndSubmit } from './claim-sheet';
-import { StatusText } from './ui';
+import { Button, buttonClass, cx, SectionTitle, StatusText } from './ui';
 
 /**
  * Keeps each date and time on one line (Dec 6, 2026; 6:40 PM) while the words around them can
@@ -60,9 +60,7 @@ export function NeedsYouList({
   if (count === 0) {
     return (
       <section aria-labelledby="inbox-empty" className="rounded-xl border border-rule bg-sheet p-5">
-        <h2 id="inbox-empty" className="font-semibold">
-          Nothing needs you right now
-        </h2>
+        <SectionTitle id="inbox-empty">Nothing needs you right now</SectionTitle>
         <p className="mt-1 text-sm text-ink-2">
           Receipts you capture are read automatically. Only the ones ExpenseWise isn&apos;t sure
           about, local expenses needing a reason, and reports to close will show up here.
@@ -123,7 +121,7 @@ export function NeedsYouList({
             <Link
               href={card.href}
               aria-label={`${card.action}: ${card.title}`}
-              className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-carbon px-4 text-sm font-semibold text-carbon-ink"
+              className={cx('mt-3', buttonClass('primary'))}
             >
               {card.action}
             </Link>
@@ -135,11 +133,9 @@ export function NeedsYouList({
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="min-w-0 truncate font-semibold">{card.title}</p>
-                {card.amount ? (
-                  <p className="font-mono text-sm whitespace-nowrap">{card.amount}</p>
-                ) : null}
+                {card.amount ? <p className="text-base whitespace-nowrap">{card.amount}</p> : null}
               </div>
-              <p className="text-xs text-ink-2">
+              <p className="text-sm text-ink-2">
                 <span>{keepDatesTogether(card.when)}</span>
                 {card.status ? (
                   <>
@@ -151,19 +147,20 @@ export function NeedsYouList({
                   </>
                 ) : null}
               </p>
-              <p className="mt-2 text-sm">{card.text}</p>
+              <p className="mt-2 text-base">{card.text}</p>
               {dismissPath ? (
                 <div className="flex flex-wrap items-center gap-x-2">
                   {action}
-                  <button
+                  <Button
+                    variant="quiet"
                     type="button"
                     onClick={() => dismiss(card.key, dismissPath, card.title)}
                     disabled={busy !== null}
                     aria-label={`${busy === card.key ? 'Dismissing…' : 'Dismiss'}: ${card.title}`}
-                    className="mt-3 min-h-11 rounded-lg px-4 text-sm font-semibold text-carbon"
+                    className="mt-3"
                   >
                     {busy === card.key ? 'Dismissing…' : 'Dismiss'}
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 action
@@ -174,14 +171,15 @@ export function NeedsYouList({
       </ul>
       <Saying said={said} />
       {all === null && count > items.length ? (
-        <button
+        <Button
+          variant="quiet"
           type="button"
           onClick={showAll}
           disabled={opening}
-          className="min-h-11 self-end rounded-lg px-4 text-sm font-semibold text-carbon"
+          className="self-end"
         >
           {opening ? 'Opening…' : `Show all ${count}`}
-        </button>
+        </Button>
       ) : null}
     </section>
   );
