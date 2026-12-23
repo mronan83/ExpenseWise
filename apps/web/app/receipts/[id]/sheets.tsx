@@ -43,7 +43,7 @@ function ReceiptFoot({ imageUrl }: { imageUrl: string }) {
       tabIndex={0}
       role="group"
       aria-label="The receipt, at its total"
-      className="h-28 shrink-0 overflow-y-auto overscroll-contain rounded-xl border border-rule bg-paper"
+      className="h-[clamp(3.5rem,12svh,7rem)] shrink-0 overflow-y-auto overscroll-contain rounded-xl border border-rule bg-paper"
     >
       {/* A short-lived signed link to a private file; next/image can't cache it usefully. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
