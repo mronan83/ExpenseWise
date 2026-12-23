@@ -34,43 +34,48 @@ async function alive(page: Page) {
   return { script, frames };
 }
 
+const BARE = `<!doctype html><title>bare</title><h1>Bare</h1><p>${'word '.repeat(400)}</p>`;
+
 for (let part = 0; part < 30; part++) {
   test(`part ${part}`, async ({ page }) => {
-    test.setTimeout(420_000);
-    if (VARIANT === 'nospring') await page.emulateMedia({ reducedMotion: 'reduce' });
+    test.setTimeout(400_000);
     await page.addInitScript(([k, v]) => localStorage.setItem(k!, v!), [E2E_SESSION_KEY, JSON.stringify(session)]);
-    await page.route('**/api/v1/**', async (route) => {
-      const url = new URL(route.request().url());
-      const response = await route.fetch({ url: `${BENCH_URL}${url.pathname}${url.search}` });
-      await route.fulfill({ response });
-    });
-    await page.route(`${E2E_SUPABASE_URL}/**`, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+    const app = VARIANT === 'home' || VARIANT === 'newbrowser';
+    if (app) {
+      await page.route('**/api/v1/**', async (route) => {
+        const url = new URL(route.request().url());
+        const response = await route.fetch({ url: `${BENCH_URL}${url.pathname}${url.search}` });
+        await route.fulfill({ response });
+      });
+      await page.route(`${E2E_SUPABASE_URL}/**`, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+    }
+    if (VARIANT === 'bareroute') {
+      await page.route('**/bare', (route) => route.fulfill({ contentType: 'text/html', body: BARE }));
+      await page.route('**/data/*', (route) => route.fulfill({ json: { ok: true } }));
+    }
+    // One page of the app's server that holds none of its script.
+    const path = app ? '/' : VARIANT === 'bareroute' ? '/bare' : '/api/v1/health';
     let step = 'start';
-    for (let i = 0; i < 6; i++) {
+    const until = Date.now() + 110_000;
+    let loads = 0;
+    while (Date.now() < until) {
       const go = async () => {
         step = 'load';
-        await page.goto('/', { waitUntil: 'networkidle' });
-        if (CSS[VARIANT]) await page.addStyleTag({ content: CSS[VARIANT] });
-        for (let j = 0; j < 12; j++) {
-          step = 'open';
-          await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Capture' }).click();
-          const sheet = page.getByRole('dialog', { name: 'Bring something in' });
-          await expect(sheet).toBeVisible();
-          step = 'settle';
-          await page.waitForFunction(() => !document.querySelector('[data-moving]'), undefined, { polling: 50 });
-          step = 'close';
-          await sheet.getByRole('button', { name: 'Close' }).click();
-          await expect(sheet).toBeHidden();
-        }
+        await page.goto(path, { waitUntil: 'networkidle' });
+        step = 'script';
+        await page.evaluate(async (fetches) => {
+          if (fetches) await Promise.all([1, 2, 3, 4, 5].map((n) => fetch(`/data/${n}`).then((r) => r.json())));
+          for (let i = 0; i < 10; i++) await new Promise((r) => requestAnimationFrame(r));
+        }, VARIANT === 'bareroute');
       };
-      const fine = await within(go(), 60_000);
-      if (!fine) {
+      if (!(await within(go(), 25_000))) {
         const now = await alive(page);
-        console.log(`STALL ${VARIANT} part ${part} round ${i} at ${step}: script ${now.script}, frames ${now.frames}`);
-        return;
+        console.log(`STALL ${VARIANT} part ${part} load ${loads} at ${step}: script ${now.script}, frames ${now.frames}`);
+        break;
       }
-      console.log(`ROUND ${VARIANT} 12`);
+      loads++;
     }
+    console.log(`LOADS ${VARIANT} ${loads}`);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 }
