@@ -12,10 +12,9 @@ import {
   type NotificationSettings,
 } from '../../../lib/push';
 import { supabase } from '../../../lib/supabase';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { SettingsNav } from '../nav';
 import {
+  BackLink,
   Button,
   buttonClass,
   Card,
@@ -153,13 +152,10 @@ export default function NotificationsPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/notifications" />
         <Title>Notifications</Title>
         <p className="text-sm text-ink-2">
           Hear on your phone when a receipt you emailed is filed, something needs a look, or a

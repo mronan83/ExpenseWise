@@ -17,11 +17,10 @@ import {
   type SavedRoute,
 } from '../../../lib/route-mileage';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
 import { RateSection } from './rate-section';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   cx,
   Field,
@@ -111,13 +110,10 @@ export default function MileageSettingsPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/mileage" />
         <Title>Mileage</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (

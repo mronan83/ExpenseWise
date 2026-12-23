@@ -6,10 +6,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { formatCost, formatSeconds } from '../../../lib/receipts';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   buttonClass,
   Card,
@@ -190,13 +189,10 @@ export default function AiModelsPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/ai-models" />
         <Title>AI models</Title>
         <p className="text-sm text-ink-2">
           One model, the primary, reads every receipt and card statement, and one confident reading

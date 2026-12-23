@@ -55,6 +55,7 @@ import type {
   RouteMileageStore,
 } from './route-mileage.ts';
 import { registerRouteMileageRoutes } from './route-mileage-routes.ts';
+import { registerSettingsRoutes } from './settings-routes.ts';
 import { registerTripRoutes } from './trip-routes.ts';
 import type { TripStore } from './trips.ts';
 import { registerUnfiledEmailRoutes } from './unfiled-email-routes.ts';
@@ -300,6 +301,7 @@ export function createApi(options: ApiOptions) {
   for (const route of BEFORE_THE_CODE) app.use(route.getRoutingPath(), beforeTheCode(route.method));
   const routes = { ...options, workspace, features };
   registerWorkspaceRoutes(app, routes);
+  registerSettingsRoutes(app, routes);
   registerOrganizationRoutes(app, routes);
   registerReceiptRoutes(app, routes);
   registerExpenseRoutes(app, routes);

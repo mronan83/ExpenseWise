@@ -1646,6 +1646,12 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-23',
     change:
+      'Settings opens on a list, at your word of Dec 23 (#128, PR #126, FR-PLT-13, US-UX-15). It takes the place of eleven tabs over every settings screen. Four groups say whose each setting is, and each row how it stands, such as which model reads or an approver who can’t approve now. A person sees only what their role can open; a test holds that to what the API allows, for every role. Sign out moved from two of the screens to the end of the list. No setting itself changed.',
+    by: 'Claude, at your direction',
+  },
+  {
+    date: '2026-12-23',
+    change:
       'CI no longer depends on a public registry’s download limit, at your word of Dec 23 (#129, PR #124). The gates that test against a real Postgres failed before any test ran when Amazon’s registry turned the download away, as Docker’s had. They now use our own copy in GitHub’s registry, refreshed monthly.',
     by: 'Claude, at your direction',
   },
@@ -1658,7 +1664,7 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-23',
     change:
-      'Phase 4, the last of the design overhaul, at your word of Dec 23 (#122, PR #123): every other screen uses the type scale the same way. Section headings had two looks and now have one. Names, amounts and what is read first are 16 px, with 14 px for what goes with them; the 12 px once used in about 170 places is kept for tab labels, dense tables and small print. Amounts are in the brand’s sans everywhere, no longer in the typeface kept for what a receipt prints. Every button is the shared one, 44 points tall. No field’s text is under 16 px, which made an iPhone zoom in on a tap in Settings and on a route’s stops. A check now holds every signed-in screen to this (US-UX-10, US-UX-12). Also, a sheet can no longer be left half open: CI’s iPhone Safari twice stopped drawing frames as the Capture sheet rose, once on a branch without this change, so a sheet now goes straight to its place if that happens (US-UX-08). For you to decide: whether Settings should open on a list rather than under eleven tabs (#128).',
+      'Phase 4, the last of the design overhaul, at your word of Dec 23 (#122, PR #123): every other screen uses the type scale the same way. Section headings had two looks and now have one. Names, amounts and what is read first are 16 px, with 14 px for what goes with them; the 12 px once used in about 170 places is kept for tab labels, dense tables and small print. Amounts are in the brand’s sans everywhere, no longer in the typeface kept for what a receipt prints. Every button is the shared one, 44 points tall. No field’s text is under 16 px, which made an iPhone zoom in on a tap in Settings and on a route’s stops. A check now holds every signed-in screen to this (US-UX-10, US-UX-12). Also, a sheet can no longer be left half open: CI’s iPhone Safari twice stopped drawing frames as the Capture sheet rose, once on a branch without this change, so a sheet now goes straight to its place if that happens (US-UX-08).',
     by: 'Claude, at your direction',
   },
   {

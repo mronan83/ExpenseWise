@@ -5,10 +5,9 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { indented, type Catalog, type Category, type ExpenseType } from '../../../lib/categories';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   Card,
   Field,
@@ -82,13 +81,10 @@ export default function CategoriesPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/categories" />
         <Title>Categories and types</Title>
         <p className="text-sm text-ink-2">
           Every expense gets a category, where finance books it, and a type, what was bought. A

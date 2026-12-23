@@ -15,6 +15,7 @@ import {
   type ReceiptDetail,
 } from '../../../lib/receipts';
 import { showNotice } from '../../notice';
+import { ChevronIcon } from '../../icons';
 import { Button, Card, Sheet, SheetFrame, Title } from '../../ui';
 import { AmountSheet, CategorySheet, DateSheet, TextSheet } from './sheets';
 
@@ -149,20 +150,7 @@ function Row({
         </span>
         {under}
       </span>
-      {onOpen ? (
-        <svg
-          viewBox="0 0 8 14"
-          aria-hidden="true"
-          className="h-3.5 w-2 shrink-0 text-ink-3"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M1 1l6 6-6 6" />
-        </svg>
-      ) : null}
+      {onOpen ? <ChevronIcon /> : null}
     </>
   );
   const row = `flex w-full items-center gap-3 px-4 text-left ${large ? 'min-h-16 py-2' : 'min-h-13 py-1.5'}`;

@@ -8,6 +8,29 @@ import type { Feature } from './model.ts';
 export const FEATURES: readonly Feature[] = [
   // Access and organizations
   {
+    id: 'F-77',
+    title: 'Settings as a list of what each person can open',
+    group: 'Access and organizations',
+    kind: 'product',
+    phase: 'P1',
+    status: 'Verified',
+    delivered: 'PR #126',
+    code: [
+      'packages/domain/src/settings-screens.ts',
+      'packages/api/src/settings-routes.ts',
+      'apps/web/app/settings/page.tsx',
+    ],
+    api: ['GET /v1/settings'],
+    screens: ['/settings'],
+    checks: [
+      'domain/settings-screens',
+      'api/settings.int',
+      'e2e/signed-in › opens every setting from the list, and each comes back to it',
+      'e2e/signed-in › signs out from the end of Settings, and asks to sign in again',
+    ],
+    note: 'Not behind a flag: it takes the place of the tabs over every settings screen, at the product owner’s word of Dec 23, and changes none of the screens themselves.',
+  },
+  {
     id: 'F-01',
     title: 'Sign in with email and password',
     group: 'Access and organizations',

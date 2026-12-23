@@ -16,7 +16,7 @@ export const ACCESS_STORIES: readonly Story[] = [
     soThat: 'only I can reach my receipts and expenses',
     feature: 'F-01',
     requirements: ['FR-PLT-02'],
-    status: 'Partial',
+    status: 'Delivered',
     criteria: [
       {
         id: 'AC1',
@@ -88,11 +88,10 @@ export const ACCESS_STORIES: readonly Story[] = [
       {
         id: 'AC8',
         given: 'I am signed in',
-        when: 'I press Sign out in Settings',
+        when: 'I press Sign out at the end of Settings',
         then: 'I am signed out, and Settings asks me to sign in again',
         decided: { by: 'claude' },
-        checks: [],
-        untested: 66,
+        checks: ['e2e/signed-in › signs out from the end of Settings, and asks to sign in again'],
       },
     ],
     note: 'There is no sign-up screen: accounts are made in the sign-in service’s dashboard and public sign-ups stay off. Sign-in is a password alone unless the organization switches the second factor on and the person adds an authenticator app (F-11, US-ACC-11). It opened AI providers until PR #125, which only an owner or finance admin may use, so a member met a refusal first (#130).',

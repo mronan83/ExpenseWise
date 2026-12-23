@@ -17,10 +17,9 @@ import {
   type Role,
 } from '../../../lib/people';
 import { supabase } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   Card,
   Field,
@@ -214,13 +213,10 @@ export default function PeoplePage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
+        <BackLink href="/settings">Settings</BackLink>
         <RefreshButton />
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/people" />
         <Title>People</Title>
         <p className="text-sm text-ink-2">
           Invite someone with a link and a role. Each person sees and changes their own receipts,

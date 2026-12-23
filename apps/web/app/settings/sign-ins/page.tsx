@@ -6,11 +6,10 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { formText } from '../../../lib/form';
 import { OtherSignInError, supabase, withOtherSignIn } from '../../../lib/supabase';
-import { SettingsNav } from '../nav';
 import { Authenticators } from './authenticators';
-import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
+  BackLink,
   Button,
   Card,
   Field,
@@ -177,11 +176,10 @@ export default function SignInsPage() {
   return (
     <Screen>
       <ScreenHeader>
-        <Link href="/" className="tap">
-          <Wordmark />
-        </Link>
-        <span className="flex items-baseline gap-3">
-          {load.state === 'ready' || load.state === 'error' || load.state === 'held' ? (
+        <BackLink href="/settings">Settings</BackLink>
+        {/* An email held here can open no other screen, the list with Sign out among them. */}
+        {load.state === 'held' ? (
+          <span className="flex items-baseline gap-3">
             <button
               type="button"
               onClick={() => void signOut()}
@@ -189,12 +187,13 @@ export default function SignInsPage() {
             >
               Sign out
             </button>
-          ) : null}
+            <RefreshButton />
+          </span>
+        ) : (
           <RefreshButton />
-        </span>
+        )}
       </ScreenHeader>
       <ScreenMain>
-        <SettingsNav current="/settings/sign-ins" />
         <Title>Sign-ins</Title>
         <p className="text-sm text-ink-2">
           If you sign in with more than one email, such as a personal and a work address, link them
