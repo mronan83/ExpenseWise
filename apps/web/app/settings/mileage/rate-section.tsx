@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { describeRate, type MileageRateChange, type MileageRates } from '../../../lib/mileage';
 import { localToday } from '../../../lib/trips';
-import { Button, Field, selectClass, toneClass } from '../../ui';
+import { Button, Field, SectionTitle, selectClass, toneClass } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -104,12 +104,10 @@ export function RateSection() {
   return (
     <section
       aria-labelledby="rate-title"
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 text-sm"
+      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
     >
-      <h2 id="rate-title" className="text-base font-semibold">
-        Rate a mile
-      </h2>
-      {load.state === 'loading' ? <p className="text-ink-2">Loading…</p> : null}
+      <SectionTitle id="rate-title">Rate a mile</SectionTitle>
+      {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
       {load.state === 'off' ? <p>Mileage is switched off for your organization.</p> : null}
       {load.state === 'error' ? (
         <p role="alert" className="text-warn">
@@ -122,13 +120,13 @@ export function RateSection() {
             <span className="font-semibold">Today:</span>{' '}
             {ready.inForce.rate ? `${describeRate(ready.inForce.rate)}.` : ready.inForce.problem}
           </p>
-          <p className="text-ink-2">
+          <p className="text-sm text-ink-2">
             Drives are paid at the IRS business rate unless your organization sets its own. A change
             applies to drives dated from its day on; each drive keeps the rate it was paid at.
           </p>
           {ready.changes.length > 0 ? (
             <div className="flex flex-col gap-1">
-              <h3 className="text-xs font-semibold text-ink-2 uppercase">Changes</h3>
+              <h3 className="text-sm font-semibold text-ink-2">Changes</h3>
               <ul className="flex flex-col gap-1">
                 {ready.changes.map((c) => (
                   <li key={c.effectiveFrom}>
@@ -142,7 +140,7 @@ export function RateSection() {
           {ready.canChange ? (
             <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-xs font-medium text-ink-2">Pay drives at</legend>
+                <legend className="text-sm font-medium text-ink-2">Pay drives at</legend>
                 <label className="flex min-h-11 items-center gap-2">
                   <input
                     type="radio"
@@ -196,7 +194,7 @@ export function RateSection() {
               </Button>
             </form>
           ) : (
-            <p className="text-ink-2">Only an owner or a finance admin changes it.</p>
+            <p className="text-sm text-ink-2">Only an owner or a finance admin changes it.</p>
           )}
         </>
       ) : null}

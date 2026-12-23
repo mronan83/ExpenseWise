@@ -85,7 +85,7 @@ Phase 1 signs in with email and password plus TOTP, and has no custom email doma
 2. **Authentication → Users → Add user:** create the product owner's account with email and password, and tick **Auto Confirm User** so no confirmation email is needed. TOTP is enrolled in the app after the first sign-in.
 3. **Authentication → URL Configuration:** set Site URL to `https://expensewise-theta.vercel.app`, and add `https://expensewise-*-mronan83s-projects.vercel.app/**` as a redirect URL so preview sign-ins work.
 
-4. **Sign in and add your AI provider keys** ([ADR-0015](../adr/0015-ai-provider-keys-in-app.md)). Open the app, choose **Settings**, and sign in with the account from step 2. Your one-person organization is created on first sign-in. Then:
+4. **Sign in and add your AI provider keys** ([ADR-0015](../adr/0015-ai-provider-keys-in-app.md)). Open the app, choose **Settings**, and sign in with the account from step 2. Your one-person organization is created on first sign-in, and Home opens. Choose **Settings** again, then:
    - Paste each key, Anthropic and, if you use it, OpenAI, and choose **Check and save**.
    - The key is checked with the provider before it is stored. It is stored encrypted, and only its last four characters are ever shown again.
    - **Test** re-checks a stored key; **Remove** deletes it.

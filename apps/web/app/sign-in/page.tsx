@@ -8,15 +8,16 @@ import { codeNeeded } from '../../lib/second-factor';
 import { supabase } from '../../lib/supabase';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
-import { Field, Screen, ScreenHeader, Title } from '../ui';
+import { Button, Field, Screen, ScreenHeader, Title } from '../ui';
 
 /**
- * Where to go after signing in: an invite link that sent the person here (#29). Only a path
- * on this site, so a link can never send someone elsewhere.
+ * Where to go after signing in: the invite link that sent the person here (#29), or else Home,
+ * which everyone may open whatever their role (#130). Only a path on this site, so a link can
+ * never send someone elsewhere.
  */
-function returnTo(search: string): string | undefined {
+function returnTo(search: string): string {
   const next = new URLSearchParams(search).get('next');
-  return next && /^\/invite\/[A-Za-z0-9_-]+$/.test(next) ? next : undefined;
+  return next && /^\/invite\/[A-Za-z0-9_-]+$/.test(next) ? next : '/';
 }
 
 /**
@@ -44,7 +45,7 @@ export default function SignInPage() {
       setError(failure.message);
       return;
     }
-    const next = returnTo(window.location.search) ?? '/settings/ai';
+    const next = returnTo(window.location.search);
     // The code, on its own screen, before anything else (FR-PLT-03).
     const needed = await codeNeeded(true);
     setBusy(false);
@@ -83,13 +84,9 @@ export default function SignInPage() {
                 className="rounded-lg border border-rule bg-sheet px-3 py-2 text-base"
               />
             </Field>
-            <button
-              type="submit"
-              disabled={busy}
-              className="mt-2 rounded-lg bg-carbon px-4 py-2 font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy} className="mt-2">
               {busy ? 'Signing in…' : 'Sign in'}
-            </button>
+            </Button>
             <p role="alert" className="min-h-5 text-sm text-warn">
               {error}
             </p>

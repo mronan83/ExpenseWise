@@ -28,6 +28,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   selectClass,
   Title,
   toneClass,
@@ -204,7 +205,7 @@ export default function PeoplePage() {
           </select>
         </Field>
         {note ? (
-          <span className={`text-xs ${note.warn ? 'text-warn' : 'text-ink-2'}`}>{note.text}</span>
+          <span className={`text-sm ${note.warn ? 'text-warn' : 'text-ink-2'}`}>{note.text}</span>
         ) : null}
       </span>
     );
@@ -228,14 +229,14 @@ export default function PeoplePage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
             to manage people.
           </p>
         ) : null}
-        {load.state === 'unavailable' ? <p className="text-sm">{load.message}</p> : null}
+        {load.state === 'unavailable' ? <p className="text-base">{load.message}</p> : null}
         {load.state === 'error' ? (
           <p role="alert" className="text-sm text-warn">
             {load.message}
@@ -244,9 +245,7 @@ export default function PeoplePage() {
         {load.state === 'ready' ? (
           <>
             <Card variant="roomy" aria-labelledby="people-title">
-              <h2 id="people-title" className="font-semibold">
-                In your organization
-              </h2>
+              <SectionTitle id="people-title">In your organization</SectionTitle>
               {approvalOn && active.some((p) => p.approver) ? (
                 <p className="text-sm text-ink-2">
                   Choose who approves each person&apos;s reports, or leave it on Automatic: the
@@ -258,11 +257,11 @@ export default function PeoplePage() {
                 {active.map((p) => (
                   <ListRow variant="plain" key={p.id}>
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">
+                      <span className="truncate text-base font-semibold">
                         {p.name}
                         {p.you ? ' (you)' : ''}
                       </span>
-                      <span className="truncate text-xs text-ink-2">
+                      <span className="truncate text-sm text-ink-2">
                         {p.email} · joined {shortDate(p.joinedAt)}
                       </span>
                     </span>
@@ -282,36 +281,33 @@ export default function PeoplePage() {
                       </select>
                       {p.you ? null : removing === p.id ? (
                         <>
-                          <button
-                            type="button"
-                            onClick={() => remove(p)}
-                            disabled={busy}
-                            className="min-h-11 rounded-lg bg-carbon px-3 text-sm font-semibold text-carbon-ink disabled:opacity-60"
-                          >
+                          <Button size="sm" type="button" onClick={() => remove(p)} disabled={busy}>
                             Remove {p.name}
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             type="button"
                             onClick={() => setRemoving(null)}
-                            className="min-h-11 rounded-lg border border-rule px-3 text-sm font-semibold"
                           >
                             Keep
-                          </button>
+                          </Button>
                         </>
                       ) : (
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
                           onClick={() => setRemoving(p.id)}
                           disabled={busy}
                           aria-label={`Remove ${p.name}`}
-                          className="min-h-11 rounded-lg border border-rule px-3 text-sm font-semibold disabled:opacity-60"
                         >
                           Remove
-                        </button>
+                        </Button>
                       )}
                     </span>
                     {removing === p.id ? (
-                      <span className="text-xs text-ink-2">
+                      <span className="text-sm text-ink-2">
                         They can no longer sign in here. Their receipts, expenses, trips and history
                         stay.
                       </span>
@@ -325,7 +321,7 @@ export default function PeoplePage() {
                   <h3 className="text-sm font-semibold">Removed</h3>
                   <ul className="flex flex-col gap-1">
                     {gone.map((p) => (
-                      <li key={p.id} className="text-xs text-ink-2">
+                      <li key={p.id} className="text-sm text-ink-2">
                         {p.name} ({p.email}), {roleName(p.role).toLowerCase()}, removed{' '}
                         {shortDate(p.removedAt!)}
                       </li>
@@ -336,9 +332,7 @@ export default function PeoplePage() {
             </Card>
 
             <Card variant="roomy" aria-labelledby="invite-title">
-              <h2 id="invite-title" className="font-semibold">
-                Invite someone
-              </h2>
+              <SectionTitle id="invite-title">Invite someone</SectionTitle>
               <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-ink-2">
                 <li>
                   Sign-ups are off, so first make their account in the Supabase dashboard
@@ -393,17 +387,18 @@ export default function PeoplePage() {
                       readOnly
                       value={link.url}
                       onFocus={(e) => e.currentTarget.select()}
-                      className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-xs"
+                      className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-base"
                     />
                   </Field>
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     type="button"
                     onClick={() => void copy(link.url)}
-                    className="min-h-11 rounded-lg border border-rule px-3 text-sm font-semibold"
                   >
                     Copy the link
-                  </button>
-                  <p className="text-xs text-ink-2">
+                  </Button>
+                  <p className="text-sm text-ink-2">
                     It is shown only now. Whoever signs in and opens it joins as{' '}
                     {roleName(link.role).toLowerCase()}, so send it only to them.
                   </p>
@@ -413,31 +408,31 @@ export default function PeoplePage() {
 
             {load.invites.length > 0 ? (
               <Card variant="roomy" aria-labelledby="links-title">
-                <h2 id="links-title" className="font-semibold">
-                  Links not used yet
-                </h2>
+                <SectionTitle id="links-title">Links not used yet</SectionTitle>
                 <ul className="flex flex-col divide-y divide-rule">
                   {load.invites.map((i) => (
                     <li key={i.id} className="flex items-center justify-between gap-3 py-2">
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-medium">
+                        <span className="truncate text-base font-semibold">
                           {i.label ?? 'A link'} · {roleName(i.role)}
                         </span>
-                        <span className="text-xs text-ink-2">
+                        <span className="text-sm text-ink-2">
                           {i.expired
                             ? `Expired ${shortDate(i.expiresAt)}`
                             : `Works until ${shortDate(i.expiresAt)}`}
                         </span>
                       </span>
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         type="button"
                         onClick={() => revoke(i.id)}
                         disabled={busy}
                         aria-label={`Revoke the link${i.label ? ` ${i.label}` : ''}`}
-                        className="min-h-11 shrink-0 rounded-lg border border-rule px-3 text-sm font-semibold disabled:opacity-60"
+                        className="shrink-0"
                       >
                         Revoke
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>

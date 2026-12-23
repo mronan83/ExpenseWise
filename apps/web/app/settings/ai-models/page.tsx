@@ -11,11 +11,14 @@ import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
   Button,
+  buttonClass,
   Card,
+  cx,
   ListRow,
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   Title,
   toneClass,
 } from '../../ui';
@@ -203,7 +206,7 @@ export default function AiModelsPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -261,9 +264,9 @@ function Models({
   const backups = settings.models.filter((m) => m.reads === 'backup').map((m) => m.model);
   return (
     <Card variant="roomy" aria-labelledby="models-title">
-      <h2 id="models-title" className="font-semibold">
+      <SectionTitle id="models-title">
         {canChange ? 'Choose your models' : 'Your organization’s models'}
-      </h2>
+      </SectionTitle>
       <p className="text-sm text-ink-2">
         {comparison.receipts === 0
           ? 'No receipts read yet, so there is nothing to compare.'
@@ -285,20 +288,20 @@ function Models({
             <ListRow variant="plain" key={model}>
               <div className="flex items-start justify-between gap-3">
                 <span className="flex min-w-0 flex-col gap-1">
-                  <span className="text-sm font-medium">
+                  <span className="text-base font-semibold">
                     {m.label}
                     {draft.primary === model ? (
-                      <span className="ml-2 text-xs font-semibold text-ok">Primary</span>
+                      <span className="ml-2 text-sm font-semibold text-ok">Primary</span>
                     ) : null}
                   </span>
-                  <span className="text-xs text-ink-2">
+                  <span className="text-sm text-ink-2">
                     {PROVIDER[m.provider]} · {m.tier} · ${m.price.input} in, ${m.price.output} out
                     per million tokens
                   </span>
-                  <span className="text-xs font-medium">
+                  <span className="text-sm font-medium">
                     {doing(m, backups.indexOf(model) + 1)}
                   </span>
-                  <span className="text-xs text-ink-2">{record(m)}</span>
+                  <span className="text-sm text-ink-2">{record(m)}</span>
                 </span>
                 {canChange ? (
                   <button
@@ -308,9 +311,7 @@ function Models({
                     aria-label={m.label}
                     onClick={() => onToggle(model)}
                     disabled={busy || !switchable}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-60 ${
-                      enabled ? 'bg-carbon text-carbon-ink' : 'border border-rule'
-                    }`}
+                    className={cx('shrink-0', buttonClass(enabled ? 'primary' : 'secondary', 'sm'))}
                   >
                     {enabled ? 'On' : 'Off'}
                   </button>
@@ -318,7 +319,7 @@ function Models({
               </div>
               {canChange ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <label className="flex min-h-11 items-center gap-2 text-base">
                     <input
                       type="radio"
                       name="primary"
@@ -329,24 +330,26 @@ function Models({
                     />
                     Primary
                   </label>
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     type="button"
                     onClick={() => onMove(model, -1)}
                     disabled={busy || i === 0}
                     aria-label={`Move ${m.label} up`}
-                    className="tap rounded-lg border border-rule px-3 py-1.5 text-sm disabled:opacity-40"
                   >
                     ↑
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     type="button"
                     onClick={() => onMove(model, 1)}
                     disabled={busy || i === draft.models.length - 1}
                     aria-label={`Move ${m.label} down`}
-                    className="tap rounded-lg border border-rule px-3 py-1.5 text-sm disabled:opacity-40"
                   >
                     ↓
-                  </button>
+                  </Button>
                 </div>
               ) : null}
             </ListRow>
@@ -359,18 +362,13 @@ function Models({
             {busy ? 'Saving…' : 'Save'}
           </Button>
           {changed ? (
-            <button
-              type="button"
-              onClick={onUndo}
-              disabled={busy}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-            >
+            <Button variant="secondary" type="button" onClick={onUndo} disabled={busy}>
               Undo changes
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
-      <p className="text-xs text-ink-2">
+      <p className="text-sm text-ink-2">
         {settings.saved && settings.updatedAt
           ? `Last changed ${showDate(settings.updatedAt)}. Every change is in the audit trail.`
           : 'These are the starting choices: nothing has been saved yet.'}

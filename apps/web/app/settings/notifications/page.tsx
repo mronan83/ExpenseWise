@@ -15,7 +15,18 @@ import { supabase } from '../../../lib/supabase';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import { SettingsNav } from '../nav';
-import { Button, Card, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
+import {
+  Button,
+  buttonClass,
+  Card,
+  cx,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  Title,
+  toneClass,
+} from '../../ui';
 
 /** Whether this device gets notifications, or why it can't yet. */
 type Device =
@@ -156,7 +167,7 @@ export default function NotificationsPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -171,9 +182,7 @@ export default function NotificationsPage() {
         {ready ? (
           <>
             <Card variant="roomy" aria-labelledby="device-title">
-              <h2 id="device-title" className="font-semibold">
-                This device
-              </h2>
+              <SectionTitle id="device-title">This device</SectionTitle>
               {device === 'checking' ? <p className="text-sm text-ink-2">Checking…</p> : null}
               {device === 'off' ? (
                 <>
@@ -192,7 +201,7 @@ export default function NotificationsPage() {
               ) : null}
               {device === 'on' ? (
                 <>
-                  <p className="text-sm">It gets your notifications.</p>
+                  <p className="text-base">It gets your notifications.</p>
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" onClick={() => void test()} disabled={busy !== null}>
                       {busy === 'test' ? 'Sending…' : 'Send a test notification'}
@@ -212,7 +221,7 @@ export default function NotificationsPage() {
                 <p className="text-sm text-ink-2">{DEVICE_TEXT[device]}</p>
               ) : null}
               {ready.devices > 0 ? (
-                <p className="text-xs text-ink-2">
+                <p className="text-sm text-ink-2">
                   {ready.devices === 1
                     ? 'One of your devices gets notifications.'
                     : `${ready.devices} of your devices get notifications.`}
@@ -223,13 +232,11 @@ export default function NotificationsPage() {
               aria-labelledby="kinds-title"
               className="flex flex-col rounded-xl border border-rule bg-sheet p-5"
             >
-              <h2 id="kinds-title" className="font-semibold">
-                What to tell you
-              </h2>
+              <SectionTitle id="kinds-title">What to tell you</SectionTitle>
               <ul className="divide-y divide-rule">
                 {ready.kinds.map((k) => (
                   <li key={k.kind} className="flex items-center justify-between gap-3 py-3">
-                    <span className="min-w-0 text-sm">{k.label}</span>
+                    <span className="min-w-0 text-base">{k.label}</span>
                     <button
                       type="button"
                       role="switch"
@@ -237,9 +244,7 @@ export default function NotificationsPage() {
                       aria-label={k.label}
                       onClick={() => void toggle(k)}
                       disabled={busy !== null}
-                      className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-60 ${
-                        k.on ? 'bg-carbon text-carbon-ink' : 'border border-rule'
-                      }`}
+                      className={cx('shrink-0', buttonClass(k.on ? 'primary' : 'secondary', 'sm'))}
                     >
                       {busy === k.kind ? 'Working…' : k.on ? 'On' : 'Off'}
                     </button>

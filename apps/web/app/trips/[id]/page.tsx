@@ -18,6 +18,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   StatusText,
   Title,
 } from '../../ui';
@@ -69,7 +70,7 @@ export default function TripPage() {
         <Title>{trip?.name ?? 'Trip'}</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -107,9 +108,9 @@ function Overview({ trip }: { trip: TripDetail }) {
   return (
     <section
       aria-label="Overview"
-      className="flex flex-col gap-1 rounded-xl border border-rule bg-sheet px-4 py-3 text-sm"
+      className="flex flex-col gap-1 rounded-xl border border-rule bg-sheet px-4 py-3"
     >
-      <p className="text-ink-2">{about.join(' · ')}</p>
+      <p className="text-sm text-ink-2">{about.join(' · ')}</p>
       <p role="status">
         {trip.expenseCount === 0 ? (
           'No expenses yet.'
@@ -168,9 +169,7 @@ function Timeline({ trip }: { trip: TripDetail }) {
   }
   return (
     <section aria-labelledby="timeline-title" className="flex flex-col gap-3">
-      <h2 id="timeline-title" className="text-base font-semibold">
-        Timeline
-      </h2>
+      <SectionTitle id="timeline-title">Timeline</SectionTitle>
       {trip.expenses.length === 0 ? (
         <p className="text-sm text-ink-2">
           Expenses dated {tripDates(trip)} file here on their own. To add one from another day, such
@@ -179,7 +178,7 @@ function Timeline({ trip }: { trip: TripDetail }) {
       ) : (
         [...days].map(([date, expenses]) => (
           <div key={date || 'undated'} className="flex flex-col gap-1">
-            <h3 className="text-xs font-semibold tracking-wide text-ink-2 uppercase">
+            <h3 className="text-sm font-semibold text-ink-2">
               {date ? dayLabel(date) : 'No date yet'}
               {date && (date < trip.startDate || date > trip.endDate) ? ' · outside the trip' : ''}
             </h3>
@@ -191,12 +190,12 @@ function Timeline({ trip }: { trip: TripDetail }) {
                     className="flex items-center justify-between gap-3 px-4 py-3"
                   >
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">
+                      <span className="truncate text-base font-semibold">
                         {e.merchant ?? (e.status === 'processing' ? 'A receipt' : 'Expense')}
                       </span>
                       <Flags expense={e} />
                     </span>
-                    <span className="text-sm tabular-nums">
+                    <span className="text-base tabular-nums">
                       {e.amount ? formatMoney(e.amount) : ''}
                     </span>
                   </Link>
@@ -213,7 +212,7 @@ function Timeline({ trip }: { trip: TripDetail }) {
 function Flags({ expense }: { expense: ExpenseSummary }) {
   const status = statusOf(expense);
   return (
-    <span className="text-xs text-ink-2">
+    <span className="text-sm text-ink-2">
       <StatusText tone={status.tone}>{status.label}</StatusText>
       {expense.matchesReceipt === false ? (
         <span className="text-warn"> · differs from its receipt</span>
@@ -279,13 +278,11 @@ function Manage({ trip, onSaved }: { trip: TripDetail; onSaved: (trip: TripDetai
 
   return (
     <Card variant="compact" aria-labelledby="manage-title">
-      <h2 id="manage-title" className="text-base font-semibold">
-        This trip
-      </h2>
+      <SectionTitle id="manage-title">This trip</SectionTitle>
       {mode === 'editing' ? (
         <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
           <TripFields trip={trip} />
-          <p className="text-xs text-ink-2">
+          <p className="text-sm text-ink-2">
             New dates file expenses again: those dated in the trip join it, and those outside it
             leave, unless someone put them here by hand.
           </p>
@@ -312,14 +309,14 @@ function Manage({ trip, onSaved }: { trip: TripDetail; onSaved: (trip: TripDetai
             them.
           </p>
           <div className="flex flex-wrap gap-3">
-            <button
+            <Button
+              variant="destructive"
               type="button"
               disabled={busy}
               onClick={() => void remove()}
-              className="rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-paper disabled:opacity-60"
             >
               {busy ? 'Deleting…' : 'Delete the trip'}
-            </button>
+            </Button>
             <Button
               variant="secondary"
               type="button"

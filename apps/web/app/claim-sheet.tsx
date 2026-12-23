@@ -152,7 +152,7 @@ export function ClaimSheet({
               ))}
               <li className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 font-semibold">
                 <span>Total</span>
-                <span className="font-mono">{reportTotal(claim.report)}</span>
+                <span>{reportTotal(claim.report)}</span>
                 {aside ? (
                   <span className="w-full text-right text-sm font-normal text-ink-2">{aside}</span>
                 ) : null}
@@ -220,7 +220,7 @@ function ClaimedExpense({ expense: e, onOpen }: { expense: ReviewedExpense; onOp
       >
         {e.merchant ?? 'An expense'}
       </Link>
-      <span className="text-right font-mono text-base whitespace-nowrap">
+      <span className="text-right text-base whitespace-nowrap">
         {e.amount ? <Money value={e.amount} /> : '–'}
       </span>
       <span className="col-span-2 text-sm break-words text-ink-2">

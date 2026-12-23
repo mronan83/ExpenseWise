@@ -1413,6 +1413,7 @@ export const FUNCTIONAL: readonly Requirement[] = [
       'api/auth › returns the identity proven by a valid token',
       'api/auth › distinguishes an expired token',
       'e2e/settings › serves the sign-in page',
+      'e2e/sign-in › signs in with an email and password, and opens Home',
     ],
   },
   {
@@ -2188,7 +2189,7 @@ export const NON_FUNCTIONAL: readonly Requirement[] = [
     id: 'NFR-UX-11',
     text: 'Type in order of importance: IBM Plex in one type scale, each size with its own letter spacing and line height, tighter as text grows, and set to follow the phone’s text size without breaking a screen.',
     enforcedBy:
-      'The type scale in globals.css, five steps each with its own line height and letter spacing, and the iPhone’s own text size as the root (ADR-0055); e2e/shell checks the scale, and e2e/signed-in checks every screen on the iPhone at iOS’s largest text size (R-LARGEST-TEXT)',
+      'The type scale in globals.css, five steps each with its own line height and letter spacing, and the iPhone’s own text size as the root (ADR-0055); e2e/shell checks the scale, and e2e/signed-in checks that every screen uses it the same way, and still fits on the iPhone at iOS’s largest text size (R-LARGEST-TEXT)',
     sources: ['owner 2026-12-16', 'ADR-0049', 'ADR-0055'],
     priority: 'Should',
     phase: 'P1',
@@ -2197,7 +2198,7 @@ export const NON_FUNCTIONAL: readonly Requirement[] = [
       'e2e/shell › sets each step of the type scale with its own line height and letter spacing, tighter as it grows',
       'e2e/signed-in',
     ],
-    note: 'Your answer to Q63: IBM Plex stays rather than Apple’s system font. Built in PR #112 (#118): a screen’s title is 28 px, and on an iPhone everything follows the phone’s text size, 17 px as standard.',
+    note: 'Your answer to Q63: IBM Plex stays rather than Apple’s system font. Built in PR #112 (#118): a screen’s title is 28 px, and on an iPhone everything follows the phone’s text size, 17 px as standard. Since PR #123 (#122) every screen uses its steps the same way, held by a check.',
   },
   {
     id: 'NFR-UX-10',

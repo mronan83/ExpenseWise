@@ -3,15 +3,21 @@ import { cx } from './classes';
 
 /**
  * How each kind of button looks (#117). A link or a file picker that acts as a button takes the
- * same classes from `buttonClass`, so every button changes together.
+ * same classes from `buttonClass`, so every button changes together. Danger starts something
+ * that can't be undone, and destructive is the tap that does it. Quiet is one among others that
+ * matters less, such as Clear beside Search.
  */
 const BUTTON = {
-  primary:
-    'rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink disabled:opacity-60',
-  secondary: 'rounded-lg border border-rule px-4 py-2 text-sm font-semibold disabled:opacity-60',
-  danger:
-    'rounded-lg border border-rule px-4 py-2 text-sm font-semibold text-bad disabled:opacity-60',
+  primary: 'bg-carbon text-carbon-ink',
+  secondary: 'border border-rule',
+  danger: 'border border-rule text-bad',
+  destructive: 'bg-bad text-paper',
+  quiet: 'text-carbon',
 } as const;
+
+/** Every button is 44 points tall, iOS's minimum for a thumb (#122); small is only narrower. */
+const SHAPE =
+  'inline-flex min-h-11 items-center justify-center rounded-lg py-2 text-sm font-semibold disabled:opacity-60';
 
 /**
  * Pressed, a button also gives a little under the finger (#119, US-UX-12), unless the phone
@@ -23,8 +29,7 @@ export type ButtonVariant = keyof typeof BUTTON;
 
 /** A button's classes, for a link or a label that looks like one. Small is narrower. */
 export function buttonClass(variant: ButtonVariant = 'primary', size: 'md' | 'sm' = 'md'): string {
-  const look = size === 'sm' ? BUTTON[variant].replace('px-4', 'px-3') : BUTTON[variant];
-  return `${look} ${PRESS}`;
+  return `${SHAPE} ${size === 'sm' ? 'px-3' : 'px-4'} ${BUTTON[variant]} ${PRESS}`;
 }
 
 type ButtonProps = ComponentPropsWithoutRef<'button'> & {

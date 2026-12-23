@@ -21,6 +21,7 @@ import {
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   Title,
 } from '../ui';
 
@@ -87,7 +88,7 @@ export default function TripsPage() {
         <Title>Trips</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -124,9 +125,7 @@ export default function TripsPage() {
                     aria-labelledby={`trips-${phase}`}
                     className="flex flex-col gap-2"
                   >
-                    <h2 id={`trips-${phase}`} className="text-base font-semibold">
-                      {title}
-                    </h2>
+                    <SectionTitle id={`trips-${phase}`}>{title}</SectionTitle>
                     <Card variant="list" as="ul">
                       {trips.map((t) => (
                         <li key={t.id}>
@@ -150,12 +149,12 @@ function TripRow({ trip }: { trip: TripSummary }) {
   return (
     <Link href={`/trips/${trip.id}`} className="flex items-center justify-between gap-3 px-4 py-3">
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium">{trip.name}</span>
-        <span className="text-xs text-ink-2">
+        <span className="truncate text-base font-semibold">{trip.name}</span>
+        <span className="text-sm text-ink-2">
           {tripDates(trip)}
           {trip.primaryCity ? ` · ${trip.primaryCity}` : ''}
         </span>
-        <span className="text-xs text-ink-2">
+        <span className="text-sm text-ink-2">
           {trip.expenseCount === 0
             ? 'No expenses yet'
             : `${trip.readyCount} of ${trip.expenseCount} ready`}
@@ -167,7 +166,7 @@ function TripRow({ trip }: { trip: TripSummary }) {
           ) : null}
         </span>
       </span>
-      <span className="text-right text-sm tabular-nums">{total}</span>
+      <span className="text-right text-base tabular-nums">{total}</span>
     </Link>
   );
 }
@@ -223,13 +222,9 @@ function SearchTrips({ search, onSearch }: { search: Search; onSearch: (s: Searc
           Search
         </Button>
         {searching ? (
-          <button
-            type="button"
-            onClick={() => onSearch(NO_SEARCH)}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-carbon"
-          >
+          <Button variant="quiet" type="button" onClick={() => onSearch(NO_SEARCH)}>
             Show all trips
-          </button>
+          </Button>
         ) : null}
       </div>
     </form>
@@ -278,9 +273,7 @@ function NewTrip() {
   }
   return (
     <Card variant="compact" aria-labelledby="new-trip-title">
-      <h2 id="new-trip-title" className="text-base font-semibold">
-        New trip
-      </h2>
+      <SectionTitle id="new-trip-title">New trip</SectionTitle>
       <form onSubmit={(e) => void create(e)} className="flex flex-col gap-3">
         <TripFields />
         <div className="flex flex-wrap gap-3">

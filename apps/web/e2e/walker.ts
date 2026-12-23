@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { BENCH_URL, E2E_SESSION_KEY, E2E_SUPABASE_URL, type MainPathWalker } from './bench/config';
+import { still } from './layout';
 
 /** The file in an upload: supabase-js sends it as one part of a form, after its own headers. */
 function fileIn(body: Buffer): Buffer {
@@ -98,7 +99,7 @@ export async function captureReceipt(page: Page) {
     .getByRole('button', { name: 'Capture' })
     .click();
   const sheet = page.getByRole('dialog', { name: 'Bring something in' });
-  await page.waitForFunction(() => !document.querySelector('[data-moving]'));
+  await still(page);
   const [camera] = await Promise.all([
     page.waitForEvent('filechooser'),
     sheet.getByText('Take a photo of a receipt').click(),
@@ -114,7 +115,7 @@ export async function onScreen(
   within = page.locator('main'),
 ) {
   // The sheet it came from has gone, as a person would wait to see.
-  await page.waitForFunction(() => !document.querySelector('[data-moving]'));
+  await still(page);
   for (const text of texts) {
     const shown = within.getByText(text).first();
     await expect(shown, `${text} is on the screen`).toBeInViewport({ ratio: 0.99 });

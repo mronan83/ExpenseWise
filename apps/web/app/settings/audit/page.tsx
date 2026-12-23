@@ -21,7 +21,19 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { Button, Card, ListRow, Screen, ScreenHeader, ScreenMain, Title } from '../../ui';
+import {
+  Button,
+  Card,
+  cx,
+  Field,
+  inputClass,
+  ListRow,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  Title,
+} from '../../ui';
 
 /** One record to show the history of, or none for the whole trail. */
 type Target = { entityType: string; entityId: string };
@@ -154,7 +166,7 @@ export default function AuditTrailPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -171,9 +183,9 @@ export default function AuditTrailPage() {
             <ChainCheck check={load.check} onCheck={() => void refresh(record)} />
             <FilterByRecord record={record} onShow={show} />
             <section aria-labelledby="events-title" className="flex flex-col gap-3">
-              <h2 id="events-title" className="font-semibold [overflow-wrap:anywhere]">
+              <SectionTitle id="events-title" className="[overflow-wrap:anywhere]">
                 {narrowed ? `History of ${targetLabel(record)}` : 'Every change'}
-              </h2>
+              </SectionTitle>
               {load.events.length === 0 ? (
                 <p className="text-sm text-ink-2">
                   {narrowed ? 'Nothing has changed here.' : 'Nothing has changed yet.'}
@@ -234,7 +246,7 @@ function ChainCheck({ check, onCheck }: { check: AuditVerification; onCheck: () 
           Chain intact: {plural(check.checked, 'event')} checked
         </p>
       )}
-      <p className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-ink-2">
+      <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-ink-2">
         <span>Checked {when(check.checkedAt)}</span>
         <button type="button" onClick={onCheck} className="tap font-semibold text-carbon">
           Check again
@@ -250,9 +262,7 @@ function FilterByRecord({ record, onShow }: { record: Target; onShow: (r: Target
     const form = new FormData(event.currentTarget);
     onShow({ entityType: formText(form, 'entityType'), entityId: formText(form, 'entityId') });
   };
-  const field =
-    'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
-  const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2';
+  const field = cx('w-full min-w-0', inputClass);
   return (
     <form
       role="search"
@@ -262,7 +272,7 @@ function FilterByRecord({ record, onShow }: { record: Target; onShow: (r: Target
       className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4"
     >
       <div className="flex flex-col gap-3">
-        <label className={label}>
+        <Field>
           Record
           <select name="entityType" defaultValue={record.entityType} className={field}>
             <option value="">Any</option>
@@ -272,8 +282,8 @@ function FilterByRecord({ record, onShow }: { record: Target; onShow: (r: Target
               </option>
             ))}
           </select>
-        </label>
-        <label className={label}>
+        </Field>
+        <Field>
           Its id
           <input
             name="entityId"
@@ -282,20 +292,16 @@ function FilterByRecord({ record, onShow }: { record: Target; onShow: (r: Target
             maxLength={200}
             className={field}
           />
-        </label>
+        </Field>
       </div>
       <div className="flex flex-wrap gap-3">
         <Button variant="secondary" type="submit">
           Show
         </Button>
         {record.entityType || record.entityId ? (
-          <button
-            type="button"
-            onClick={() => onShow(EVERYTHING)}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-carbon"
-          >
+          <Button variant="quiet" type="button" onClick={() => onShow(EVERYTHING)}>
             Show every change
-          </button>
+          </Button>
         ) : null}
       </div>
     </form>
@@ -307,15 +313,15 @@ function EventRow({ event, onTarget }: { event: AuditEvent; onTarget: (r: Target
   return (
     <ListRow variant="inset">
       <p className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
+        <span className="min-w-0 text-base font-semibold [overflow-wrap:anywhere]">
           {actionLabel(event)}
         </span>
         <span className="shrink-0 font-mono text-xs text-ink-2">#{event.sequence}</span>
       </p>
-      <p className="text-xs text-ink-2 [overflow-wrap:anywhere]">
+      <p className="text-sm text-ink-2 [overflow-wrap:anywhere]">
         {when(event.occurredAt)} · {actorLabel(event.actor)}
       </p>
-      <p className="text-xs">
+      <p className="text-base">
         <button
           type="button"
           onClick={() => onTarget({ entityType: event.entityType, entityId: event.entityId })}

@@ -19,7 +19,18 @@ import {
 import { supabase } from '../../lib/supabase';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
-import { ActionLink, Card, Screen, ScreenHeader, ScreenMain, StatusText, Title } from '../ui';
+import {
+  ActionLink,
+  buttonClass,
+  Card,
+  cx,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  StatusText,
+  Title,
+} from '../ui';
 
 type Load =
   | { state: 'loading' }
@@ -106,7 +117,7 @@ export default function ReceiptsPage() {
         <Title>Receipts</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -122,9 +133,7 @@ export default function ReceiptsPage() {
         {list ? (
           <>
             <Card variant="roomy" aria-labelledby="capture-title">
-              <h2 id="capture-title" className="font-semibold">
-                Add a receipt
-              </h2>
+              <SectionTitle id="capture-title">Add a receipt</SectionTitle>
               <p className="text-sm text-ink-2">
                 {isOn('receipts.model-settings')
                   ? 'Your primary AI model reads each receipt, and a back-up only when it can’t (Settings › AI models). Reading one costs a cent or two on its key.'
@@ -132,7 +141,11 @@ export default function ReceiptsPage() {
               </p>
               <div className="flex flex-wrap gap-2">
                 <label
-                  className={`cursor-pointer rounded-lg bg-carbon px-4 py-2 text-sm font-semibold text-carbon-ink ${progress ? 'pointer-events-none opacity-60' : ''}`}
+                  className={cx(
+                    'cursor-pointer',
+                    buttonClass('primary'),
+                    progress && 'pointer-events-none opacity-60',
+                  )}
                 >
                   Take a photo
                   <input
@@ -145,7 +158,11 @@ export default function ReceiptsPage() {
                   />
                 </label>
                 <label
-                  className={`cursor-pointer rounded-lg border border-rule px-4 py-2 text-sm font-semibold ${progress ? 'pointer-events-none opacity-60' : ''}`}
+                  className={cx(
+                    'cursor-pointer',
+                    buttonClass('secondary'),
+                    progress && 'pointer-events-none opacity-60',
+                  )}
                 >
                   Upload a file
                   <input
@@ -181,9 +198,7 @@ export default function ReceiptsPage() {
             ) : null}
 
             <section aria-labelledby="recent-title" className="flex flex-col gap-2">
-              <h2 id="recent-title" className="font-semibold">
-                Recent
-              </h2>
+              <SectionTitle id="recent-title">Recent</SectionTitle>
               {list.receipts.length === 0 ? (
                 <p className="text-sm text-ink-2">No receipts yet.</p>
               ) : (
@@ -195,17 +210,17 @@ export default function ReceiptsPage() {
                         className="flex items-center justify-between gap-3 px-4 py-3"
                       >
                         <span className="flex min-w-0 flex-col">
-                          <span className="truncate text-sm font-medium">
+                          <span className="truncate text-base font-semibold">
                             {r.merchant ?? (r.status === 'processing' ? 'Reading…' : 'Receipt')}
                           </span>
-                          <span className="text-xs text-ink-2">
+                          <span className="text-sm text-ink-2">
                             {showDate(r.date ?? r.createdAt)} ·{' '}
                             <StatusText tone={RECEIPT_STATUS[r.status].tone}>
                               {RECEIPT_STATUS[r.status].label}
                             </StatusText>
                           </span>
                         </span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums">
+                        <span className="shrink-0 text-base tabular-nums">
                           {r.total ? formatMoney(r.total) : ''}
                         </span>
                       </Link>
@@ -225,9 +240,7 @@ function Comparison({ list, captureTime }: { list: ReceiptList; captureTime?: Ca
   const { comparison } = list;
   return (
     <Card variant="roomy" aria-labelledby="comparison-title">
-      <h2 id="comparison-title" className="font-semibold">
-        How the models compare
-      </h2>
+      <SectionTitle id="comparison-title">How the models compare</SectionTitle>
       <p className="text-sm text-ink-2">
         {comparison.compared === 0
           ? 'No receipt has been read by both models yet.'
@@ -236,7 +249,7 @@ function Comparison({ list, captureTime }: { list: ReceiptList; captureTime?: Ca
       <table className="w-full text-sm">
         <caption className="sr-only">Results per model over the receipts shown</caption>
         <thead>
-          <tr className="text-left text-xs text-ink-2">
+          <tr className="text-left text-sm text-ink-2">
             <th scope="col" className="pb-1 font-medium">
               Model
             </th>
@@ -257,7 +270,7 @@ function Comparison({ list, captureTime }: { list: ReceiptList; captureTime?: Ca
               <th scope="row" className="py-1.5 text-left font-medium">
                 {m.label}
                 {m.role === 'fallback' ? (
-                  <span className="ml-1 text-xs font-normal text-ink-2">fallback</span>
+                  <span className="ml-1 text-sm font-normal text-ink-2">fallback</span>
                 ) : null}
               </th>
               <td className="py-1.5 text-right tabular-nums">

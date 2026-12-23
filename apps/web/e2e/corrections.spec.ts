@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { layoutProblems } from './layout';
+import { layoutProblems, withBarsInPlace } from './layout';
 import { signInWalker } from './walker';
 
 /*
@@ -13,9 +13,11 @@ async function holds(page: Page) {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     expect(await layoutProblems(page)).toEqual([]);
-    const axe = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
+    const axe = await withBarsInPlace(page, () =>
+      new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze(),
+    );
     expect(axe.violations.map((v) => v.id)).toEqual([]);
   }
   await page.emulateMedia({ colorScheme: 'light' });

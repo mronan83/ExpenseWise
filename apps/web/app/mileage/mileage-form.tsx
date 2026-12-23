@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../lib/api';
 import { describeRate, PURPOSE_MAX, type Mileage, type MileageQuote } from '../../lib/mileage';
-import { Button, FieldRow, Money } from '../ui';
+import { Button, cx, Field, FieldRow, inputClass, Money } from '../ui';
 
 export type MileageDraft = Pick<Mileage, 'date' | 'destination' | 'purpose' | 'miles'>;
 
@@ -80,9 +80,7 @@ export function MileageForm({
     }
   }
 
-  const field =
-    'w-full min-w-0 rounded-lg border border-rule bg-paper px-3 py-2 text-base text-ink';
-  const label = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-2';
+  const field = cx('w-full min-w-0', inputClass);
   const set = (key: keyof MileageDraft) => (value: string) => {
     setDraft({ ...draft, [key]: value });
     if (key === 'date' || key === 'miles') setQuote({ state: 'none' });
@@ -92,7 +90,7 @@ export function MileageForm({
   return (
     <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
       <FieldRow>
-        <label className={label}>
+        <Field>
           Date
           <input
             name="date"
@@ -102,8 +100,8 @@ export function MileageForm({
             onChange={(e) => set('date')(e.target.value)}
             className={field}
           />
-        </label>
-        <label className={label}>
+        </Field>
+        <Field>
           Miles
           <input
             name="miles"
@@ -116,9 +114,9 @@ export function MileageForm({
             onChange={(e) => set('miles')(e.target.value)}
             className={field}
           />
-        </label>
+        </Field>
       </FieldRow>
-      <label className={label}>
+      <Field>
         Destination
         <input
           name="destination"
@@ -130,8 +128,8 @@ export function MileageForm({
           onChange={(e) => set('destination')(e.target.value)}
           className={field}
         />
-      </label>
-      <label className={label}>
+      </Field>
+      <Field>
         Business purpose
         <textarea
           name="purpose"
@@ -143,8 +141,8 @@ export function MileageForm({
           onChange={(e) => set('purpose')(e.target.value)}
           className={field}
         />
-      </label>
-      <p role="status" aria-live="polite" className="text-sm">
+      </Field>
+      <p role="status" aria-live="polite" className="text-base">
         {!filled ? (
           <span className="text-ink-2">Enter the date and miles to see what the drive pays.</span>
         ) : quote.state === 'ready' ? (

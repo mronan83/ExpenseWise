@@ -10,7 +10,17 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { Card, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
+import {
+  buttonClass,
+  Card,
+  cx,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  Title,
+  toneClass,
+} from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -102,7 +112,7 @@ export default function FeaturesPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -116,9 +126,9 @@ export default function FeaturesPage() {
         ) : null}
         {load.state === 'ready' ? (
           <Card variant="roomy" aria-labelledby="features-title">
-            <h2 id="features-title" className="font-semibold">
+            <SectionTitle id="features-title">
               {load.canSwitch ? 'Switch features on or off' : 'Features in your organization'}
-            </h2>
+            </SectionTitle>
             {load.canSwitch ? null : (
               <p className="text-sm text-ink-2">
                 Only your organization&apos;s owner can switch them.
@@ -128,14 +138,14 @@ export default function FeaturesPage() {
               {load.features.map((f) => (
                 <li key={f.key} className="flex items-start justify-between gap-3 py-3">
                   <span className="flex min-w-0 flex-col gap-1">
-                    <span className="text-sm font-medium">{f.name}</span>
-                    <span className="text-xs text-ink-2">{f.description}</span>
-                    <span className="text-xs font-medium">{stateText(f)}</span>
+                    <span className="text-base font-semibold">{f.name}</span>
+                    <span className="text-sm text-ink-2">{f.description}</span>
+                    <span className="text-sm font-medium">{stateText(f)}</span>
                     {f.key === SECOND_FACTOR_FLAG &&
                     load.canSwitch &&
                     !f.enabled &&
                     f.source !== 'override' ? (
-                      <span className="text-xs text-ink-2">
+                      <span className="text-sm text-ink-2">
                         Switching it on needs your own code first, so no one is locked out: add an
                         authenticator app in{' '}
                         <Link
@@ -156,9 +166,10 @@ export default function FeaturesPage() {
                       aria-label={f.name}
                       onClick={() => void toggle(f)}
                       disabled={busy !== null}
-                      className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-60 ${
-                        f.enabled ? 'bg-carbon text-carbon-ink' : 'border border-rule'
-                      }`}
+                      className={cx(
+                        'shrink-0',
+                        buttonClass(f.enabled ? 'primary' : 'secondary', 'sm'),
+                      )}
                     >
                       {busy === f.key ? 'Working…' : f.enabled ? 'On' : 'Off'}
                     </button>
