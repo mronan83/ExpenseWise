@@ -3538,7 +3538,7 @@
             "properties": {
               "editable": {
                 "type": "boolean",
-                "description": "Whether it can be edited now: while it needs review or is Ready."
+                "description": "Whether it can be edited now: while it needs review or is Ready, unless it is a reversal."
               },
               "editedAt": {
                 "type": [
@@ -3848,6 +3848,9 @@
               },
               "refund": {
                 "$ref": "#/components/schemas/ExpenseRefund"
+              },
+              "correction": {
+                "$ref": "#/components/schemas/ExpenseCorrection"
               },
               "claim": {
                 "type": "object",
@@ -4576,6 +4579,58 @@
           "status"
         ],
         "description": "For a refund, an expense below zero: the purchase it is paired with, or null while it waits to be paired and counts in no claim (FR-EXP-21)."
+      },
+      "ExpenseCorrection": {
+        "type": "object",
+        "properties": {
+          "reverses": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundLink"
+              },
+              {
+                "description": "For a reversal, below zero: the approved expense it cancels to the cent."
+              }
+            ]
+          },
+          "replaces": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundLink"
+              },
+              {
+                "description": "For a new version: the approved expense it replaces."
+              }
+            ]
+          },
+          "reversal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundLink"
+              },
+              {
+                "description": "For an approved expense that was corrected: its reversal."
+              }
+            ]
+          },
+          "replacement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundLink"
+              },
+              {
+                "description": "For an approved expense that was corrected: its new version."
+              }
+            ]
+          }
+        },
+        "required": [
+          "reverses",
+          "replaces",
+          "reversal",
+          "replacement"
+        ],
+        "description": "Only on an approved expense that was corrected, its reversal or its new version (FR-EXP-03)."
       },
       "ReceiptCheck": {
         "type": "object",
@@ -13333,6 +13388,103 @@
           },
           "422": {
             "description": "A value is not valid; field names which.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sign-in or the database is not configured on this server.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mileage/{expenseId}/correction": {
+      "post": {
+        "tags": [
+          "Mileage"
+        ],
+        "summary": "Correct an approved drive",
+        "description": "FR-EXP-03, ADR-0056. What was approved never changes. Two expenses join the caller’s open report: a reversal, which cancels the drive to the cent, and a new version of it, Ready for the caller to change as any drive and submit. The report claims the difference.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "expenseId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "It was corrected already: the new version it has.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MileageEntry"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The new version, on the caller’s open report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MileageEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in required.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller has no organization yet: call POST /v1/me/organization first.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such drive of the caller’s, or mileage is switched off for this organization (feature_off).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It isn’t approved yet (not_approved): it is changed as it is.",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -3,11 +3,13 @@ import { quoteMileage, type MileageProblem } from '@expensewise/domain';
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { requireIdentity, type AuthVariables, type TokenVerifier } from './auth.ts';
 import { featureGate, type FeatureGate } from './features.ts';
+import type { CorrectionStore } from './corrections.ts';
 import type { MileageStore } from './mileage.ts';
 import type { MileageRateStore } from './mileage-rates.ts';
 import { mileageEntry, mileageQuote } from './mileage-views.ts';
 import { ProblemError } from './problem.ts';
 import {
+  correctMileageRoute,
   editMileageRoute,
   getMileageRoute,
   logMileageRoute,
@@ -19,6 +21,8 @@ export interface MileageRouteOptions {
   readonly verifyToken?: TokenVerifier;
   readonly workspace?: WorkspaceStore;
   readonly mileage?: MileageStore;
+  /** Corrections of approved drives (FR-EXP-03). */
+  readonly corrections?: CorrectionStore;
   /** The organization's rate a mile, to quote a drive at (Q28). Without it, the IRS rate. */
   readonly mileageRates?: MileageRateStore;
   /** Which features are on. Built from `workspace` and the overrides when not given. */
@@ -37,7 +41,13 @@ export function registerMileageRoutes(
   const auth = requireIdentity(options.verifyToken);
   const features = options.features ?? featureGate(options);
   // The quote first: its path would otherwise read as a drive's id.
-  const routes = [quoteMileageRoute, logMileageRoute, getMileageRoute, editMileageRoute];
+  const routes = [
+    quoteMileageRoute,
+    logMileageRoute,
+    getMileageRoute,
+    editMileageRoute,
+    correctMileageRoute,
+  ];
   for (const path of new Set(routes.map((r) => r.getRoutingPath()))) app.use(path, auth);
 
   const stores = () => {
@@ -128,7 +138,7 @@ export function registerMileageRoutes(
     if (result.status === 'not_editable') {
       throw new ProblemError(409, 'not-editable', 'This drive can’t be changed now', {
         code: 'locked',
-        detail: 'It is submitted or approved. An approved drive is corrected by a reversal.',
+        detail: 'It is submitted or approved. Correct an approved drive with a new version.',
       });
     }
     if (result.status === 'route') {
@@ -138,5 +148,35 @@ export function registerMileageRoutes(
       });
     }
     return c.json(await shown(who, expenseId), 200);
+  });
+
+  app.openapi(correctMileageRoute, async (c) => {
+    const caller = c.var.identity;
+    const who = await member(caller.userId);
+    const { expenseId } = c.req.valid('param');
+    if (!options.corrections) {
+      throw new ProblemError(
+        503,
+        'database-not-configured',
+        'The database is not configured on this server',
+        { code: 'database_not_configured' },
+      );
+    }
+    const result = await options.corrections.correctDrive(
+      who.orgId,
+      who.memberId,
+      expenseId,
+      caller.userId,
+      options.now?.() ?? new Date(),
+    );
+    if (result.status === 'missing') throw notFound();
+    if (result.status === 'not_approved') {
+      throw new ProblemError(409, 'not-approved', 'Only an approved drive is corrected this way', {
+        code: 'not_approved',
+        detail: 'Change it as it is, or once its report comes back to you.',
+      });
+    }
+    // Asked twice, as by a double tap: the answer is the new version it has already.
+    return c.json(await shown(who, result.expenseId), result.status === 'already' ? 200 : 201);
   });
 }

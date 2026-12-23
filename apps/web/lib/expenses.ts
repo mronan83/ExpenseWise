@@ -98,6 +98,16 @@ export interface ExpenseDetail extends ExpenseSummary {
    * purchase with refunds: those refunds (FR-EXP-21). Missing on any other expense.
    */
   refund?: { of: RefundLink | null; refunds: RefundLink[] };
+  /**
+   * An approved expense that was corrected, its reversal or its new version (FR-EXP-03):
+   * what it cancels or replaces, or what corrected it. Missing on any other expense.
+   */
+  correction?: {
+    reverses: RefundLink | null;
+    replaces: RefundLink | null;
+    reversal: RefundLink | null;
+    replacement: RefundLink | null;
+  };
 }
 
 /** A refund's purchase, or one of a purchase's refunds (FR-EXP-21). */

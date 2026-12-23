@@ -36,6 +36,7 @@ import { CONVERSION_FLAG, getReimbursementCurrency, requestConversions } from '.
 import { listReportExpenses, type ReportExpenseRecord } from './expenses.ts';
 import { organizationTimeZone } from './organizations.ts';
 import { outdatedDrivesDue, repriceOutdatedDrives } from './mileage.ts';
+import { correctOutdatedDrives, followCorrections } from './corrections.ts';
 import type { ReportAmount } from './report-amounts.ts';
 import { followPurchases } from './refunds.ts';
 import { reopenChangedReports, reportsOfExpenses } from './report-touch.ts';
@@ -434,13 +435,11 @@ async function moveItems(
       payload: { [tripIds.has(id) ? 'tripId' : 'expenseId']: id, to, reason },
     });
   }
-  // A refund paired with a local expense that moved goes with it (FR-EXP-21).
-  await followPurchases(
-    tx,
-    orgId,
-    ids.filter((id) => !tripIds.has(id)),
-    actor,
-  );
+  // A refund paired with a local expense that moved goes with it (FR-EXP-21), and so does the
+  // reversal beside a new version (FR-EXP-03).
+  const locals = ids.filter((id) => !tripIds.has(id));
+  await followPurchases(tx, orgId, locals, actor);
+  await followCorrections(tx, orgId, locals, to, actor);
 }
 
 /** Whether a report has been through approval (#24): then it is kept, as its history. */
@@ -654,7 +653,9 @@ export type MoveToReportResult =
   /** The report it is on, or the one chosen, is closed or submitted: reopen it first. */
   | { readonly status: 'not_open' }
   | { readonly status: 'no_such_report' }
-  | { readonly status: 'other_member' };
+  | { readonly status: 'other_member' }
+  /** A reversal goes with the new version of what it cancels (FR-EXP-03). */
+  | { readonly status: 'reversal' };
 
 /**
  * A person moves a trip, or a local expense, to another open report or a new one (FR-EXP-05).
@@ -690,11 +691,13 @@ export async function moveToReport(
         date: expenses.transactionDate,
         amountMinor: expenses.amountMinor,
         refundOfId: expenses.refundOfId,
+        reversalOfId: expenses.reversalOfId,
       })
       .from(expenses)
       .where(eq(expenses.id, item.expenseId))
       .for('update');
     if (!expense) return { status: 'missing' };
+    if (expense.reversalOfId) return { status: 'reversal' };
     if (isRefund(expense) && expense.refundOfId === null) return { status: 'refund' };
     if (expense.tripId !== null || expense.date === null) return { status: 'not_local' };
     if (expense.status !== 'needs_review' && expense.status !== 'ready') {
@@ -741,7 +744,10 @@ export async function moveToReport(
     payload: { ...item, from, to, reason: 'person' },
   });
   // A refund paired with a local expense that moved goes with it (FR-EXP-21).
-  if ('expenseId' in item) await followPurchases(tx, orgId, [item.expenseId], actor);
+  if ('expenseId' in item) {
+    await followPurchases(tx, orgId, [item.expenseId], actor);
+    await followCorrections(tx, orgId, [item.expenseId], to, actor);
+  }
   let dropped: string | null = null;
   if (from) {
     const left = await getReport(tx, from);
@@ -782,12 +788,14 @@ export async function justifyExpense(
       status: expenses.status,
       source: expenses.source,
       justification: expenses.justification,
+      reversalOfId: expenses.reversalOfId,
     })
     .from(expenses)
     .where(eq(expenses.id, expenseId))
     .for('update');
   if (!expense) return { status: 'missing' };
   if (expense.tripId !== null) return { status: 'not_local' };
+  if (expense.reversalOfId) return { status: 'not_editable' };
   if (expense.status !== 'needs_review' && expense.status !== 'ready') {
     return { status: 'not_editable' };
   }
@@ -841,13 +849,15 @@ export interface ReportScheduleResult {
   readonly orgId: string;
   /** Drives priced again at an IRS rate added late (GAP-65). */
   readonly repriced: number;
+  /** Approved drives corrected for the same (Q66): each reversed, with a new version. */
+  readonly corrected: number;
   readonly joined: { trips: number; expenses: number; opened: number };
   readonly closed: { closed: number; moved: number; dropped: number };
 }
 
 /**
  * The hourly work for one organization, in one transaction as the app: drives at an outdated
- * IRS rate are priced again, what is due joins reports, then day 28 closes them. Safe to
+ * IRS rate are priced again, or corrected once approved, what is due joins reports, then day 28 closes them. Safe to
  * repeat: nothing is priced again or joins twice, and a closed report stays closed.
  */
 export function runReportSchedule(
@@ -859,6 +869,7 @@ export function runReportSchedule(
     const result = {
       orgId,
       repriced: await repriceOutdatedDrives(tx, orgId, now),
+      corrected: await correctOutdatedDrives(tx, orgId, now),
       joined: await joinDueItems(tx, orgId, now),
       closed: await closeDueReports(tx, orgId, now),
     };

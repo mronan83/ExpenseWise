@@ -492,7 +492,7 @@ export function registerReceiptRoutes(
           code: 'locked',
           detail:
             'A submitted or approved expense is locked. Correcting an approved one is a ' +
-            'reversal, which isn’t built yet.',
+            'reversal, which isn’t built yet for an expense from a receipt.',
         });
       case 'invalid':
         throw unprocessable('invalid_value', 'A value is not valid', {

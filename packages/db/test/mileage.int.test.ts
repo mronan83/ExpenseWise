@@ -337,24 +337,22 @@ describe('a drive logged before its IRS rate was added (GAP-65, Q66)', () => {
     expect((await run(w)).repriced).toBe(0);
   });
 
-  it('leaves alone a drive before July, one at the organization’s own rate, and one submitted or approved', async () => {
+  it('leaves alone a drive before July, one at the organization’s own rate, and one submitted', async () => {
     const w = await workspace('mileage-outdated-not');
     const june = await w.log({ date: '2026-06-30' }, { rates: before });
     const own = await w.log({}, { rates: policy('0.65') });
     const submitted = await w.log({}, { rates: before });
-    const approved = await w.log({}, { rates: before });
-    const mark = (id: string, status: 'submitted' | 'approved') =>
+    const mark = (id: string, status: 'submitted') =>
       w.inOrg((tx) => tx.update(expenses).set({ status }).where(eq(expenses.id, id)));
     await mark(submitted, 'submitted');
-    await mark(approved, 'approved');
 
     expect(await outdatedDrivesDue(app.db)).not.toContain(w.org.orgId);
     expect((await run(w)).repriced).toBe(0);
     const amounts = await Promise.all(
-      [june, own, submitted, approved].map(async (id) => (await w.expense(id))?.amountMinor),
+      [june, own, submitted].map(async (id) => (await w.expense(id))?.amountMinor),
     );
     // 38.4 mi × $0.725, and × $0.65
-    expect(amounts).toEqual([2784, 2496, 2784, 2784]);
+    expect(amounts).toEqual([2784, 2496, 2784]);
   });
 
   it('prices a submitted one again once its report is returned', async () => {

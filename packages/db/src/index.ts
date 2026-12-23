@@ -19,6 +19,7 @@ export * from './let-in.ts';
 export * from './members.ts';
 export * from './organizations.ts';
 export * from './mileage.ts';
+export * from './corrections.ts';
 export * from './mileage-rates.ts';
 export * from './mileage-routes.ts';
 export * from './role-passwords.ts';

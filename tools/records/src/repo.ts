@@ -8,7 +8,8 @@ export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (path: string) => readFileSync(join(REPO_ROOT, path), 'utf8');
 export const exists = (path: string) => existsSync(join(REPO_ROOT, path));
 
-const SKIP = new Set(['node_modules', '.next', '.turbo', 'coverage', 'dist', '.git']);
+// .data holds local databases, and the contract check's working copy, which goes as it finishes.
+const SKIP = new Set(['node_modules', '.next', '.turbo', '.data', 'coverage', 'dist', '.git']);
 
 function walk(dir: string, keep: (path: string) => boolean): string[] {
   const root = join(REPO_ROOT, dir);

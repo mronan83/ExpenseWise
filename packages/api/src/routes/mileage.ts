@@ -118,3 +118,23 @@ export const editMileageRoute = createRoute({
     422: problem('A value is not valid; field names which.'),
   },
 });
+
+export const correctMileageRoute = createRoute({
+  method: 'post',
+  path: '/v1/mileage/{expenseId}/correction',
+  tags: ['Mileage'],
+  summary: 'Correct an approved drive',
+  description:
+    'FR-EXP-03, ADR-0056. What was approved never changes. Two expenses join the caller’s open ' +
+    'report: a reversal, which cancels the drive to the cent, and a new version of it, Ready for ' +
+    'the caller to change as any drive and submit. The report claims the difference.',
+  ...secured,
+  request: { params: expenseParam },
+  responses: {
+    200: entry('It was corrected already: the new version it has.'),
+    201: entry('The new version, on the caller’s open report.'),
+    ...common,
+    404: problem(`No such drive of the caller’s, or ${OFF.toLowerCase()}.`),
+    409: problem('It isn’t approved yet (not_approved): it is changed as it is.'),
+  },
+});

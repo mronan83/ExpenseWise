@@ -95,13 +95,13 @@ export const GAPS: readonly Gap[] = [
   },
   {
     id: 'GAP-34',
-    title: 'An approved expense can’t be corrected.',
+    title: 'An approved expense from a receipt can’t be corrected.',
     affects: ['FR-EXP-03', 'F-18'],
     severity: 'Medium',
     evidence:
-      'Found building approval (#24) in PR #60. An approved expense is locked, in the app and in the database, as FR-EXP-03 asks, but nothing makes the reversal and new version that correct one; the expense keeps a version and a reversal link that nothing writes yet.',
-    fix: 'Reverse an approved expense with a copy that cancels it, pointing at it, and file a new version for its member to correct and submit, each in the audit trail (#87).',
-    backlog: 87,
+      'Found building approval (#24) in PR #60. An approved expense is locked, in the app and in the database, as FR-EXP-03 asks, but nothing made the reversal and new version that correct one. Since #87 an approved drive can be corrected (ADR-0056); one from a receipt still can’t.',
+    fix: 'Correct one the way a drive is, with a reversal and a new version on the open report, once it is settled which receipt proves the new version (#126).',
+    backlog: 126,
   },
   {
     id: 'GAP-35',
@@ -341,8 +341,12 @@ export const GAPS: readonly Gap[] = [
     severity: 'Medium',
     evidence:
       'Found looking for the 2027 rate (#76). The IRS raised 2026’s business rate to 76 cents for drives on or after Jul 1 (Announcement 2026-11), and the app’s table held 72.5 cents for the whole year, with nothing to notice the change. A drive falls 3.5 cents a mile short: $3.50 in 100 miles. Drives at an organization’s own rate are right.',
-    fix: 'PR #115 pays drives logged or corrected from then on at 76 cents. Those already logged are put right as you chose on Dec 22 (Q66): those not yet submitted are priced again on the hour after PR #116 is released (#125), and a submitted one if its report is returned; approved ones wait for corrections (#87).',
+    fix: 'PR #115 pays drives logged or corrected from then on at 76 cents. Those already logged are put right as you chose on Dec 22 (Q66): those not yet submitted are priced again on the hour after PR #116 is released (#125), and a submitted one if its report is returned; approved ones are corrected with a reversal and a new version (#87).',
     backlog: 87,
+    closed: {
+      date: '2026-12-22',
+      note: 'Every drive at the old rate is put right on the first hour after PR #117 is released: priced again if it isn’t submitted, corrected if it is approved, and once decided if it is submitted.',
+    },
   },
   {
     id: 'GAP-64',
@@ -1631,6 +1635,12 @@ export const QUESTIONS: readonly Question[] = [
 
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
+  {
+    date: '2026-12-22',
+    change:
+      'An approved drive can be corrected, part C of your answer to Q66 (#87, PR #117, ADR-0056). What was approved never changes. Correct this drive, on its page, puts two entries on your open report: a reversal that cancels it to the cent, and a new version for you to change, so the report claims the difference (US-MILE-16). Drives approved at the old IRS rate are corrected on the hour without asking, and you still submit the result. That closes GAP-65. An approved expense from a receipt still can’t be corrected: GAP-34 is narrowed to it, and it is now #126.',
+    by: 'Claude, at your direction',
+  },
   {
     date: '2026-12-22',
     change:

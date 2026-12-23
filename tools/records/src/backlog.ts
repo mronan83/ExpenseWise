@@ -996,6 +996,19 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 126,
+    title: 'Correct an approved expense from a receipt',
+    type: 'Gap',
+    detail:
+      'GAP-34: since #87 an approved drive is corrected with a reversal and a new version (ADR-0056), and one from a receipt still can’t be. The two entries are the same. What is left to settle is its proof: the new version needs the receipt the approved one keeps, and a receipt proves one expense today. Splits, lines left out and card charges have to come across too.',
+    priority: 'P3',
+    effort: 'M',
+    severity: 'Medium',
+    blocker: { kind: 'none' },
+    source: 'Claude, building #87',
+    affects: ['GAP-34', 'FR-EXP-03', 'F-18'],
+  },
+  {
     num: 125,
     title: 'Drives logged at the old IRS rate since July, paid at the right one',
     type: 'Gap',
@@ -1131,13 +1144,14 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'Correct an approved expense with a reversal and a new version',
     type: 'Gap',
     detail:
-      'GAP-34, found building #24. An approved expense is locked, in the app and in the database, but nothing makes the reversal and new version that correct one (FR-EXP-03): reverse it with a copy that cancels it, pointing at it, and file a new version for its member to correct and submit, each in the audit trail. Until then an approved mistake stays as approved. First needed for the drives paid at the old IRS rate since July (GAP-65), as you chose in Q66.',
+      'GAP-34, found building #24. An approved expense is locked, in the app and in the database, but nothing makes the reversal and new version that correct one (FR-EXP-03): reverse it with a copy that cancels it, pointing at it, and file a new version for its member to correct and submit, each in the audit trail. Built for drives, first needed for the drives paid at the old IRS rate since July (GAP-65), as you chose in Q66; expenses from a receipt are #126.',
     priority: 'P1',
     effort: 'M',
     severity: 'Medium',
     blocker: { kind: 'none' },
     source: 'GAP-34',
-    affects: ['GAP-34', 'FR-EXP-03', 'F-18'],
+    affects: ['GAP-65', 'FR-EXP-03', 'F-13', 'F-18'],
+    done: { date: '2026-12-22', in: 'PR #117' },
   },
   {
     num: 27,
@@ -1194,7 +1208,7 @@ export const BACKLOG: readonly BacklogItem[] = [
     priority: 'P3',
     effort: 'M',
     severity: 'Medium',
-    blocker: { kind: 'items', items: [87], then: 'the rest of increment 4' },
+    blocker: { kind: 'items', items: [126], then: 'the rest of increment 4' },
     source: 'Roadmap increment 4',
     affects: ['NFR-SEC-14'],
   },
@@ -1804,7 +1818,7 @@ export const SEQUENCING: readonly string[] = [
   '#96, in PR #66, reads each purchase on a receipt as its own group of lines (your answer to Q49), so a seat upgrade bought later on your own card can be left out with its own taxes and fees. Switch on Several purchases on one receipt, with itemized lines, then Read again each fare that holds one.',
   'Your batch of Oct 5 is built in PR #60: approval (#24) with the second factor (#8), a submitted claim keeping its names (#70), emails that filed nothing (#59), journeys and stays in the export (#83), business miles on Home (#73) and proof that no tools reach a model (#38), each behind its switch and off until you switch it on.',
   'With #85, #88 and #90 in PR #60, a session that skipped the code gets nothing for someone with an authenticator, and once a person has one, only an email they let in signs in; their other emails still forward receipts (Q44). #91, letting in first only the email a person first signed in with (your answer to Q45), is next; until then, set up your authenticator soon after release.',
-  'Approval in a team needs the second factor switched on too. #87 corrects an approved expense; #89 shows what awaits reimbursement on Home.',
+  'Approval in a team needs the second factor switched on too. #126 corrects an approved expense from a receipt; #89 shows what awaits reimbursement on Home.',
   '#48 needs you, not code: it keeps a leaked key from erasing the backups.',
   '#11–#15 are small, independent and each closes a gap; take them between features.',
 ];

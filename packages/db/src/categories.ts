@@ -485,12 +485,15 @@ export async function classifyExpense(
       typeId: expenses.typeId,
       companyPaid: expenses.companyPaid,
       pinned: expenses.companyPaidPinned,
+      reversalOfId: expenses.reversalOfId,
     })
     .from(expenses)
     .where(eq(expenses.id, expenseId))
     .for('update');
   if (!expense) return { status: 'missing' };
-  if (!isTripMovable(expense.status)) return { status: 'not_editable', current: expense.status };
+  // A reversal keeps the category of what it cancels, so the two net to nothing in it.
+  if (expense.reversalOfId || !isTripMovable(expense.status))
+    return { status: 'not_editable', current: expense.status };
   // What it already has stays, even once retired.
   if (expense.categoryId === choice.categoryId && expense.typeId === choice.typeId) {
     return { status: 'unchanged' };

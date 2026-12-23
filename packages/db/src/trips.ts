@@ -157,6 +157,7 @@ interface Fileable {
   readonly filedOn: string | null;
   /** A refund, below zero: it goes with its purchase, never by its own date (FR-EXP-21). */
   readonly refund: boolean;
+  readonly correction: boolean;
 }
 
 /**
@@ -174,6 +175,7 @@ const fileableColumns = {
   status: expenses.status,
   filedOn,
   refund: sql<boolean>`coalesce(${expenses.amountMinor} < 0, false)`,
+  correction: sql<boolean>`(${expenses.reversalOfId} is not null or ${expenses.replacesId} is not null)`,
 };
 
 /**
@@ -223,7 +225,13 @@ async function fileByDate(
 ): Promise<number> {
   const movedIds: string[] = [];
   for (const expense of candidates) {
-    if (expense.refund || expense.tripPinned || !isTripMovable(expense.status)) continue;
+    if (
+      expense.refund ||
+      expense.correction ||
+      expense.tripPinned ||
+      !isTripMovable(expense.status)
+    )
+      continue;
     const tripId = tripFor(expense.filedOn, windows)?.id ?? null;
     if (tripId === expense.tripId) continue;
     // The reports it leaves and joins change: a closed one reopens (ADR-0029).
@@ -513,7 +521,9 @@ export type SetExpenseTripResult =
   /** The trip is on a report submitted or later, which takes no more expenses (#24). */
   | { readonly status: 'trip_submitted' }
   /** A refund goes with the purchase it refunds, or nowhere until paired (FR-EXP-21). */
-  | { readonly status: 'refund' };
+  | { readonly status: 'refund' }
+  /** A correction is claimed on a report of its own, beside its reversal (FR-EXP-03). */
+  | { readonly status: 'correction' };
 
 /**
  * A person puts an expense on a trip, or on none, and filing by date leaves it there from then
@@ -534,6 +544,7 @@ export async function setExpenseTrip(
     .for('update');
   if (!expense) return { status: 'missing' };
   if (!isTripMovable(expense.status)) return { status: 'not_movable', current: expense.status };
+  if (expense.correction) return { status: 'correction' };
   if (expense.refund) return { status: 'refund' };
 
   let tripId: string | null;

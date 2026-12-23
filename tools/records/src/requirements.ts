@@ -744,11 +744,14 @@ export const FUNCTIONAL: readonly Requirement[] = [
     features: ['F-26', 'F-18'],
     checks: [
       'domain/lifecycle/expense › allows edits only before submission and locks approved records',
+      'db/corrections.int',
+      'api/corrections.int',
+      'e2e/corrections',
       'db/approval.int › locks an approved expense: an edit, a reason or a move to another trip is refused, by the database too',
       'api/approval.int › shows the approver what is routed to them, and asks for the second factor to approve it',
     ],
     shortfalls: ['GAP-34'],
-    note: 'Since PR #60 expenses are approved with their report (#24), and an approved one is locked: the app refuses every change, and the database refuses any but settling it, the system’s included. The correction itself, a reversal and a new version, is GAP-34 (#87).',
+    note: 'Since PR #60 expenses are approved with their report (#24), and an approved one is locked: the app refuses every change, and the database refuses any but settling it, the system’s included. Since PR #117 an approved drive is corrected with a reversal and a new version on its member’s open report (#87, ADR-0056); an approved expense from a receipt can’t be yet (GAP-34, #126).',
   },
   {
     id: 'FR-EXP-04',

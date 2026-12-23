@@ -894,7 +894,10 @@ const StaySchema = z
 
 const TravelFieldSchema = z.enum(TRAVEL_FIELDS);
 
-/** An expense a refund is paired with, or a refund paired with a purchase (FR-EXP-21). */
+/**
+ * An expense a refund is paired with, or a refund paired with a purchase (FR-EXP-21); or one of
+ * the three a correction holds (FR-EXP-03).
+ */
 const RefundLinkSchema = z
   .object({
     id: z.string().uuid(),
@@ -918,10 +921,32 @@ export const ExpenseRefundSchema = z
   })
   .openapi('ExpenseRefund');
 
+export const ExpenseCorrectionSchema = z
+  .object({
+    reverses: RefundLinkSchema.nullable().openapi({
+      description: 'For a reversal, below zero: the approved expense it cancels to the cent.',
+    }),
+    replaces: RefundLinkSchema.nullable().openapi({
+      description: 'For a new version: the approved expense it replaces.',
+    }),
+    reversal: RefundLinkSchema.nullable().openapi({
+      description: 'For an approved expense that was corrected: its reversal.',
+    }),
+    replacement: RefundLinkSchema.nullable().openapi({
+      description: 'For an approved expense that was corrected: its new version.',
+    }),
+  })
+  .openapi('ExpenseCorrection', {
+    description:
+      'An approved expense never changes: it is corrected by a reversal and a new version, on ' +
+      'its member’s open report (FR-EXP-03, ADR-0056).',
+  });
+
 export const ExpenseDetailSchema = ExpenseSummarySchema.extend({
-  editable: z
-    .boolean()
-    .openapi({ description: 'Whether it can be edited now: while it needs review or is Ready.' }),
+  editable: z.boolean().openapi({
+    description:
+      'Whether it can be edited now: while it needs review or is Ready, unless it is a reversal.',
+  }),
   editedAt: z
     .string()
     .datetime()
@@ -995,6 +1020,10 @@ export const ExpenseDetailSchema = ExpenseSummarySchema.extend({
     description:
       'For a refund, what it is paired with; for a purchase, the refunds paired with it. Only ' +
       'on a refund, or a purchase with one (FR-EXP-21).',
+  }),
+  correction: ExpenseCorrectionSchema.optional().openapi({
+    description:
+      'Only on an approved expense that was corrected, its reversal or its new version (FR-EXP-03).',
   }),
   // Only while approval is switched on (FR-EXP-10, FR-GOV-13).
   claim: z

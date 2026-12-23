@@ -48,6 +48,7 @@ import { HistoryLink } from '../../history-link';
 import { MileageForm } from '../../mileage/mileage-form';
 import { RouteDriveDetails } from '../../mileage/route-drive';
 import { ItemizedLines, SplitParts } from './itemized';
+import { Correction } from './correction';
 import { Refund } from './refund';
 import { WhoPaid } from './who-paid';
 import { RefreshButton } from '../../refresh';
@@ -104,7 +105,9 @@ export default function ExpensePage() {
   const expense = load.state === 'ready' ? load.expense : null;
   const featureOn = useFeatures();
   // A drive is changed as mileage, which shows its purpose too (ADR-0038).
-  const mileageShown = expense?.source === 'mileage' && featureOn(MILEAGE_FLAG);
+  // A reversal cancels a drive and is none itself (FR-EXP-03).
+  const reversal = Boolean(expense?.correction?.reverses);
+  const mileageShown = expense?.source === 'mileage' && !reversal && featureOn(MILEAGE_FLAG);
   /** Money given back, below zero (FR-EXP-21). */
   const refund = (expense?.amount?.amountMinor ?? 0) < 0;
 
@@ -150,13 +153,15 @@ export default function ExpensePage() {
                 onSaved={(next) => setLoad({ state: 'ready', expense: next })}
               />
             )}
+            {/* An approved drive's correction, its reversal or its new version (FR-EXP-03). */}
+            {mileageShown || reversal ? <Correction expense={expense} /> : null}
             {/* A refund and its purchase, or a purchase's refunds (FR-EXP-21). */}
             <Refund
               expense={expense}
               onSaved={(next) => setLoad({ state: 'ready', expense: next })}
             />
             {/* Sent only while approval is switched on for the organization (FR-EXP-10). */}
-            {expense.claim && featureOn(APPROVAL_FLAG) ? (
+            {expense.claim && !reversal && featureOn(APPROVAL_FLAG) ? (
               <ClaimLess
                 key={`claim-${expense.updatedAt}`}
                 expense={expense}
@@ -173,7 +178,7 @@ export default function ExpensePage() {
               />
             )}
             {/* Sent only while categories are switched on for the organization. */}
-            {expense.category ? (
+            {expense.category && !reversal ? (
               <CategoryChoice
                 key={`category-${expense.updatedAt}`}
                 expense={expense}
@@ -201,8 +206,9 @@ export default function ExpensePage() {
                 onSaved={(next) => setLoad({ state: 'ready', expense: next })}
               />
             ) : null}
-            {/* A refund goes with its purchase, not on a trip of its own. */}
-            {refund ? null : (
+            {/* A refund goes with its purchase, and a correction with its reversal, not on a trip
+                of its own. */}
+            {refund || expense.correction?.replaces ? null : (
               <TripChoice
                 expense={expense}
                 onSaved={(next) => setLoad({ state: 'ready', expense: next })}
@@ -232,7 +238,10 @@ function Verdict({ expense }: { expense: ExpenseDetail }) {
   const proof = expense.proof;
   let text: string;
   let label = status.label;
-  if (expense.source === 'mileage' && expense.status === 'processing') {
+  if (expense.correction?.reverses && expense.editable === false && expense.status === 'ready') {
+    label = 'Reversal';
+    text = 'It cancels an approved drive, and is claimed beside its new version.';
+  } else if (expense.source === 'mileage' && expense.status === 'processing') {
     // A drive by its route, being measured (ADR-0039).
     label = 'Measuring…';
     text = 'Its route is being measured. This takes a few seconds.';

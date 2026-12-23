@@ -20,6 +20,7 @@ import {
   dbCardStore,
   dbCategoryStore,
   dbCompanyPaidStore,
+  dbCorrectionStore,
   dbRefundStore,
   dbExpenseStore,
   dbReceiptStore,
@@ -391,6 +392,7 @@ const app = createHttpApp({
   cards: dbCardStore(db),
   companyPaid: dbCompanyPaidStore(db),
   refunds: dbRefundStore(db),
+  corrections: dbCorrectionStore(db),
   modelSettings: dbModelSettingsStore(db),
   reimbursement: dbReimbursementStore(db),
   emails: dbUnfiledEmailStore(db),
@@ -1360,6 +1362,28 @@ async function mainPathWalker(kind: 'clean' | 'corrected'): Promise<MainPathWalk
   return { user };
 }
 
+/**
+ * A person alone in their organization whose one drive is on a report they approved themselves,
+ * to correct it (US-MILE-16). Mileage and approval are on.
+ */
+async function approvedDriver(): Promise<MainPathWalker> {
+  const user = `jo-driver-${++walkers}`;
+  const as = <T>(method: string, path: string, body?: unknown) =>
+    callAs<T>(user, method, path, body);
+  await as('POST', '/v1/me/organization');
+  for (const key of ORG_FEATURE_KEYS) {
+    await as('PUT', `/v1/settings/features/${key}`, { enabled: true });
+  }
+  const made = await as<{ id: string }>('POST', '/v1/mileage', {
+    date: day(-9),
+    destination: 'Acme HQ',
+    purpose: 'Client visit at Acme',
+    miles: '100',
+  });
+  await as('POST', `/v1/reports/${await submitted(user, made.id)}/approve`);
+  return { user };
+}
+
 const server = createServer((req, res) => {
   void (async () => {
     const url = req.url ?? '/';
@@ -1372,6 +1396,11 @@ const server = createServer((req, res) => {
       const kind = url.endsWith('/corrected') ? 'corrected' : 'clean';
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(await mainPathWalker(kind)));
+      return;
+    }
+    if (url === '/__bench/approved-drive' && req.method === 'POST') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(await approvedDriver()));
       return;
     }
     // Where the app's uploads land, in place of the storage bucket.

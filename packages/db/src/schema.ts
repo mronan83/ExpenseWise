@@ -592,8 +592,18 @@ export const expenses = pgTable(
      * filing by date (Q46, ADR-0045), until it is handed back to the policy.
      */
     companyPaidPinned: boolean('company_paid_pinned').notNull().default(false),
-    /** Corrections to approved expenses are a reversal plus a new version. */
+    /**
+     * An approved expense never changes: it is corrected by a reversal and a new version, both
+     * its member's (FR-EXP-03, ADR-0056). This one's version: 1, or one more than the version
+     * it replaces.
+     */
     version: integer('version').notNull().default(1),
+    /** On a new version: the approved expense it replaces. */
+    replacesId: uuid('replaces_id'),
+    /**
+     * On a reversal: the approved expense it cancels, for the same amount below zero. It never
+     * changes but to go with its new version from report to report, and to be claimed.
+     */
     reversalOfId: uuid('reversal_of_id'),
     /**
      * The purchase this refund gives money back on (FR-EXP-21, ADR-0054): one of its member's
@@ -651,9 +661,22 @@ export const expenses = pgTable(
     ),
     foreignKey({
       name: 'expenses_reversal_fk',
-      columns: [t.orgId, t.reversalOfId],
-      foreignColumns: [t.orgId, t.id],
+      columns: [t.orgId, t.memberId, t.reversalOfId],
+      foreignColumns: [t.orgId, t.memberId, t.id],
     }),
+    foreignKey({
+      name: 'expenses_replaces_fk',
+      columns: [t.orgId, t.memberId, t.replacesId],
+      foreignColumns: [t.orgId, t.memberId, t.id],
+    }),
+    // An expense is reversed once and replaced once: its new version is corrected in turn.
+    unique('expenses_reversal_of_key').on(t.orgId, t.reversalOfId),
+    unique('expenses_replaces_key').on(t.orgId, t.replacesId),
+    check(
+      'expenses_reversal_below_zero',
+      sql`${t.reversalOfId} IS NULL OR (${t.amountMinor} < 0 AND ${t.reversalOfId} <> ${t.id} AND ${t.refundOfId} IS NULL AND ${t.replacesId} IS NULL)`,
+    ),
+    check('expenses_version_replaces', sql`(${t.version} = 1) = (${t.replacesId} IS NULL)`),
     foreignKey({
       name: 'expenses_refund_of_fk',
       columns: [t.orgId, t.memberId, t.refundOfId],
@@ -668,7 +691,7 @@ export const expenses = pgTable(
     // report, and never Ready. One submitted before refunds were held is left as it went in.
     check(
       'expenses_refund_unpaired_held',
-      sql`${t.amountMinor} IS NULL OR ${t.amountMinor} >= 0 OR ${t.refundOfId} IS NOT NULL OR ${t.status} IN ('submitted', 'approved', 'settled') OR (${t.status} <> 'ready' AND ${t.tripId} IS NULL AND ${t.reportId} IS NULL)`,
+      sql`${t.amountMinor} IS NULL OR ${t.amountMinor} >= 0 OR ${t.refundOfId} IS NOT NULL OR ${t.reversalOfId} IS NOT NULL OR ${t.status} IN ('submitted', 'approved', 'settled') OR (${t.status} <> 'ready' AND ${t.tripId} IS NULL AND ${t.reportId} IS NULL)`,
     ),
     check('expenses_currency_iso', sql`${t.currency} IS NULL OR ${isoCurrency(t.currency)}`),
     // A drive is paid at miles × its rate to the person who drove: never by the company (#95).

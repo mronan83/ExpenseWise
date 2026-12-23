@@ -133,6 +133,8 @@ export async function homeSnapshot(
         // A route drive claims its miles once measured; until then its log holds none.
         or(isNull(mileageRoutes.status), ne(mileageRoutes.status, 'measuring')),
         gt(mileageLogs.distance, '0'),
+        // A drive corrected after approval counts once, by its new version (FR-EXP-03).
+        sql`not exists (select 1 from ${expenses} r where r.org_id = ${expenses.orgId} and r.reversal_of_id = ${expenses.id})`,
       ),
     )
     .orderBy(expenses.transactionDate, expenses.id);
