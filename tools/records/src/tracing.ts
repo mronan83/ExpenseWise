@@ -1646,6 +1646,12 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-23',
     change:
+      'CI no longer depends on a public registry’s download limit, at your word of Dec 23 (#129, PR #124). The gates that test against a real Postgres failed before any test ran when Amazon’s registry turned the download away, as Docker’s had. They now use our own copy in GitHub’s registry, refreshed monthly.',
+    by: 'Claude, at your direction',
+  },
+  {
+    date: '2026-12-23',
+    change:
       'The main path rebuilt, at your “Go” of Dec 23 on the prototype (#120, #121, PR #118). From capture to a submitted claim, a receipt read well takes 5 taps, from 9, and one whose total was misread takes 7, from 12, and 5 keys, from 11 (R-TAPS-CLEAN, R-TAPS-CORRECTED). The receipt page asks “Is this right?” under the photo, with the total, date, category and merchant each opening a sheet to correct it; one Looks right covers them all and goes Home. Check and submit, on Home and on the report, shows the whole claim on a sheet and submits it with one more tap (US-UX-11). Your rule of Dec 22 is checked at both: nothing is confirmed or submitted before its amount, date and category are on screen. Different from the prototype: after filing, the notice offers Change, not Undo, since a confirmation is never erased. A report’s buttons no longer move as it loads (GAP-64, #124). GAP-63 is closed. Swiping rows in Needs you wasn’t in the prototype, so it is its own item (#127, US-UX-14).',
     by: 'Claude, at your direction',
   },

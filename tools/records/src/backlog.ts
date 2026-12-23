@@ -994,6 +994,20 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 129,
+    title: 'CI tests against our own copy of the Postgres image',
+    type: 'Ops',
+    detail:
+      'G3 and G5 start a Postgres container, downloaded without an account from a public registry. Docker Hub limited those downloads on Dec 16 (#111) and Amazon’s mirror has since, failing the gate before any test ran. A monthly workflow now copies the image into GitHub’s registry, and CI signs in to it with its own token.',
+    priority: 'P3',
+    effort: 'S',
+    severity: 'Low',
+    blocker: { kind: 'none' },
+    source: 'Product owner Dec 23, from Claude’s proposal',
+    affects: ['NFR-DEL-01'],
+    done: { date: '2026-12-23', in: 'PR #124' },
+  },
+  {
     num: 127,
     title: 'Needs you rows handled with a swipe',
     type: 'Feature',

@@ -895,6 +895,8 @@ export const SETTINGS: readonly Setting[] = [
 export const WORKFLOWS: Readonly<Record<string, string>> = {
   'ci.yml':
     'The quality gates on every pull request and push to main: static checks, unit and property tests with coverage, integration and contract against a real Postgres, security, then build and end-to-end, signed out and, against the real API on its own database, signed in, with layout and accessibility checks. Each job stops at a time limit of about five times its longest run, G5 at 45 minutes; a newer push replaces a run still going. Its run on main decides the release (ADR-0048).',
+  'ci-postgres.yml':
+    'On the 4th of each month and on demand, copies Docker’s official Postgres 16 image into GitHub’s registry, once it has started, for the gates that test against a real Postgres. Public registries limit downloads from shared runners, which failed those gates before any test ran. If a copy fails, the last one stays in use.',
   'codeql.yml':
     'Static analysis for security on every pull request, push and week, each scan stopping at 15 minutes; a newer push to a pull request replaces its scan still running.',
   'release.yml':
