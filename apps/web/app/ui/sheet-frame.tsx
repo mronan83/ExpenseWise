@@ -8,12 +8,15 @@ export function SheetFrame({
   id,
   title,
   onClose,
+  reading = false,
   children,
 }: {
   /** The heading's id, given to the Sheet as `labelledBy`. */
   id: string;
   title: string;
   onClose: () => void;
+  /** Nothing in it takes focus, such as a picture: the sheet does, so a keyboard scrolls it. */
+  reading?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -33,7 +36,10 @@ export function SheetFrame({
           Close
         </button>
       </div>
-      <div className="flex flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div
+        {...(reading ? { tabIndex: 0, role: 'group', 'aria-labelledby': id } : {})}
+        className="flex flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
         {children}
       </div>
     </div>

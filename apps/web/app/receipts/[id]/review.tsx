@@ -569,7 +569,7 @@ export function ReceiptReview({
         </div>
       ) : null}
       <Sheet open={editing !== null} onClose={close} labelledBy={sheetTitle}>
-        <SheetFrame id={sheetTitle} title={sheetName} onClose={close}>
+        <SheetFrame id={sheetTitle} title={sheetName} onClose={close} reading={editing === 'photo'}>
           {sheet}
           {error && editing !== null ? (
             <p role="alert" className="text-sm text-warn">

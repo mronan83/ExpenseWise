@@ -69,6 +69,8 @@ export function ClaimSheet({
   // Closed but not submitted: what is behind reads itself again once the sheet has gone, so it
   // can't take the sheet, and what it says, away with it.
   const behind = useRef(false);
+  // Closed from here, so another tap submits it rather than closing it again, however soon.
+  const closed = useRef(false);
 
   const read = useCallback(async (): Promise<Claim> => {
     const [report, approval] = await Promise.all([
@@ -85,6 +87,7 @@ export function ClaimSheet({
       .then((found) => {
         if (!live) return;
         setClaim(found);
+        closed.current = false;
         setError(null);
       })
       .catch((e: unknown) => live && setError(describeError(e)));
@@ -103,11 +106,10 @@ export function ClaimSheet({
     if (!claim) return;
     setBusy(true);
     setError(null);
-    let closed = false;
     try {
-      if (claim.report.status === 'open') {
+      if (claim.report.status === 'open' && !closed.current) {
         await api(`/v1/reports/${reportId}/close`, { method: 'POST' });
-        closed = true;
+        closed.current = true;
         behind.current = true;
       }
       const now = await read();
@@ -128,12 +130,6 @@ export function ClaimSheet({
       leave();
     } catch (e) {
       setError(describeError(e));
-      if (closed) {
-        // Closed but not submitted: the next tap submits it, without closing it again.
-        void read()
-          .then(setClaim)
-          .catch(() => undefined);
-      }
     } finally {
       setBusy(false);
     }

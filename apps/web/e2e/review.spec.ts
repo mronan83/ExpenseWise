@@ -126,6 +126,18 @@ test('keeps the claim open, saying why, when it can’t be submitted, and submit
   await signInWalker(page, 'main-path/clean');
   await captureReceipt(page);
   let refused = false;
+  let closes = 0;
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().endsWith('/close')) closes += 1;
+  });
+  // The report is read slowly, so the next tap comes before it is read again.
+  await page.route(
+    (url) => /\/v1\/reports\/[^/]+$/.test(url.pathname),
+    async (route) => {
+      if (refused) await new Promise((done) => setTimeout(done, 700));
+      await route.fallback();
+    },
+  );
   await page.route(
     (url) => url.pathname.endsWith('/submit'),
     async (route) => {
@@ -144,6 +156,7 @@ test('keeps the claim open, saying why, when it can’t be submitted, and submit
   await expect(sheet.getByText('$436.60')).toBeVisible();
   await sheet.getByRole('button', { name: 'Submit the claim' }).click();
   await expect(page.getByRole('status').filter({ hasText: /^Submitted: / })).toBeVisible();
+  expect(closes, 'the report is closed once').toBe(1);
 });
 
 test('keeps a report’s buttons where they first appear while the rest of it loads', async ({
