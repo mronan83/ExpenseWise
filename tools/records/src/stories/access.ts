@@ -16,7 +16,7 @@ export const ACCESS_STORIES: readonly Story[] = [
     soThat: 'only I can reach my receipts and expenses',
     feature: 'F-01',
     requirements: ['FR-PLT-02'],
-    status: 'Partial',
+    status: 'Delivered',
     criteria: [
       {
         id: 'AC1',
@@ -37,17 +37,15 @@ export const ACCESS_STORIES: readonly Story[] = [
         when: 'I enter my email and password on the Sign in page and press Sign in',
         then: 'I am signed in',
         decided: { by: 'blueprint', source: 'D-15' },
-        checks: [],
-        untested: 66,
+        checks: ['e2e/sign-in › signs in with an email and password, and opens Home'],
       },
       {
         id: 'AC3',
         given: 'I have just signed in',
         when: 'the Sign in page finishes',
-        then: 'it takes me to AI providers in Settings',
-        decided: { by: 'claude' },
-        checks: [],
-        untested: 66,
+        then: 'it takes me to Home, or back to the invite link that sent me here',
+        decided: { by: 'owner', source: 'owner 2026-12-23' },
+        checks: ['e2e/sign-in › signs in with an email and password, and opens Home'],
       },
       {
         id: 'AC4',
@@ -55,8 +53,9 @@ export const ACCESS_STORIES: readonly Story[] = [
         when: 'I press Sign in',
         then: 'the page says why signing in failed, and I stay signed out',
         decided: { by: 'claude' },
-        checks: [],
-        untested: 66,
+        checks: [
+          'e2e/sign-in › says why a wrong password failed, and leaves the person signed out',
+        ],
       },
       {
         id: 'AC5',
@@ -95,7 +94,7 @@ export const ACCESS_STORIES: readonly Story[] = [
         checks: ['e2e/signed-in › signs out from the end of Settings, and asks to sign in again'],
       },
     ],
-    note: 'There is no sign-up screen: accounts are made in the sign-in service’s dashboard and public sign-ups stay off. Sign-in is a password alone unless the organization switches the second factor on and the person adds an authenticator app (F-11, US-ACC-11). No test signs in through the Sign in page itself; the signed-in screen checks start from a session already made.',
+    note: 'There is no sign-up screen: accounts are made in the sign-in service’s dashboard and public sign-ups stay off. Sign-in is a password alone unless the organization switches the second factor on and the person adds an authenticator app (F-11, US-ACC-11). It opened AI providers until PR #125, which only an owner or finance admin may use, so a member met a refusal first (#130).',
   },
   {
     id: 'US-ACC-02',

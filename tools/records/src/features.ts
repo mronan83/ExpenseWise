@@ -42,7 +42,7 @@ export const FEATURES: readonly Feature[] = [
     code: ['apps/web/app/sign-in/page.tsx', 'apps/web/lib/supabase.ts', 'packages/api/src/auth.ts'],
     api: ['GET /v1/me'],
     screens: ['/sign-in'],
-    checks: ['api/auth', 'e2e/settings › serves the sign-in page'],
+    checks: ['api/auth', 'e2e/sign-in', 'e2e/settings › serves the sign-in page'],
     note: 'A password, then the code from an authenticator app once the person has one and the organization has the second factor on (F-11).',
   },
   {

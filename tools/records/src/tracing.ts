@@ -1652,6 +1652,18 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-23',
     change:
+      'CI no longer depends on a public registry’s download limit, at your word of Dec 23 (#129, PR #124). The gates that test against a real Postgres failed before any test ran when Amazon’s registry turned the download away, as Docker’s had. They now use our own copy in GitHub’s registry, refreshed monthly.',
+    by: 'Claude, at your direction',
+  },
+  {
+    date: '2026-12-23',
+    change:
+      'Signing in opens Home, at your word of Dec 23 (#130, PR #125). It opened AI providers, which members and approvers aren’t allowed to use, so a refusal was the first thing they met. An invite link still brings its person back to it. Signing in through the page itself has tests for the first time, a wrong password among them (US-ACC-01).',
+    by: 'Claude, at your direction',
+  },
+  {
+    date: '2026-12-23',
+    change:
       'Phase 4, the last of the design overhaul, at your word of Dec 23 (#122, PR #123): every other screen uses the type scale the same way. Section headings had two looks and now have one. Names, amounts and what is read first are 16 px, with 14 px for what goes with them; the 12 px once used in about 170 places is kept for tab labels, dense tables and small print. Amounts are in the brand’s sans everywhere, no longer in the typeface kept for what a receipt prints. Every button is the shared one, 44 points tall. No field’s text is under 16 px, which made an iPhone zoom in on a tap in Settings and on a route’s stops. A check now holds every signed-in screen to this (US-UX-10, US-UX-12). Also, a sheet can no longer be left half open: CI’s iPhone Safari twice stopped drawing frames as the Capture sheet rose, once on a branch without this change, so a sheet now goes straight to its place if that happens (US-UX-08).',
     by: 'Claude, at your direction',
   },

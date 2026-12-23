@@ -994,6 +994,34 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 129,
+    title: 'CI tests against our own copy of the Postgres image',
+    type: 'Ops',
+    detail:
+      'G3 and G5 start a Postgres container, downloaded without an account from a public registry. Docker Hub limited those downloads on Dec 16 (#111) and Amazon’s mirror has since, failing the gate before any test ran. A monthly workflow now copies the image into GitHub’s registry, and CI signs in to it with its own token.',
+    priority: 'P3',
+    effort: 'S',
+    severity: 'Low',
+    blocker: { kind: 'none' },
+    source: 'Product owner Dec 23, from Claude’s proposal',
+    affects: ['NFR-DEL-01'],
+    done: { date: '2026-12-23', in: 'PR #124' },
+  },
+  {
+    num: 130,
+    title: 'Signing in opens Home',
+    type: 'Gap',
+    detail:
+      'Signing in opened AI providers in Settings. Only an owner or finance admin may use it, so the first thing a member or approver met was “Only an owner or finance admin can do this”. It opens Home now, or the invite link that sent the person to sign in.',
+    priority: 'P3',
+    effort: 'S',
+    severity: 'Medium',
+    blocker: { kind: 'none' },
+    source: 'Product owner Dec 23, from Claude’s Settings proposal (#128)',
+    affects: ['FR-PLT-02'],
+    done: { date: '2026-12-23', in: 'PR #125' },
+  },
+  {
     num: 128,
     title: 'Settings opens on a list, not under eleven tabs',
     type: 'Feature',
