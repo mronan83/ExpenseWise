@@ -134,6 +134,7 @@ function ReportList({
   /** Name whose report each is: for reports someone else submitted. */
   showOwner?: boolean;
 }) {
+  const approval = useFeatures()(APPROVAL_FLAG);
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-2">
       <h2 id={`${id}-title`} className="text-xs font-semibold tracking-wider text-ink-2 uppercase">
@@ -141,7 +142,7 @@ function ReportList({
       </h2>
       <Card variant="list" as="ul">
         {reports.map((r) => {
-          const progress = reportProgress(r);
+          const progress = reportProgress(r, approval);
           const total = totals(r);
           return (
             <li key={r.id}>

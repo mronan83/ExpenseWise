@@ -2172,18 +2172,17 @@ export const NON_FUNCTIONAL: readonly Requirement[] = [
     id: 'NFR-UX-12',
     text: 'Fewer taps per expense: the taps from capturing a receipt to submitting it are counted on the main path, and the rebuilt main path takes fewer than it does today, for a receipt read well and for one to correct, without submitting anything whose amount, date and category weren’t shown.',
     enforcedBy:
-      'e2e/main-path walks both receipts through the app and counts every tap against the numbers to beat (R-TAPS-CLEAN, R-TAPS-CORRECTED, #120); the rebuilt path must take fewer (#121)',
+      'e2e/main-path walks both receipts through the app and counts every tap against the numbers on record (R-TAPS-CLEAN, R-TAPS-CORRECTED), and checks each amount, date and category is on screen before it is confirmed or submitted (#121)',
     sources: ['owner 2026-12-16', 'owner 2026-12-22', 'design DP1'],
     priority: 'Should',
     phase: 'P1',
-    status: 'Partial',
+    status: 'Verified',
     checks: [
       'e2e/main-path › counts the taps of a receipt read with confidence',
       'e2e/main-path › counts the taps of a receipt whose total was misread',
+      'e2e/review',
     ],
-    shortfalls: ['GAP-63'],
-    backlog: [120, 121],
-    note: 'Today it takes 9 taps for a receipt read well and 12 for one whose total was misread, counted in PR #114. Your answer to Q65: taps are the number the overhaul is judged on, with polish judged on NFR-UX-09 to NFR-UX-11.',
+    note: 'Rebuilt in PR #118: 5 taps for a receipt read well, from 9, and 7 for one whose total was misread, from 12, with 5 keys in place of 11. Your answer to Q65: taps are the number the overhaul is judged on, with polish judged on NFR-UX-09 to NFR-UX-11.',
   },
   {
     id: 'NFR-UX-11',

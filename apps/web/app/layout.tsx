@@ -17,6 +17,7 @@ import {
 } from './second-factor';
 import { PullToRefresh } from './refresh';
 import { ScrollEdge } from './scroll-edge';
+import { NoticeBar } from './notice';
 import { TabBar } from './tab-bar';
 
 export const metadata: Metadata = {
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <PullToRefresh />
         <ScrollEdge />
         {children}
+        <NoticeBar />
         <TabBar />
         <StepUpPrompt />
         <AuthenticatorRequiredScreen />

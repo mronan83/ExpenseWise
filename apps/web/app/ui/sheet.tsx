@@ -131,6 +131,8 @@ export function Sheet({
     const s = state.current;
     stopSpring();
     if (!el) return;
+    // What it holds may have arrived since it opened, such as a claim being read.
+    s.height = el.offsetHeight;
     if (prefersReducedMotion()) {
       moving(true);
       el.style.transition = `opacity ${FADE_MS}ms ease-out`;
@@ -200,6 +202,7 @@ export function Sheet({
     // Catching it while it moves stops it under the finger (US-UX-08 AC4).
     stopSpring();
     const s = state.current;
+    s.height = el.offsetHeight;
     s.drag = {
       pointer: event.pointerId,
       fromY: event.clientY,

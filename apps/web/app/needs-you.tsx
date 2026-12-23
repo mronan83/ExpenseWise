@@ -3,8 +3,11 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { api, ApiProblem } from '../lib/api';
+import { APPROVAL_FLAG } from '../lib/approval';
+import { useFeatures } from '../lib/features';
 import { inboxCard } from '../lib/needs-you';
 import type { InboxItem } from '../lib/receipts';
+import { CheckAndSubmit } from './claim-sheet';
 import { StatusText } from './ui';
 
 /**
@@ -51,6 +54,7 @@ export function NeedsYouList({
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
   const [said, setSaid] = useState<Said>(null);
+  const approval = useFeatures()(APPROVAL_FLAG);
   const shown = (all ?? items).filter((item) => !gone.has(inboxCard(item).key));
 
   if (count === 0) {
@@ -100,7 +104,7 @@ export function NeedsYouList({
     <section aria-label="Needs you" className="flex flex-col gap-3">
       <ul className="flex flex-col gap-3">
         {shown.map((item) => {
-          const card = inboxCard(item);
+          const card = inboxCard(item, approval);
           const { dismiss: dismissPath } = card;
           const edge =
             card.edge === 'bad'
@@ -108,7 +112,14 @@ export function NeedsYouList({
               : card.edge === 'ok'
                 ? 'border-l-ok'
                 : 'border-l-warn';
-          const action = (
+          const action = card.claim ? (
+            <CheckAndSubmit
+              reportId={card.claim}
+              name={card.title}
+              onChanged={() => onChanged?.()}
+              className="mt-3 min-h-11"
+            />
+          ) : (
             <Link
               href={card.href}
               aria-label={`${card.action}: ${card.title}`}

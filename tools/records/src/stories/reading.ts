@@ -369,7 +369,7 @@ export const READING_STORIES: readonly Story[] = [
         id: 'AC1',
         given: 'a receipt that Needs a look and isn’t held as a duplicate',
         when: 'I open it',
-        then: 'it asks “Is this right?” and offers Looks right and Edit a field',
+        then: 'it asks “Is this right?” under the receipt, says which field it isn’t sure of, and offers Looks right and each field to correct',
         decided: OCT2,
         checks: ['e2e/signed-in'],
       },
@@ -399,7 +399,7 @@ export const READING_STORIES: readonly Story[] = [
         id: 'AC4',
         given: 'a reading that lacks the merchant, date, currency or total',
         when: 'I try Looks right',
-        then: 'it can’t be filed as it is, and the receipt names what is missing for me to enter with Edit a field',
+        then: 'it can’t be filed as it is, and the receipt names what is missing for me to add',
         decided: REVIEWS,
         checks: [
           'extraction/confirm › needs every filing field, entered when the reading lacks it',
@@ -462,7 +462,7 @@ export const READING_STORIES: readonly Story[] = [
       {
         id: 'AC1',
         given: 'a receipt that Needs a look',
-        when: 'I tap Edit a field, change any of the merchant, date, currency, total, tax and tip, and tap Save and file',
+        when: 'I tap any of the merchant, date, currency, total, tax and tip, put it right, and tap Looks right',
         then: 'it is Ready with my values',
         decided: OCT2,
         checks: [
@@ -1732,7 +1732,7 @@ export const READING_STORIES: readonly Story[] = [
         id: 'AC8',
         given: 'a receipt that needs a look, or is being read, or was read again since I opened it',
         when: 'a correction is sent',
-        then: 'it is refused and nothing is kept; one that needs a look is confirmed with Edit a field instead',
+        then: 'it is refused and nothing is kept; one that needs a look is put right and confirmed with Looks right instead',
         decided: { by: 'claude', source: 'ADR-0021' },
         checks: [
           'db/receipt-corrections.int › refuses one not Ready, read again since, or locked, and leaves nothing behind',

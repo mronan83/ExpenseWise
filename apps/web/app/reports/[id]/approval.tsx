@@ -33,8 +33,8 @@ function standing(a: Approval): string | null {
 }
 
 /**
- * A report's approval (FR-GOV-02, #24), while `reports.approval` is on: submitting a closed
- * report, who it is with, each expense against its receipt (Q6), and, for whoever decides it,
+ * A report's approval (FR-GOV-02, #24), while `reports.approval` is on (submitting it is the
+ * claim sheet's, #121): who it is with, each expense against its receipt (Q6), and, for whoever decides it,
  * approving it or returning it with a comment and each rejected expense (FR-GOV-10 to
  * FR-GOV-12). A report that came back shows why, and each rejected expense with its reason.
  */
@@ -49,7 +49,6 @@ export function ApprovalPanel({
   const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
   const [returning, setReturning] = useState(false);
 
   const load = useCallback(async () => {
@@ -66,7 +65,7 @@ export function ApprovalPanel({
     void load();
   }, [load]);
 
-  async function act(path: 'submit' | 'approve' | 'return', body?: unknown, done = '') {
+  async function act(path: 'approve' | 'return', body?: unknown, done = '') {
     setBusy(true);
     setMessage(null);
     try {
@@ -75,7 +74,6 @@ export function ApprovalPanel({
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
       setApproval(next);
-      setConfirming(false);
       setReturning(false);
       setMessage(done);
       onChanged();
@@ -109,7 +107,7 @@ export function ApprovalPanel({
             {approval.returned.by}: “{approval.returned.comment}”
           </p>
           <p className="mt-1 text-xs text-ink-2">
-            Put right what is rejected below, then close it and submit it again.
+            Put right what is rejected below, then check it and submit it again.
           </p>
         </div>
       ) : null}
@@ -132,37 +130,6 @@ export function ApprovalPanel({
         >
           Your second factor, in Settings › Sign-ins
         </Link>
-      ) : null}
-
-      {approval.can.submit ? (
-        confirming ? (
-          <Card variant="compact" as="div">
-            <p>
-              {approval.selfAttests
-                ? 'You’re the only one here, so you approve it yourself next; the audit trail says so.'
-                : `It goes to ${approval.approver?.name ?? 'its approver'} for approval.`}{' '}
-              Its expenses can’t change while it waits.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                type="button"
-                onClick={() => void act('submit', undefined, 'Submitted.')}
-                disabled={busy}
-              >
-                {busy ? 'Submitting…' : 'Submit it'}
-              </Button>
-              <Button variant="secondary" type="button" onClick={() => setConfirming(false)}>
-                Cancel
-              </Button>
-            </div>
-          </Card>
-        ) : (
-          <div>
-            <Button type="button" onClick={() => setConfirming(true)}>
-              Submit for approval
-            </Button>
-          </div>
-        )
       ) : null}
 
       {deciding && !returning ? (

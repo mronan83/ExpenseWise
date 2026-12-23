@@ -116,8 +116,11 @@ export function reportWhen(report: ReportSummary): string {
   return report.closedAt ? `Closed ${day(report.closedAt)}` : REPORT_STATUS[report.status].label;
 }
 
-/** What it still needs, in a few words, and in which tone. */
-export function reportProgress(report: ReportSummary): {
+/** What it still needs, in a few words, and in which tone; with approval on, submitting it. */
+export function reportProgress(
+  report: ReportSummary,
+  approval = false,
+): {
   text: string;
   tone: 'ok' | 'warn' | 'none';
 } {
@@ -126,7 +129,8 @@ export function reportProgress(report: ReportSummary): {
     const n = report.needsAttention;
     return { text: n === 1 ? '1 needs you' : `${n} need you`, tone: 'warn' };
   }
-  return report.canClose ? { text: 'Ready to close', tone: 'ok' } : { text: 'Empty', tone: 'none' };
+  if (!report.canClose) return { text: 'Empty', tone: 'none' };
+  return { text: approval ? 'Ready to submit' : 'Ready to close', tone: 'ok' };
 }
 
 /** What a report holds, e.g. "2 trips · 1 local expense". */

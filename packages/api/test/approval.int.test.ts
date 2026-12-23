@@ -347,6 +347,11 @@ describe('submitting a report (FR-GOV-13, FR-EXP-10, Q29)', () => {
     const meals = catalog.categories.find((c) => c.name === 'Meals')!.id;
     const meal = catalog.types.find((t) => t.name === 'Business meal')!.id;
     await call(sam, 'PUT', `/v1/expenses/${coffee}/category`, { categoryId: meals, typeId: meal });
+    // Before it goes, the claim is seen with each category and type (US-UX-11).
+    const before = await call(sam, 'GET', `/v1/reports/${reportId}/approval`);
+    expect(before.body.expenses).toMatchObject([
+      { id: coffee, category: { state: 'confirmed', category: { name: 'Meals' } } },
+    ]);
     // Both changes reopened it: it closes again before it goes.
     expect((await call(sam, 'POST', `/v1/reports/${reportId}/close`)).status).toBe(200);
     const submitted = await call(sam, 'POST', `/v1/reports/${reportId}/submit`);
@@ -361,6 +366,8 @@ describe('submitting a report (FR-GOV-13, FR-EXP-10, Q29)', () => {
         ],
       },
     });
+    // From then on it keeps the names it went in with, so the current ones aren't sent.
+    expect(submitted.body.expenses[0]).not.toHaveProperty('category');
     const renamed = await call(riley, 'PATCH', `/v1/settings/categories/${meals}`, {
       name: 'Food and drink',
     });

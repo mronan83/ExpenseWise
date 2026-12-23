@@ -1728,24 +1728,30 @@ export const OPERATIONS_STORIES: readonly Story[] = [
     want: 'to get from a receipt to a submitted claim in fewer taps',
     soThat: 'expenses take less of my time, which is what ExpenseWise is for',
     requirements: ['NFR-UX-12'],
-    status: 'Planned',
+    status: 'Delivered',
     criteria: [
       {
         id: 'AC1',
         given: 'the rebuilt main path',
         when: 'the same two receipts go the same way',
-        then: 'each takes fewer taps than its number to beat, checked on every pull request',
+        then: 'each takes fewer taps than before: 5 rather than 9, and 7 rather than 12, checked on every pull request',
         decided: { by: 'owner', source: 'Q65' },
         rules: ['R-TAPS-CLEAN', 'R-TAPS-CORRECTED'],
-        checks: [],
+        checks: [
+          'e2e/main-path › counts the taps of a receipt read with confidence',
+          'e2e/main-path › counts the taps of a receipt whose total was misread',
+        ],
       },
       {
         id: 'AC2',
-        given: 'a field to correct, or an item in Needs you',
-        when: 'I deal with it',
-        then: 'the correction opens in a sheet over where I am, or the item is handled on its row with a way to undo it, rather than on a page of its own',
-        decided: { by: 'claude' },
-        checks: [],
+        given: 'a field of a receipt to correct before it is filed',
+        when: 'I tap it',
+        then: 'it opens in a sheet over the receipt, a total beside the foot of the receipt with a keypad of its own, and what I put right is kept if I leave and come back',
+        decided: { by: 'owner', source: 'owner 2026-12-23' },
+        checks: [
+          'e2e/review › corrects a field on a sheet over the receipt, and keeps it when the person leaves and comes back',
+          'domain/amount-entry',
+        ],
       },
       {
         id: 'AC3',
@@ -1753,10 +1759,59 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         when: 'I confirm a receipt or submit a claim',
         then: 'its amount, date and category were on screen first, even where leaving them out would save a tap',
         decided: { by: 'owner', source: 'owner 2026-12-22' },
-        checks: [],
+        checks: [
+          'e2e/main-path › counts the taps of a receipt read with confidence',
+          'e2e/main-path › counts the taps of a receipt whose total was misread',
+          'e2e/review › shows the amount, date and category with Looks right on the smallest iPhone, and Change opens the receipt again',
+        ],
+      },
+      {
+        id: 'AC4',
+        given: 'a receipt shown with its amount, date, category and merchant',
+        when: 'I tap Looks right',
+        then: 'all of them are confirmed at once, I am back on Home, and it says what was filed, with Change to open it again until its claim is submitted',
+        decided: { by: 'owner', source: 'owner 2026-12-23' },
+        checks: [
+          'e2e/main-path › counts the taps of a receipt read with confidence',
+          'e2e/review › shows the amount, date and category with Looks right on the smallest iPhone, and Change opens the receipt again',
+        ],
+      },
+      {
+        id: 'AC5',
+        given: 'a report with everything on it ready, and approval switched on',
+        when: 'I tap Check and submit, on Home or on the report',
+        then: 'the whole claim opens on a sheet, each expense with its amount, date and category and anything that differs from its receipt, and one more tap closes the report and submits it',
+        decided: { by: 'owner', source: 'owner 2026-12-23' },
+        checks: [
+          'e2e/main-path › counts the taps of a receipt read with confidence',
+          'e2e/signed-in › a closed report',
+          'api/approval.int › submits once the lower claim says why, keeping its category’s name as it went in',
+        ],
+      },
+      {
+        id: 'AC6',
+        given:
+          'a claim that changed while I was looking at it, or that can’t be submitted just then',
+        when: 'I tap Submit the claim',
+        then: 'it isn’t submitted: the sheet stays, shows it as it is now and says why, and the next tap submits it',
+        decided: { by: 'claude' },
+        checks: [
+          'e2e/review › shows the claim again instead of submitting it when something on it changed meanwhile',
+          'e2e/review › keeps the claim open, saying why, when it can’t be submitted, and submits it on the next tap',
+        ],
+      },
+      {
+        id: 'AC7',
+        given: 'a report whose approval and breakdown are still being read',
+        when: 'I go to tap one of its buttons',
+        then: 'the buttons are where they first appeared, and stay there as the rest arrives',
+        decided: { by: 'claude' },
+        checks: [
+          'e2e/review › keeps a report’s buttons where they first appear while the rest of it loads',
+        ],
       },
     ],
-    note: 'Your answer to Q65, both taps and polish: taps are this story; polish is US-UX-08 to US-UX-10 and US-UX-12, signed off by your iPhone check. The numbers to beat are US-UX-13; the rebuild is #121, once you have tried its prototype (#120).',
+    note: 'Built in PR #118 (#121), as the prototype you said Go to on Dec 23. The notice after filing offers Change where the prototype drew Undo: a confirmation is never erased, and every field stays open to correct until the claim is submitted. Looks right doesn’t wait for a category when none is suggested; the claim then says No category. Both are Claude’s, for you to confirm. Swiping rows in Needs you is US-UX-14 (#127).',
   },
   {
     id: 'US-UX-12',
@@ -1802,7 +1857,7 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         given:
           'the main path, for a receipt read with confidence and for one whose total was misread: captured, read, confirmed and submitted',
         when: 'its taps are counted on any pull request',
-        then: 'each is the number on record, 9 and 12, and the check fails if either changes',
+        then: 'each is the number on record, 5 and 7, and the check fails if either changes',
         decided: { by: 'owner', source: 'owner 2026-12-22' },
         rules: ['R-TAPS-CLEAN', 'R-TAPS-CORRECTED'],
         checks: [
@@ -1811,6 +1866,26 @@ export const OPERATIONS_STORIES: readonly Story[] = [
         ],
       },
     ],
-    note: 'Counted in PR #114 (#120). Left out of both counts: the camera’s own two taps, scrolling, and the approval a one-person organization gives itself. The keys typed to correct the total, 11, are counted apart.',
+    note: 'First counted in PR #114 (#120): 9 and 12, which PR #118 brought to 5 and 7 (#121). Left out of both counts: the camera’s own two taps, scrolling, and the approval a one-person organization gives itself. The keys pressed to correct the total, 5 where they were 11, are counted apart.',
+  },
+  {
+    id: 'US-UX-14',
+    title: 'Deal with what needs me where it is listed',
+    as: 'Alex, who travels for work',
+    want: 'to handle an item in Needs you with a swipe on its row',
+    soThat: 'a short list is cleared without opening each one',
+    requirements: ['NFR-UX-09'],
+    status: 'Planned',
+    criteria: [
+      {
+        id: 'AC1',
+        given: 'an item in Needs you that one tap would settle, such as a suggested category',
+        when: 'I swipe its row, or tap the button that does the same',
+        then: 'it is done and leaves the list, with a way to undo it',
+        decided: { by: 'claude' },
+        checks: [],
+      },
+    ],
+    note: 'Split from US-UX-11: the prototype you said Go to doesn’t draw it (#127).',
   },
 ];

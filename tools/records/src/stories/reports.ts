@@ -1555,7 +1555,7 @@ export const REPORT_STORIES: readonly Story[] = [
         id: 'AC1',
         given: 'categories switched on, and a Ready expense of mine with no category and type',
         when: 'I look at Needs you',
-        then: 'it is there, saying it needs a category and type and what is suggested for it, if anything, and opens the expense, where a suggestion is confirmed with a tap',
+        then: 'it is there, saying it needs a category and type and what is suggested for it, if anything, and opens the expense, where a suggestion is confirmed with a tap; one whose receipt I confirmed with Looks right is never there',
         decided: { by: 'owner', source: 'Q27' },
         checks: [
           'api/categories › asks for each of the member’s own, with its suggestion, after reasons and before reports to close',

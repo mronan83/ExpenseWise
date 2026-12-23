@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInWalker } from './walker';
+import { captureReceipt, onScreen, signInWalker } from './walker';
 
 /*
  * The taps an expense takes on the main path (NFR-UX-12, US-UX-13): a receipt captured, read,
@@ -12,79 +12,44 @@ import { signInWalker } from './walker';
  */
 
 /**
- * The numbers to beat (R-TAPS-CLEAN, R-TAPS-CORRECTED), counted on Dec 22, 2026 before the main
- * path is rebuilt (#120). The rebuilt path must take fewer (#121).
+ * What each takes now (R-TAPS-CLEAN, R-TAPS-CORRECTED), since the main path was rebuilt (#121).
+ * Before it, counted the same way on Dec 22, 2026 (#120), they took 9 and 12, and 11 keys. A tap
+ * more, or one less, fails here, so the number on record is always the app's own.
  */
-const CLEAN_TAPS = 9;
-const CORRECTED_TAPS = 12;
+const CLEAN_TAPS = 5;
+const CORRECTED_TAPS = 7;
 /** Of either count, the taps that submit the claim; the rest get the receipt right and filed. */
-const CLAIM_TAPS = 5;
-/** Keys pressed to put the total right, counted apart from taps. */
-const CORRECTED_KEYS = 11;
+const CLAIM_TAPS = 2;
+/** Figures pressed on the keypad to put the total right, counted apart from taps. */
+const CORRECTED_KEYS = 5;
 
 /** A new person at the start of the path, with what the page is touched with counted. */
 async function walkerAt(page: Page, kind: 'clean' | 'corrected') {
   return signInWalker(page, `main-path/${kind}`);
 }
 
-/** A photo as the camera hands it over: drawn here, never a real receipt. */
-async function photo(page: Page): Promise<Buffer> {
-  const url = await page.evaluate(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 300;
-    canvas.height = 600;
-    const draw = canvas.getContext('2d')!;
-    draw.fillStyle = '#fff';
-    draw.fillRect(0, 0, 300, 600);
-    draw.fillStyle = '#333';
-    for (let y = 40; y < 560; y += 28) draw.fillRect(30, y, 60 + ((y * 7) % 170), 8);
-    return canvas.toDataURL('image/png');
-  });
-  return Buffer.from(url.split(',')[1]!, 'base64');
+/** A date as every screen writes one. */
+const DATE = /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/;
+
+/** Looks right, with what it covers on screen first; it goes Home, which says what was filed. */
+async function looksRight(page: Page, shown: (string | RegExp)[]) {
+  await expect(page.getByRole('heading', { name: 'Is this right?' })).toBeVisible();
+  await onScreen(page, shown);
+  await page.getByRole('button', { name: 'Looks right' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('status').filter({ hasText: /^Filed: / })).toBeVisible();
 }
 
-async function capture(page: Page) {
-  const buffer = await photo(page);
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('button', { name: 'Capture' })
-    .click();
-  const sheet = page.getByRole('dialog', { name: 'Bring something in' });
+/** The claim, checked and submitted from Home, each expense on screen before it goes. */
+async function submitTheClaim(page: Page, shown: (string | RegExp)[]) {
+  await page.getByRole('button', { name: /^Check and submit/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Your claim' });
+  const submit = sheet.getByRole('button', { name: 'Submit the claim' });
+  await expect(submit).toBeVisible();
   await page.waitForFunction(() => !document.querySelector('[data-moving]'));
-  const [camera] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    sheet.getByText('Take a photo of a receipt').click(),
-  ]);
-  await camera.setFiles({ name: 'receipt.png', mimeType: 'image/png', buffer });
-  await expect(page).toHaveURL(/\/receipts\/[0-9a-f-]{36}$/);
-}
-
-/** Its category and type, as suggested, on the expense the receipt became. */
-async function confirmCategory(page: Page) {
-  await page.getByRole('link', { name: 'Its expense' }).click();
-  const category = page.getByRole('region', { name: 'Category and type' });
-  await category.getByRole('button', { name: 'Use this' }).click();
-  await expect(category.getByRole('button', { name: 'Change' })).toBeVisible();
-}
-
-async function submitTheClaim(page: Page) {
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Reports' })
-    .click();
-  await expect(page).toHaveURL(/\/reports$/);
-  // The approval and the breakdown arrive after the report, above its buttons, and push them down
-  // (GAP-64, #124). A tap in that moment misses, so the walk waits for both, as a person has to.
-  const late = ['approval', 'categories'].map((part) =>
-    page.waitForResponse((r) => new URL(r.url()).pathname.endsWith(`/${part}`)),
-  );
-  await page.getByRole('main').locator('a[href^="/reports/"]').first().click();
-  await Promise.all(late);
-  await expect(page.getByRole('region', { name: 'By category and type' })).toBeVisible();
-  await page.getByRole('button', { name: 'Close the report' }).click();
-  await page.getByRole('button', { name: 'Submit for approval' }).click();
-  await page.getByRole('button', { name: 'Submit it' }).click();
-  await expect(page.getByText(/^Submitted /).first()).toBeVisible();
+  await onScreen(page, shown, sheet);
+  await submit.click();
+  await expect(page.getByRole('status').filter({ hasText: /^Submitted: / })).toBeVisible();
 }
 
 // A screen may still be loading through the bench when its test ends; its answer is let go.
@@ -95,11 +60,10 @@ test.afterEach(async ({ page }) => {
 test.describe('the taps an expense takes, from capture to submit (NFR-UX-12)', () => {
   test('counts the taps of a receipt read with confidence', async ({ page }) => {
     const counted = await walkerAt(page, 'clean');
-    await capture(page);
-    await expect(page.getByText(/read it with confidence/)).toBeVisible();
-    await confirmCategory(page);
+    await captureReceipt(page);
+    await looksRight(page, ['$24.00', DATE, /^Travel › /, 'Yellow Cab Omaha']);
     const filed = await counted();
-    await submitTheClaim(page);
+    await submitTheClaim(page, ['$24.00', '$412.60', /Travel › Lodging/, '$436.60']);
     const done = await counted();
     expect(done.taps, 'taps in all').toBe(CLEAN_TAPS);
     expect(done.taps - filed.taps, 'taps to submit the claim').toBe(CLAIM_TAPS);
@@ -108,20 +72,19 @@ test.describe('the taps an expense takes, from capture to submit (NFR-UX-12)', (
 
   test('counts the taps of a receipt whose total was misread', async ({ page }) => {
     const counted = await walkerAt(page, 'corrected');
-    await capture(page);
-    await page.getByRole('button', { name: 'Edit a field' }).click();
-    const total = page.getByRole('textbox', { name: 'Total' });
-    await total.click();
-    // A tap past the figures puts the caret after them, as it does on an iPhone.
-    await total.evaluate((el: HTMLInputElement) => el.setSelectionRange(99, 99));
-    for (let i = '84.50'.length; i > 0; i--) await total.press('Backspace');
-    await total.pressSequentially('101.40');
-    await page.getByRole('button', { name: 'Save and file' }).click();
-    await expect(page.getByText(/correcting the total/)).toBeVisible();
-    await confirmCategory(page);
+    await captureReceipt(page);
+    await page.getByRole('button', { name: /^Total, not sure of it/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Total' });
+    await page.waitForFunction(() => !document.querySelector('[data-moving]'));
+    for (const figure of '10140') {
+      await sheet.getByRole('button', { name: figure, exact: true }).click();
+    }
+    await expect(sheet.getByRole('textbox', { name: 'Total' })).toHaveValue('$101.40');
+    await sheet.getByRole('button', { name: 'Save' }).click();
+    await expect(sheet).toBeHidden();
+    await looksRight(page, ['$101.40', /corrected from \$84\.50/, DATE, /^Meals/]);
     const filed = await counted();
-    await submitTheClaim(page);
-    await expect(page.getByText('$514.00').first()).toBeVisible();
+    await submitTheClaim(page, ['$101.40', '$412.60', '$514.00']);
     const done = await counted();
     expect(done.taps, 'taps in all').toBe(CORRECTED_TAPS);
     expect(done.taps - filed.taps, 'taps to submit the claim').toBe(CLAIM_TAPS);

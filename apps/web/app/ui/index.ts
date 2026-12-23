@@ -21,4 +21,5 @@ export {
 } from './motion';
 export { ActionLink, BackLink, Screen, ScreenHeader, ScreenMain, Title } from './screen';
 export { Sheet } from './sheet';
+export { SheetFrame } from './sheet-frame';
 export { StatusText, toneClass, type Tone } from './status';

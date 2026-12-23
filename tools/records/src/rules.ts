@@ -649,19 +649,20 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: 'R-TAPS-CLEAN',
-    name: 'Taps to beat: a receipt read with confidence',
-    value: '9 from capture to a submitted claim: 4 get the receipt filed, 5 submit the claim',
+    name: 'Taps: a receipt read with confidence',
+    value:
+      '5 from capture to a submitted claim: 3 get the receipt filed, 2 submit the claim (9 before the main path was rebuilt)',
     decided: { by: 'owner', source: 'Q65' },
-    code: { file: 'apps/web/e2e/main-path.spec.ts', constant: 'CLEAN_TAPS', literal: '9' },
-    note: 'Counted in the app itself on Dec 22, 2026. The camera’s own two taps and scrolling are left out.',
+    code: { file: 'apps/web/e2e/main-path.spec.ts', constant: 'CLEAN_TAPS', literal: '5' },
+    note: 'Counted in the app itself on every pull request; the 9 to beat was counted the same way on Dec 22, 2026. The camera’s own two taps and scrolling are left out.',
   },
   {
     id: 'R-TAPS-CORRECTED',
-    name: 'Taps to beat: a receipt whose total was misread',
+    name: 'Taps: a receipt whose total was misread',
     value:
-      '12 from capture to a submitted claim, and 11 keys: 7 taps get the receipt right and filed, 5 submit the claim',
+      '7 from capture to a submitted claim, and 5 keys: 5 taps get the receipt right and filed, 2 submit the claim (12 taps and 11 keys before)',
     decided: { by: 'owner', source: 'owner 2026-12-22' },
-    code: { file: 'apps/web/e2e/main-path.spec.ts', constant: 'CORRECTED_TAPS', literal: '12' },
-    note: 'Counted in the app itself on Dec 22, 2026, the same way as R-TAPS-CLEAN.',
+    code: { file: 'apps/web/e2e/main-path.spec.ts', constant: 'CORRECTED_TAPS', literal: '7' },
+    note: 'Counted the same way as R-TAPS-CLEAN. A figure pressed on the amount keypad is a key, as one on the phone’s keyboard was.',
   },
 ];

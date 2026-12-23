@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, ApiProblem } from '../lib/api';
+import { APPROVAL_FLAG } from '../lib/approval';
+import { useFeatures } from '../lib/features';
 import type { ExpenseAmount } from '../lib/expenses';
 import { monthEnd, monthName, tripProgress, tripWhen, type Home } from '../lib/home';
 import { formatMoney } from '../lib/receipts';
@@ -91,6 +93,7 @@ export function HomeDashboard() {
 
 function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<void> }) {
   const { month } = home;
+  const approval = useFeatures()(APPROVAL_FLAG);
   const range = `from=${month.from}&to=${monthEnd(month.from)}`;
   const name = monthName(month.from);
   return (
@@ -158,7 +161,7 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
         <Section id="reports" title="Reports" more={{ href: '/reports', label: 'All reports' }}>
           <Card variant="list" as="ul">
             {home.reports.map((r) => {
-              const progress = reportProgress(r);
+              const progress = reportProgress(r, approval);
               return (
                 <li key={r.id}>
                   <Link

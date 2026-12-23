@@ -398,12 +398,17 @@ export const FLOWS: readonly Flow[] = [
     id: 'approval',
     title: 'A report approved, or returned',
     about:
-      'The person submits their own closed report; it goes in one step to one approver, who approves it or returns it. Every write is the database’s to allow: the submitter changes their own records, and the person deciding changes only the decided report’s status and its expenses’, while its step is pending (ADR-0043).',
+      'The person checks their whole claim on a sheet and submits it; an open report closes first, and it is read again then, so nothing goes that wasn’t shown (US-UX-11). It goes in one step to one approver, who approves it or returns it. Every write is the database’s to allow: the submitter changes their own records, and the person deciding changes only the decided report’s status and its expenses’, while its step is pending (ADR-0043).',
     diagram: `sequenceDiagram
   actor M as Member
   actor R as Approver
   participant A as API
   participant DB as Postgres
+  M->>A: GET /v1/reports/{id}, GET /v1/reports/{id}/approval: the claim to check
+  opt Still open
+    M->>A: POST /v1/reports/{id}/close, so nothing more joins it
+  end
+  M->>A: GET both again: submitted only if it is what was shown
   M->>A: POST /v1/reports/{id}/submit
   A->>DB: As the member: closed? each expense against its receipt; who it goes to (the one chosen in People, else Automatic)
   A->>DB: Expenses submitted, names copied on, a pending step, report.submitted
@@ -417,7 +422,15 @@ export const FLOWS: readonly Flow[] = [
     A->>DB: Expenses Ready again, rejections kept, report open, step returned, report.returned
     A-->>M: Needs you: the returned report and each rejected expense, with why
   end`,
-    refs: ['FR-GOV-02', 'FR-GOV-03', 'FR-GOV-04', 'FR-GOV-11', 'FR-GOV-12', 'ADR-0043'],
+    refs: [
+      'FR-GOV-02',
+      'FR-GOV-03',
+      'FR-GOV-04',
+      'FR-GOV-11',
+      'FR-GOV-12',
+      'NFR-UX-12',
+      'ADR-0043',
+    ],
   },
   {
     id: 'conversion',
