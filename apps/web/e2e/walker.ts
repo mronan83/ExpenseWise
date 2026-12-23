@@ -107,7 +107,7 @@ export async function captureReceipt(page: Page) {
   await expect(page).toHaveURL(/\/receipts\/[0-9a-f-]{36}$/);
 }
 
-/** Whether each is on the screen as it is, not above, below or behind anything (US-UX-11 AC3). */
+/** Whether each is on the screen as it is (WebKit rounds a whole one to a hair under 1), not above, below or behind anything (US-UX-11 AC3). */
 export async function onScreen(
   page: Page,
   texts: (string | RegExp)[],
@@ -117,7 +117,7 @@ export async function onScreen(
   await page.waitForFunction(() => !document.querySelector('[data-moving]'));
   for (const text of texts) {
     const shown = within.getByText(text).first();
-    await expect(shown, `${text} is on the screen`).toBeInViewport({ ratio: 1 });
+    await expect(shown, `${text} is on the screen`).toBeInViewport({ ratio: 0.99 });
     // Something opaque over its middle hides it; a link's invisible touch area doesn't.
     const covered = await shown.evaluate((el) => {
       const box = el.getBoundingClientRect();

@@ -1095,12 +1095,23 @@ function requestsInFlight(page: Page) {
   };
 }
 
+/**
+ * Stops the page's timers before it is left. A screen that asks again every few seconds, such as
+ * a receipt being read, could otherwise start a request just after `settled()` found none, for the
+ * navigation to cancel.
+ */
+const stopAsking = (page: Page) =>
+  page.evaluate(() => {
+    for (let id = window.setTimeout(() => {}, 0); id > 0; id--) window.clearInterval(id);
+  });
+
 async function open(
   page: Page,
   path: string,
   steps: Step[],
   settled: () => Promise<void>,
 ): Promise<void> {
+  await stopAsking(page);
   await settled();
   await page.goto(path, { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
