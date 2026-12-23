@@ -994,6 +994,20 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 130,
+    title: 'Signing in opens Home',
+    type: 'Gap',
+    detail:
+      'Signing in opened AI providers in Settings. Only an owner or finance admin may use it, so the first thing a member or approver met was “Only an owner or finance admin can do this”. It opens Home now, or the invite link that sent the person to sign in.',
+    priority: 'P3',
+    effort: 'S',
+    severity: 'Medium',
+    blocker: { kind: 'none' },
+    source: 'Product owner Dec 23, from Claude’s Settings proposal (#128)',
+    affects: ['FR-PLT-02'],
+    done: { date: '2026-12-23', in: 'PR #125' },
+  },
+  {
     num: 128,
     title: 'Settings opens on a list, not under eleven tabs',
     type: 'Decision',

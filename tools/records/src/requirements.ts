@@ -1413,6 +1413,7 @@ export const FUNCTIONAL: readonly Requirement[] = [
       'api/auth › returns the identity proven by a valid token',
       'api/auth › distinguishes an expired token',
       'e2e/settings › serves the sign-in page',
+      'e2e/sign-in › signs in with an email and password, and opens Home',
     ],
   },
   {
