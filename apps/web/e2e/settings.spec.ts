@@ -21,8 +21,10 @@ test.describe('sign-in and AI provider settings', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Sign-ins' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
     await expect(page.getByLabel('Password')).toHaveCount(0);
-    await page.getByRole('link', { name: 'AI providers' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'AI providers' })).toBeVisible();
+    // Back is to the list, which asks the same.
+    await page.getByRole('link', { name: '← Settings' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   });
 
   test('serves the sign-in page', async ({ page }) => {
