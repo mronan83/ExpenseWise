@@ -101,9 +101,15 @@ One scale of five steps ([ADR-0055](adr/0055-type-that-follows-the-phone-and-a-s
 | --- | --- | --- | --- | --- |
 | Screen title | `text-title` | 28 / 34 px | −0.022 em | Bold |
 | A sheet's title, a key figure | `text-lg` | 18 / 24 px | −0.01 em | SemiBold |
-| Body; section headings | `text-base` | 16 / 22 px | −0.005 em | Regular; SemiBold for a heading |
-| Secondary and labels | `text-sm` | 14 / 20 px | +0.002 em | Regular or Medium |
-| Small print, tab labels | `text-xs` | 12 / 18 px | +0.01 em | Medium, SemiBold when current |
+| What is read first: a row's name and amount, body, a field; section headings | `text-base` | 16 / 22 px | −0.005 em | Regular; SemiBold for a name or a heading |
+| What goes with it: a row's second line, notes, field names, buttons, a status | `text-sm` | 14 / 20 px | +0.002 em | Regular or Medium; SemiBold for a button or a status |
+| Tab labels, dense tables, small print; never what someone has to read | `text-xs` | 12 / 18 px | +0.01 em | Medium, SemiBold when current |
+
+- **One section heading.** `SectionTitle`: body-sized, SemiBold, in sentence case, never in capitals.
+- **One set of buttons.** `Button`, 44 points tall: primary, secondary, danger to start something that can't be undone, destructive for the tap that does it, and quiet for one that matters less.
+- **No field under 16 px.** Below that, an iPhone zooms the screen in when it is tapped.
+
+`e2e/signed-in` checks all of this on every screen (#122).
 
 When the phone asks for more contrast, secondary text and rules move towards ink; when it asks for less transparency, the bars are solid.
 

@@ -12,7 +12,7 @@ import { reportHolds, reportName, reportProgress, reportTotal, reportWhen } from
 import { supabase } from '../lib/supabase';
 import { localToday, tripDates } from '../lib/trips';
 import { NeedsYouList } from './needs-you';
-import { ActionLink, Card, Title, toneClass } from './ui';
+import { ActionLink, buttonClass, Card, cx, SectionTitle, Title, toneClass } from './ui';
 
 type Load =
   | { state: 'loading' }
@@ -67,14 +67,12 @@ export function HomeDashboard() {
       <Title className="flex items-center gap-3">
         Needs you
         {count > 0 ? (
-          <span className="rounded-full bg-carbon px-2 font-mono text-xs text-carbon-ink">
-            {count}
-          </span>
+          <span className="rounded-full bg-carbon px-2 text-sm text-carbon-ink">{count}</span>
         ) : null}
       </Title>
       {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
       {load.state === 'signed-out' ? (
-        <p className="text-sm">
+        <p className="text-base">
           <Link href="/sign-in" className="font-semibold text-carbon underline">
             Sign in
           </Link>{' '}
@@ -168,15 +166,13 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
                     href={`/reports/${r.id}`}
                     className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-3"
                   >
-                    <span className="truncate text-sm font-semibold">{reportName(r)}</span>
-                    <span className="text-right font-mono text-sm whitespace-nowrap">
-                      {reportTotal(r)}
-                    </span>
-                    <span className="text-xs text-ink-2">
+                    <span className="truncate text-base font-semibold">{reportName(r)}</span>
+                    <span className="text-right text-base whitespace-nowrap">{reportTotal(r)}</span>
+                    <span className="text-sm text-ink-2">
                       {reportHolds(r)} · <span className="whitespace-nowrap">{reportWhen(r)}</span>
                     </span>
                     <span
-                      className={`justify-self-end text-xs font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
+                      className={`justify-self-end text-sm font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
                     >
                       {progress.text}
                     </span>
@@ -210,16 +206,16 @@ function Dashboard({ home, onChanged }: { home: Home; onChanged: () => Promise<v
                     href={`/trips/${t.id}`}
                     className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-3"
                   >
-                    <span className="truncate text-sm font-semibold">{t.name}</span>
-                    <span className="text-right font-mono text-sm whitespace-nowrap">
+                    <span className="truncate text-base font-semibold">{t.name}</span>
+                    <span className="text-right text-base whitespace-nowrap">
                       {totals(t.totals)}
                     </span>
-                    <span className="text-xs text-ink-2">
+                    <span className="text-sm text-ink-2">
                       <span className="whitespace-nowrap">{tripDates(t)}</span> ·{' '}
                       {plural(t.expenseCount, 'expense')}
                     </span>
                     <span
-                      className={`justify-self-end text-xs font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
+                      className={`justify-self-end text-sm font-semibold whitespace-nowrap ${toneClass(progress.tone)}`}
                     >
                       {progress.text}
                     </span>
@@ -244,9 +240,9 @@ function TripCard({ trip }: { trip: NonNullable<Home['trip']> }) {
           <Link href={`/trips/${t.id}`} className="min-w-0 truncate font-bold">
             {t.name}
           </Link>
-          <span className="font-mono text-xs whitespace-nowrap text-ink-2">{tripWhen(trip)}</span>
+          <span className="text-sm whitespace-nowrap text-ink-2">{tripWhen(trip)}</span>
         </div>
-        <p className="text-xs text-ink-2">{tripDates(t)}</p>
+        <p className="text-sm text-ink-2">{tripDates(t)}</p>
         {now ? (
           <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-sheet">
             <div
@@ -260,7 +256,7 @@ function TripCard({ trip }: { trip: NonNullable<Home['trip']> }) {
         ) : (
           <p className="flex flex-wrap gap-x-4 text-sm text-ink-2">
             <span>
-              <span className="font-mono text-ink">{totals(t.totals)}</span> so far
+              <span className="text-ink">{totals(t.totals)}</span> so far
             </span>
             <span>{plural(t.expenseCount, 'expense')}</span>
             {t.needsReviewCount > 0 ? (
@@ -270,7 +266,7 @@ function TripCard({ trip }: { trip: NonNullable<Home['trip']> }) {
         )}
         <Link
           href={now ? '/receipts' : `/trips/${t.id}`}
-          className="inline-flex min-h-11 items-center self-start rounded-lg bg-carbon px-4 text-sm font-semibold text-carbon-ink"
+          className={cx('self-start', buttonClass('primary'))}
         >
           {now ? 'Add a receipt' : 'Open the trip'}
         </Link>
@@ -293,12 +289,7 @@ function Section({
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <h2
-          id={`${id}-title`}
-          className="text-xs font-semibold tracking-wider text-ink-2 uppercase"
-        >
-          {title}
-        </h2>
+        <SectionTitle id={`${id}-title`}>{title}</SectionTitle>
         {more ? <ActionLink href={more.href}>{more.label}</ActionLink> : null}
       </div>
       {children}
@@ -322,9 +313,9 @@ function Figure({
       href={href}
       className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-rule bg-sheet px-3 py-2.5"
     >
-      <span className="text-xs text-ink-2">{label}</span>
-      <span className="truncate font-mono text-lg">{value}</span>
-      <span className="truncate text-xs text-ink-2">{note}</span>
+      <span className="text-sm text-ink-2">{label}</span>
+      <span className="truncate text-lg">{value}</span>
+      <span className="truncate text-sm text-ink-2">{note}</span>
     </Link>
   );
 }

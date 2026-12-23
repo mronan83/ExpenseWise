@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import { checkLabel, type Approval, type ReviewedExpense } from '../../../lib/approval';
 import { formatMoney } from '../../../lib/receipts';
-import { Button, Card, Field, inputClass, Money, toneClass } from '../../ui';
+import { Button, Card, Field, inputClass, Money, SectionTitle, toneClass } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -97,23 +97,21 @@ export function ApprovalPanel({
 
   return (
     <section aria-labelledby="approval-title" className="flex flex-col gap-3">
-      <h2 id="approval-title" className="text-xs font-semibold tracking-wider text-ink-2 uppercase">
-        Approval
-      </h2>
+      <SectionTitle id="approval-title">Approval</SectionTitle>
       {approval.returned ? (
-        <div role="status" className="rounded-xl border border-bad bg-sheet px-4 py-3 text-sm">
+        <div role="status" className="rounded-xl border border-bad bg-sheet px-4 py-3">
           <p className="font-semibold text-bad">Returned {showDate(approval.returned.at)}</p>
           <p className="mt-1 break-words">
             {approval.returned.by}: “{approval.returned.comment}”
           </p>
-          <p className="mt-1 text-xs text-ink-2">
+          <p className="mt-1 text-sm text-ink-2">
             Put right what is rejected below, then check it and submit it again.
           </p>
         </div>
       ) : null}
-      {said ? <p className="text-sm">{said}</p> : null}
+      {said ? <p className="text-base">{said}</p> : null}
       {!approval.mine && approval.status !== 'open' && approval.status !== 'closed' ? (
-        <p className="text-xs text-ink-2">{approval.member}’s report.</p>
+        <p className="text-sm text-ink-2">{approval.member}’s report.</p>
       ) : null}
 
       <Card variant="list" as="ul">
@@ -169,33 +167,33 @@ export function ApprovalPanel({
 function ExpenseCheck({ expense: e }: { expense: ReviewedExpense }) {
   const label = checkLabel(e.check);
   return (
-    <li className="flex flex-col gap-1 px-4 py-3 text-sm">
+    <li className="flex flex-col gap-1 px-4 py-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
         <Link href={`/expenses/${e.id}`} className="tap truncate font-semibold">
           {e.merchant ?? 'An expense'}
         </Link>
-        <span className="text-right font-mono whitespace-nowrap">
+        <span className="text-right whitespace-nowrap">
           {e.amount ? formatMoney(e.amount) : '–'}
         </span>
-        <span className="text-xs text-ink-2">
+        <span className="text-sm text-ink-2">
           <span className="whitespace-nowrap">{e.date ? showDate(e.date) : 'No date'}</span>
           {e.trip ? ` · ${e.trip}` : ' · local'}
         </span>
         {e.receipt?.amount && e.check.state !== 'matches' ? (
-          <span className="text-right text-xs whitespace-nowrap text-ink-2">
+          <span className="text-right text-sm whitespace-nowrap text-ink-2">
             receipt <Money value={e.receipt.amount} />
           </span>
         ) : (
           <span />
         )}
       </div>
-      <p className={`text-xs font-semibold ${toneClass(label.tone)}`}>{label.text}</p>
+      <p className={`text-sm font-semibold ${toneClass(label.tone)}`}>{label.text}</p>
       {e.claimReason ? (
-        <p className="text-xs break-words text-ink-2">Why less: {e.claimReason}</p>
+        <p className="text-sm break-words text-ink-2">Why less: {e.claimReason}</p>
       ) : null}
       {/* Sent only while Paid by the company is on: on the report, never in its claim. */}
       {e.paidBy === 'company' ? (
-        <p className="text-xs text-ink-2">Paid by the company, not claimed</p>
+        <p className="text-sm text-ink-2">Paid by the company, not claimed</p>
       ) : null}
       {e.rejection ? (
         <p className="text-sm break-words text-bad">
@@ -252,7 +250,7 @@ function ReturnForm({
         />
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold text-ink">
+        <legend className="mb-1 text-sm font-semibold text-ink">
           Reject an expense, if any. The whole report goes back either way.
         </legend>
         {approval.expenses.map((e) => {
@@ -280,9 +278,9 @@ function ReturnForm({
                 {e.amount ? ` · ${formatMoney(e.amount)}` : ''}
               </label>
               {differs ? (
-                <p className="pl-7 text-xs text-warn">{e.check.text}</p>
+                <p className="pl-7 text-sm text-warn">{e.check.text}</p>
               ) : e.id in chosen ? (
-                <label className="flex flex-col gap-1 pl-7 text-xs font-medium text-ink-2">
+                <label className="flex flex-col gap-1 pl-7 text-sm font-medium text-ink-2">
                   Why {name} is rejected
                   <input
                     name={`reason-${e.id}`}

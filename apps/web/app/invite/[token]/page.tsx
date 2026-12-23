@@ -8,7 +8,7 @@ import { roleName, shortDate, type InvitePreview } from '../../../lib/people';
 import { supabase } from '../../../lib/supabase';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { Button, Card, Screen, ScreenHeader, ScreenMain, Title } from '../../ui';
+import { Button, Card, Screen, ScreenHeader, ScreenMain, SectionTitle, Title } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -103,11 +103,11 @@ export default function InvitePage() {
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <>
-            <p className="text-sm">
+            <p className="text-base">
               You have been invited to join an organization. There is no sign-up: the
               organization&apos;s owner made your account and sent you its email and password.
             </p>
-            <p className="text-sm">
+            <p className="text-base">
               <Link
                 href={`/sign-in?next=${encodeURIComponent(`/invite/${token}`)}`}
                 className="tap font-semibold text-carbon underline"
@@ -125,20 +125,18 @@ export default function InvitePage() {
         ) : null}
         {invite ? (
           <Card variant="roomy" aria-labelledby="invite-offer">
-            <h2 id="invite-offer" className="font-semibold">
-              As {roleName(invite.role).toLowerCase()}
-            </h2>
+            <SectionTitle id="invite-offer">As {roleName(invite.role).toLowerCase()}</SectionTitle>
             {invite.standing === 'this' ? (
-              <p className="text-sm">
+              <p className="text-base">
                 You are already in {invite.organization.name}.{' '}
                 <Link href="/" className="tap font-semibold text-carbon underline">
                   Go to Home
                 </Link>
               </p>
             ) : invite.state !== 'pending' ? (
-              <p className="text-sm">{STATE_TEXT[invite.state]}</p>
+              <p className="text-base">{STATE_TEXT[invite.state]}</p>
             ) : invite.standing === 'not_empty' ? (
-              <p className="text-sm">
+              <p className="text-base">
                 You already have receipts, settings or other people in an organization of your own,
                 and joining would leave them behind, so this account can&apos;t join. Ask the owner
                 to invite another email of yours instead.

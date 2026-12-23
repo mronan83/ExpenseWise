@@ -163,3 +163,95 @@ function findProblems(): LayoutProblem[] {
 export function layoutProblems(page: Page): Promise<LayoutProblem[]> {
   return page.evaluate(findProblems);
 }
+
+/**
+ * Runs in the page. Finds text, headings, buttons and fields that aren't set as every screen
+ * sets them (#122, US-UX-10, docs/brand.md): sizes outside the type scale, a section heading of
+ * its own look, small print where someone has to read, an amount in the receipt's typeface, a
+ * button too short for a thumb, and a field an iPhone would zoom in on.
+ */
+function findTypeProblems(): LayoutProblem[] {
+  const out: LayoutProblem[] = [];
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const inRem = (el: Element) => parseFloat(getComputedStyle(el).fontSize) / rem;
+  const text = (el: Element) => (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 50);
+  const add = (check: string, el: Element, detail?: string) => {
+    out.push({ check, what: `${el.tagName.toLowerCase()} "${text(el)}"`, detail });
+  };
+  const shown = (el: Element) => {
+    const box = el.getBoundingClientRect();
+    return box.width > 1 && box.height > 1 && el.checkVisibility();
+  };
+  const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+  // The five steps, and the two an amount is typed at (US-UX-11).
+  const SCALE = [0.75, 0.875, 1, 1.125, 1.75, 1.5, 2.25];
+  // Tab labels, dense tables and the like, where 12 pixels is meant.
+  const SMALL_PRINT = 'nav[aria-label="Main"], table, [data-small-print]';
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set<Element>();
+  while (walker.nextNode()) {
+    const el = walker.currentNode.parentElement;
+    if (!el || seen.has(el) || !walker.currentNode.textContent?.trim()) continue;
+    seen.add(el);
+    if (el.closest('script, style, svg, option') || !shown(el)) continue;
+    const size = inRem(el);
+    if (!SCALE.some((step) => near(size, step))) add('off the type scale', el, `${size}rem`);
+    const mono = getComputedStyle(el).fontFamily.includes('Mono');
+    if (near(size, 0.75) && !mono && !el.closest(SMALL_PRINT)) add('small print to read', el);
+    if (mono && /^[-−]?[$€£¥]\s?[\d,.]+$/.test(text(el))) add('an amount in monospace', el);
+  }
+  for (const el of document.querySelectorAll('h1, h2, h3, legend, dt, th, p, span')) {
+    if (shown(el) && getComputedStyle(el).textTransform === 'uppercase') add('in capitals', el);
+  }
+  for (const el of document.querySelectorAll('h2')) {
+    if (!shown(el) || el.closest('dialog')) continue;
+    const style = getComputedStyle(el);
+    if (!near(inRem(el), 1) || style.fontWeight !== '600' || style.textTransform !== 'none') {
+      add('a section heading of its own look', el, `${style.fontSize} ${style.fontWeight}`);
+    }
+  }
+  for (const el of document.querySelectorAll('button, a[href], label:has(> input[type=file])')) {
+    if (!shown(el)) continue;
+    const style = getComputedStyle(el);
+    const filled = style.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    if (!filled && parseFloat(style.borderTopWidth) === 0) continue;
+    const height = el.getBoundingClientRect().height;
+    if (height < 44 - 0.5) add('a button too short for a thumb', el, `${Math.round(height)}px`);
+  }
+  for (const el of document.querySelectorAll('input, select, textarea')) {
+    if (!shown(el) || el.matches('[type=checkbox], [type=radio], [type=file]')) continue;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    if (size < 16) {
+      add('a field an iPhone zooms in on', el, `${el.getAttribute('name') ?? ''} ${size}px`);
+    }
+  }
+  return out;
+}
+
+export function typeProblems(page: Page): Promise<LayoutProblem[]> {
+  return page.evaluate(findTypeProblems);
+}
+
+/**
+ * Waits until no sheet is still moving. It looks on a timer, not on the browser's frames, which
+ * Playwright does by default: iPhone WebKit in CI has stopped drawing them partway through a
+ * sheet's rise, and then the wait itself could never end.
+ */
+export const still = (page: Page) =>
+  page.waitForFunction(() => !document.querySelector('[data-moving]'), undefined, { polling: 50 });
+
+/**
+ * Puts the bars in the page's flow while `check` runs. The tab bar and the header cover whatever
+ * is scrolled under them until the person scrolls on; that is not a target too small to tap.
+ * Focus never stops behind one (scroll-padding in globals.css).
+ */
+export async function withBarsInPlace<T>(page: Page, check: () => Promise<T>): Promise<T> {
+  const style = await page.addStyleTag({
+    content:
+      'div:has(> nav[aria-label="Main"]), [data-screen-header], [data-action-bar] { position: static !important; }',
+  });
+  const result = await check();
+  await style.evaluate((el) => (el as Element).remove());
+  return result;
+}

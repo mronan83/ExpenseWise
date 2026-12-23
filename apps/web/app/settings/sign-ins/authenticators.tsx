@@ -22,7 +22,7 @@ import {
   type Enrollment,
 } from '../../../lib/second-factor';
 import { CodeField } from '../../second-factor';
-import { Button, Card, Field, toneClass } from '../../ui';
+import { Button, Card, Field, SectionTitle, toneClass } from '../../ui';
 
 type Load =
   | { state: 'loading' }
@@ -137,9 +137,7 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
 
   return (
     <Card variant="roomy" aria-labelledby="authenticators-title">
-      <h2 id="authenticators-title" className="font-semibold">
-        Authenticator apps
-      </h2>
+      <SectionTitle id="authenticators-title">Authenticator apps</SectionTitle>
       <p className="text-sm text-ink-2">
         With an authenticator app, signing in asks for the {SECOND_FACTOR_CODE_LENGTH}-digit code it
         shows as well as your password, and so do changes to your organization&apos;s settings,
@@ -147,7 +145,7 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
         {load.switchedOn ? '.' : ', once your organization switches the second factor on.'}
       </p>
       {offer.beforeSwitchingOn ? (
-        <p className="text-sm">
+        <p className="text-base">
           The second factor is off for your organization. Add your authenticator app here and enter
           its code first: switching it on in{' '}
           <Link href="/settings/features" className="font-semibold text-carbon underline">
@@ -161,18 +159,19 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
           {load.apps.map((app) => (
             <li key={app.id} className="flex items-center justify-between gap-3 py-2">
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-medium">{app.name}</span>
-                <span className="text-xs text-ink-2">Added {showDate(app.addedAt)}</span>
+                <span className="truncate text-base font-semibold">{app.name}</span>
+                <span className="text-sm text-ink-2">Added {showDate(app.addedAt)}</span>
               </span>
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 type="button"
                 onClick={() => remove(app)}
                 disabled={busy}
                 aria-label={`Remove ${app.name}`}
-                className="rounded-lg border border-rule px-3 py-1.5 text-sm font-semibold disabled:opacity-60"
               >
                 Remove
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -187,7 +186,7 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
       ) : null}
       {adding ? (
         <div className="flex flex-col gap-3">
-          <p className="text-sm">
+          <p className="text-base">
             Scan this with your authenticator app, or type the key into it. Then enter the code it
             shows.
           </p>
@@ -200,7 +199,7 @@ export function Authenticators({ onAdded }: { onAdded?: () => void } = {}) {
             height={180}
             className="size-44 rounded-lg bg-white p-2"
           />
-          <p className="text-sm">
+          <p className="text-base">
             Key: <code className="font-mono break-all">{adding.secret}</code>
           </p>
           <form onSubmit={finish} className="flex flex-col gap-3">

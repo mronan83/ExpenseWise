@@ -216,7 +216,7 @@ export function PlaceField({
       : '';
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium text-ink-2">
+      <label htmlFor={id} className="text-sm font-medium text-ink-2">
         {label}
       </label>
       <input
@@ -280,26 +280,26 @@ export function PlaceField({
           >
             {/* Spaces between the parts, so a screen reader reads them apart. */}
             <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-              <span className="text-sm font-semibold break-words text-ink">{choice.name}</span>{' '}
-              {choice.tag ? <span className="text-xs text-ink-2">{choice.tag}</span> : null}
+              <span className="text-base font-semibold break-words text-ink">{choice.name}</span>{' '}
+              {choice.tag ? <span className="text-sm text-ink-2">{choice.tag}</span> : null}
             </span>{' '}
             {choice.detail ? (
-              <span className="text-xs break-words text-ink-2">{choice.detail}</span>
+              <span className="text-sm break-words text-ink-2">{choice.detail}</span>
             ) : null}
           </li>
         ))}
       </ul>
       {shown && suggested && answer ? (
-        <p className="text-xs text-ink-2">{answer.attribution}</p>
+        <p className="text-sm text-ink-2">{answer.attribution}</p>
       ) : null}
       <p role="status" className="sr-only">
         {status}
       </p>
       {value.place && value.pick ? (
-        <p className="text-xs text-ink-2">Picked, so it is measured from exactly this place.</p>
+        <p className="text-sm text-ink-2">Picked, so it is measured from exactly this place.</p>
       ) : null}
       {answer?.problem && open ? (
-        <p className="text-xs text-ink-2">{suggestionProblem(answer.problem)}</p>
+        <p className="text-sm text-ink-2">{suggestionProblem(answer.problem)}</p>
       ) : null}
     </div>
   );

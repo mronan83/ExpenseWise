@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { typeProblems } from './layout';
 
 test.describe('sign-in and AI provider settings', () => {
   test('links to settings from the home page', async ({ page }) => {
@@ -88,6 +89,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(results.violations).toEqual([]);
+        expect(await typeProblems(page), 'set as every screen is').toEqual([]);
       });
     }
   });

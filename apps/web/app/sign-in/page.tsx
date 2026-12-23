@@ -8,7 +8,7 @@ import { codeNeeded } from '../../lib/second-factor';
 import { supabase } from '../../lib/supabase';
 import { Wordmark } from '../brand';
 import { RefreshButton } from '../refresh';
-import { Field, Screen, ScreenHeader, Title } from '../ui';
+import { Button, Field, Screen, ScreenHeader, Title } from '../ui';
 
 /**
  * Where to go after signing in: an invite link that sent the person here (#29). Only a path
@@ -83,13 +83,9 @@ export default function SignInPage() {
                 className="rounded-lg border border-rule bg-sheet px-3 py-2 text-base"
               />
             </Field>
-            <button
-              type="submit"
-              disabled={busy}
-              className="mt-2 rounded-lg bg-carbon px-4 py-2 font-semibold text-carbon-ink disabled:opacity-60"
-            >
+            <Button type="submit" disabled={busy} className="mt-2">
               {busy ? 'Signing in…' : 'Sign in'}
-            </button>
+            </Button>
             <p role="alert" className="min-h-5 text-sm text-warn">
               {error}
             </p>

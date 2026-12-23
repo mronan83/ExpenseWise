@@ -19,11 +19,13 @@ import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
 import {
   Button,
+  Field,
   FieldRow,
   inputClass,
   Screen,
   ScreenHeader,
   ScreenMain,
+  SectionTitle,
   Title,
   toneClass,
 } from '../../ui';
@@ -120,8 +122,6 @@ const describeError = (error: unknown) =>
     ? [error.message, error.detail].filter(Boolean).join('. ')
     : 'Something went wrong. Try again.';
 
-const labelClass = 'flex flex-col gap-1 text-xs font-medium text-ink-2';
-
 /**
  * Settings › Organization (FR-PLT-11, FR-INT-19, FR-EXP-18): the caller's role, then the
  * organization's details, its duplicate time window and the types the company pays directly,
@@ -186,7 +186,7 @@ export default function OrganizationSettingsPage() {
         <Title>Organization</Title>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="tap font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -212,7 +212,7 @@ export default function OrganizationSettingsPage() {
                 )}
                 <span className="font-semibold">{ROLES[load.role]}</span>.
               </p>
-              <p className="text-xs text-ink-2">
+              <p className="text-sm text-ink-2">
                 A role belongs to you, not to an address: each of your{' '}
                 <Link href="/settings/sign-ins" className="tap text-carbon underline">
                   sign-ins
@@ -247,11 +247,9 @@ function Card({ id, title, children }: { id: string; title: string; children: Re
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 text-sm"
+      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5"
     >
-      <h2 id={`${id}-title`} className="text-base font-semibold">
-        {title}
-      </h2>
+      <SectionTitle id={`${id}-title`}>{title}</SectionTitle>
       {children}
     </section>
   );
@@ -295,7 +293,7 @@ function DetailsCard({
             <Row key={field} label={LABELS[field]} value={value} />
           ))}
         </dl>
-        <p className="text-xs text-ink-2">Only your organization’s owner can change these.</p>
+        <p className="text-sm text-ink-2">Only your organization’s owner can change these.</p>
       </Card>
     );
   }
@@ -332,7 +330,7 @@ function DetailsCard({
   return (
     <Card id="details" title="Details">
       <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
-        <label className={labelClass}>
+        <Field>
           {LABELS.name}
           <input
             name="name"
@@ -343,8 +341,8 @@ function DetailsCard({
             autoComplete="organization"
             className={inputClass}
           />
-        </label>
-        <label className={labelClass}>
+        </Field>
+        <Field>
           {LABELS.homeCurrency}
           <select
             name="homeCurrency"
@@ -362,9 +360,9 @@ function DetailsCard({
             Reports opened from now on are in it. Reports already opened keep theirs, and no amount
             is converted.
           </span>
-        </label>
+        </Field>
         <FieldRow>
-          <label className={labelClass}>
+          <Field>
             {LABELS.country}
             <input
               name="country"
@@ -376,8 +374,8 @@ function DetailsCard({
               placeholder="US"
               className={inputClass}
             />
-          </label>
-          <label className={labelClass}>
+          </Field>
+          <Field>
             {LABELS.locale}
             <input
               name="locale"
@@ -388,9 +386,9 @@ function DetailsCard({
               placeholder="en-US"
               className={inputClass}
             />
-          </label>
+          </Field>
         </FieldRow>
-        <label className={labelClass}>
+        <Field>
           {LABELS.timeZone}
           <select
             name="timeZone"
@@ -409,8 +407,8 @@ function DetailsCard({
             When your day ends: trips and local expenses join a report 24 hours after their day ends
             here, and a report’s day 28 is counted on this calendar.
           </span>
-        </label>
-        <label className={labelClass}>
+        </Field>
+        <Field>
           {LABELS.address}
           <textarea
             name="address"
@@ -421,9 +419,9 @@ function DetailsCard({
             autoComplete="street-address"
             className={inputClass}
           />
-        </label>
+        </Field>
         <FieldRow>
-          <label className={labelClass}>
+          <Field>
             {LABELS.industry}
             <input
               name="industry"
@@ -433,8 +431,8 @@ function DetailsCard({
               autoComplete="off"
               className={inputClass}
             />
-          </label>
-          <label className={labelClass}>
+          </Field>
+          <Field>
             {LABELS.size}
             <select
               name="size"
@@ -449,7 +447,7 @@ function DetailsCard({
                 </option>
               ))}
             </select>
-          </label>
+          </Field>
         </FieldRow>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={busy || changed.length === 0}>
@@ -476,7 +474,7 @@ function WindowCard({ setting, onSaved }: { setting: DuplicateWindow; onSaved: (
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const explain = (
-    <p className="text-ink-2">
+    <p className="text-sm text-ink-2">
       Two receipts from the same place, this many minutes apart or less, are held as one purchase
       for a look. 0 means the same minute only; {setting.defaultMinutes} is where it starts. A
       change judges receipts read from then on; pairs already decided stay as they are.
@@ -488,7 +486,7 @@ function WindowCard({ setting, onSaved }: { setting: DuplicateWindow; onSaved: (
       <Card id="window" title="Duplicate time window">
         <p className="text-base font-semibold">{minutesText(setting.minutes)}</p>
         {explain}
-        <p className="text-xs text-ink-2">Only your organization’s owner can change it.</p>
+        <p className="text-sm text-ink-2">Only your organization’s owner can change it.</p>
       </Card>
     );
   }
@@ -525,7 +523,7 @@ function WindowCard({ setting, onSaved }: { setting: DuplicateWindow; onSaved: (
     <Card id="window" title="Duplicate time window">
       {explain}
       <form onSubmit={(e) => void save(e)} className="flex flex-wrap items-end gap-3">
-        <label className={labelClass}>
+        <Field>
           Minutes, 0 to {setting.maxMinutes}
           <input
             name="minutes"
@@ -539,7 +537,7 @@ function WindowCard({ setting, onSaved }: { setting: DuplicateWindow; onSaved: (
             onChange={(e) => setMinutes(e.target.value)}
             className={`${inputClass} w-28`}
           />
-        </label>
+        </Field>
         <Button type="submit" disabled={busy || minutes === String(setting.minutes)}>
           {busy ? 'Saving…' : 'Save window'}
         </Button>
@@ -562,7 +560,7 @@ function CompanyPaysCard({ catalog }: { catalog: Catalog | 'no-categories' }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<Message>(null);
   const explain = (
-    <p className="text-ink-2">
+    <p className="text-sm text-ink-2">
       An expense of a ticked type, such as airfare your employer books, is paid by the company: it
       stays on its trip and in the trip’s cost, and is never claimed. Anyone can switch one expense
       either way. A change here reaches every expense not yet on a submitted report, except one
@@ -574,7 +572,7 @@ function CompanyPaysCard({ catalog }: { catalog: Catalog | 'no-categories' }) {
     return (
       <Card id="company-pays" title="Paid by the company directly">
         {explain}
-        <p className="text-ink-2">
+        <p className="text-sm text-ink-2">
           It goes by expense type, which comes with categories. The owner switches Categories on in{' '}
           <Link href="/settings/features" className="tap text-carbon underline">
             Features
@@ -640,7 +638,7 @@ function CompanyPaysCard({ catalog }: { catalog: Catalog | 'no-categories' }) {
         ))}
       </fieldset>
       {catalog.canManage ? null : (
-        <p className="text-xs text-ink-2">Only an owner or finance admin can change it.</p>
+        <p className="text-sm text-ink-2">Only an owner or finance admin can change it.</p>
       )}
       <Status message={message} />
     </Card>

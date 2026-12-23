@@ -10,7 +10,16 @@ import { supabase } from '../../../lib/supabase';
 import { SettingsNav } from '../nav';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { Button, Card, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
+import {
+  Button,
+  Card,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  Title,
+  toneClass,
+} from '../../ui';
 
 type Provider = 'anthropic' | 'openai';
 
@@ -120,7 +129,7 @@ export default function AiSettingsPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -230,9 +239,7 @@ function ProviderCard({
   return (
     <Card variant="roomy" aria-labelledby={`${inputId}-title`}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={`${inputId}-title`} className="font-semibold">
-          {info.name}
-        </h2>
+        <SectionTitle id={`${inputId}-title`}>{info.name}</SectionTitle>
         <span className="text-sm text-ink-2">
           {status.configured ? `Key ending ${status.keyHint}` : 'No key'}
         </span>
@@ -253,9 +260,9 @@ function ProviderCard({
           spellCheck={false}
           required
           minLength={8}
-          className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-sm"
+          className="rounded-lg border border-rule bg-paper px-3 py-2 font-mono text-base"
         />
-        <p className="text-xs text-ink-2">
+        <p className="text-sm text-ink-2">
           From{' '}
           <a href={info.url} target="_blank" rel="noreferrer" className="text-carbon underline">
             {info.where}

@@ -10,7 +10,17 @@ import { SettingsNav } from '../nav';
 import { Authenticators } from './authenticators';
 import { Wordmark } from '../../brand';
 import { RefreshButton } from '../../refresh';
-import { Button, Card, Field, Screen, ScreenHeader, ScreenMain, Title, toneClass } from '../../ui';
+import {
+  Button,
+  Card,
+  Field,
+  Screen,
+  ScreenHeader,
+  ScreenMain,
+  SectionTitle,
+  Title,
+  toneClass,
+} from '../../ui';
 
 interface SignIn {
   id: string;
@@ -192,7 +202,7 @@ export default function SignInsPage() {
         </p>
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
-          <p className="text-sm">
+          <p className="text-base">
             <Link href="/sign-in" className="font-semibold text-carbon underline">
               Sign in
             </Link>{' '}
@@ -206,10 +216,8 @@ export default function SignInsPage() {
         ) : null}
         {load.state === 'held' ? (
           <Card variant="roomy" aria-labelledby="held-title">
-            <h2 id="held-title" className="font-semibold">
-              This email needs its own authenticator
-            </h2>
-            <p className="text-sm">
+            <SectionTitle id="held-title">This email needs its own authenticator</SectionTitle>
+            <p className="text-base">
               <span className="font-semibold break-all">
                 {load.email ?? 'The email you signed in with'}
               </span>{' '}
@@ -233,9 +241,7 @@ export default function SignInsPage() {
         {load.state === 'ready' ? (
           <>
             <Card variant="roomy" aria-labelledby="sign-ins-title">
-              <h2 id="sign-ins-title" className="font-semibold">
-                Your sign-ins
-              </h2>
+              <SectionTitle id="sign-ins-title">Your sign-ins</SectionTitle>
               {lettingIn(load.signIns) ? (
                 <p className="text-sm text-ink-2">
                   You have an authenticator app, so only the emails you let in open ExpenseWise; the
@@ -247,36 +253,38 @@ export default function SignInsPage() {
                 {load.signIns.map((s) => (
                   <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">{s.email}</span>
-                      <span className="text-xs text-ink-2">
+                      <span className="truncate text-base font-semibold">{s.email}</span>
+                      <span className="text-sm text-ink-2">
                         {s.current ? 'The one you are using now' : `Linked ${showDate(s.linkedAt)}`}
                       </span>
                       {lettingIn(load.signIns) ? (
-                        <span className="text-xs text-ink-2">{letInState(s)}</span>
+                        <span className="text-sm text-ink-2">{letInState(s)}</span>
                       ) : null}
                     </span>
                     {s.current ? null : (
                       <span className="flex flex-wrap gap-2">
                         {load.canLetIn ? (
-                          <button
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             type="button"
                             onClick={() => (s.letIn === 'no' ? letIn(s) : withdraw(s))}
                             disabled={busy}
                             aria-label={`${s.letIn === 'no' ? 'Let in' : 'Withdraw'} ${s.email}`}
-                            className="rounded-lg border border-rule px-3 py-1.5 text-sm font-semibold disabled:opacity-60"
                           >
                             {s.letIn === 'no' ? 'Let in' : 'Withdraw'}
-                          </button>
+                          </Button>
                         ) : null}
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           type="button"
                           onClick={() => remove(s)}
                           disabled={busy}
                           aria-label={`Remove ${s.email}`}
-                          className="rounded-lg border border-rule px-3 py-1.5 text-sm font-semibold disabled:opacity-60"
                         >
                           Remove
-                        </button>
+                        </Button>
                       </span>
                     )}
                   </li>
@@ -284,9 +292,7 @@ export default function SignInsPage() {
               </ul>
             </Card>
             <Card variant="roomy" aria-labelledby="link-title">
-              <h2 id="link-title" className="font-semibold">
-                Add another email you use
-              </h2>
+              <SectionTitle id="link-title">Add another email you use</SectionTitle>
               <p className="text-sm text-ink-2">
                 Enter that account&apos;s email and password to show it&apos;s yours. You stay
                 signed in as you are now.

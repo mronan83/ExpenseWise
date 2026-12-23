@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiProblem } from '../../../lib/api';
 import type { ExpenseDetail, RefundCandidate, RefundLink } from '../../../lib/expenses';
 import { formatMoney } from '../../../lib/receipts';
-import { Card, Money } from '../../ui';
+import { Button, Card, Money, SectionTitle } from '../../ui';
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -73,12 +73,10 @@ export function Refund({
 
   return (
     <Card variant="compact" id="refund" aria-labelledby="refund-title">
-      <h2 id="refund-title" className="text-base font-semibold">
-        {isRefund ? 'Refund' : 'Refunds'}
-      </h2>
+      <SectionTitle id="refund-title">{isRefund ? 'Refund' : 'Refunds'}</SectionTitle>
       {!isRefund ? (
         <>
-          <p className="text-xs text-ink-2">
+          <p className="text-sm text-ink-2">
             Money given back on this purchase. Each nets it down on the claim.
           </p>
           <ul className="flex flex-col gap-1">
@@ -102,7 +100,7 @@ export function Refund({
               {linkLine(refund.of)}
             </Link>
           </p>
-          <p className="text-xs text-ink-2">
+          <p className="text-sm text-ink-2">
             {['ready', 'needs_review', 'processing'].includes(refund.of.status)
               ? 'It goes where its purchase goes, so the two net down on the same claim.'
               : 'Its purchase was claimed already, so it goes on your open report as money paid back.'}
@@ -111,14 +109,15 @@ export function Refund({
               : ''}
           </p>
           {expense.editable ? (
-            <button
+            <Button
+              variant="quiet"
               type="button"
               onClick={() => void pair(null)}
               disabled={busy}
-              className="self-start rounded-lg px-4 py-2 text-sm font-semibold text-carbon disabled:opacity-60"
+              className="self-start"
             >
               Unpair
-            </button>
+            </Button>
           ) : null}
         </>
       ) : (
@@ -127,11 +126,11 @@ export function Refund({
             Money given back. It counts in no claim until it’s paired with the purchase it refunds.
           </p>
           {!expense.editable ? (
-            <p className="text-xs text-ink-2">Confirm its receipt first, then pair it here.</p>
+            <p className="text-sm text-ink-2">Confirm its receipt first, then pair it here.</p>
           ) : candidates === null ? (
-            <p className="text-xs text-ink-2">Looking for its purchase…</p>
+            <p className="text-sm text-ink-2">Looking for its purchase…</p>
           ) : candidates.length === 0 ? (
-            <p className="text-xs text-ink-2">
+            <p className="text-sm text-ink-2">
               None of your purchases fits it: one in its currency, dated on or up to 180 days before
               it, with that much left to give back. If its purchase was never claimed here, delete
               this refund from its receipt.
@@ -146,20 +145,19 @@ export function Refund({
                   <span className="min-w-0">
                     <span className="block font-semibold">{linkLine(c)}</span>
                     {c.left && c.amount && c.left.amountMinor !== c.amount.amountMinor ? (
-                      <span className="block text-xs text-ink-2">
+                      <span className="block text-sm text-ink-2">
                         <Money value={c.left} /> left to give back
                       </span>
                     ) : null}
                   </span>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => void pair(c.id)}
                     disabled={busy}
                     aria-label={`Pair with ${linkLine(c)}`}
-                    className="min-h-11 rounded-lg bg-carbon px-4 text-sm font-semibold text-carbon-ink disabled:opacity-60"
                   >
                     Pair
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
