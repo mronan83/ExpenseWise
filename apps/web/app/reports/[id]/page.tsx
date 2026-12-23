@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { api, apiDownload, ApiProblem } from '../../../lib/api';
 import { EXPENSE_STATUS } from '../../../lib/expenses';
-import { useFeatures } from '../../../lib/features';
+import { loadFeatures, useFeatures } from '../../../lib/features';
 import { formatMoney } from '../../../lib/receipts';
 import {
   asSpent,
@@ -28,6 +28,7 @@ import { CATEGORIES_FLAG } from '../../../lib/categories';
 import { SPLIT_FLAG } from '../../../lib/itemized';
 import { APPROVAL_FLAG } from '../../../lib/approval';
 import type { CompanyPaidSection } from '../../../lib/company-paid';
+import { CheckAndSubmit } from '../../claim-sheet';
 import { ApprovalPanel } from './approval';
 import { ByCategory } from './by-category';
 import { RefreshButton } from '../../refresh';
@@ -81,7 +82,7 @@ function verdict(report: ReportDetail, approval: boolean): string {
   const things = n === 1 ? '1 thing needs you' : `${n} things need you`;
   if (report.status === 'closed') {
     return approval
-      ? 'Submit it for approval when you’re ready. Until then you can reopen it.'
+      ? 'Check it and submit it when you’re ready. Until then you can reopen it.'
       : 'You can reopen it until it is submitted. Submitting for reimbursement comes next.';
   }
   if (report.status === 'approved') return 'It is approved, and locked.';
@@ -92,7 +93,11 @@ function verdict(report: ReportDetail, approval: boolean): string {
   if (report.warning) {
     return `${things}. Close it by ${day(report.closesAt)}, or reimbursement will be delayed.`;
   }
-  if (report.canClose) return 'Everything on it is ready. Close it when you’re done.';
+  if (report.canClose) {
+    return approval
+      ? 'Everything on it is ready. Check it and submit it when you’re done.'
+      : 'Everything on it is ready. Close it when you’re done.';
+  }
   if (n > 0) return `${things} before it can close. It closes itself ${day(report.closesAt)}.`;
   return 'Nothing is on it yet.';
 }
@@ -123,6 +128,8 @@ export default function ReportPage() {
       const [report, list] = await Promise.all([
         api<ReportDetail>(`/v1/reports/${id}`),
         api<{ reports: ReportSummary[] }>('/v1/reports'),
+        // What is on decides which buttons it has, so they are all there from the start.
+        loadFeatures(),
       ]);
       setLoad({
         state: 'ready',
@@ -269,6 +276,57 @@ export default function ReportPage() {
                 </p>
               ) : null}
             </section>
+
+            {/* Under the totals, above every part that is read later, so they stay put (GAP-64). */}
+            <div className="flex flex-wrap items-center gap-3">
+              {features(APPROVAL_FLAG) && (report.canClose || report.status === 'closed') ? (
+                <CheckAndSubmit reportId={id} onChanged={() => void refresh()} />
+              ) : null}
+              {open ? (
+                <Button
+                  variant={features(APPROVAL_FLAG) ? 'secondary' : 'primary'}
+                  type="button"
+                  onClick={() => void act('close', 'Closed. Submitting it comes next.')}
+                  disabled={busy || !report.canClose}
+                >
+                  {busy ? 'Working…' : 'Close the report'}
+                </Button>
+              ) : null}
+              {report.status === 'closed' ? (
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => void act('reopen', 'Reopened.')}
+                  disabled={busy}
+                >
+                  {busy ? 'Working…' : 'Reopen'}
+                </Button>
+              ) : null}
+              <span className="text-xs text-ink-2">Opened {showDate(report.openedAt)}</span>
+            </div>
+            {features('reports.export') &&
+            (features(APPROVAL_FLAG)
+              ? !['open', 'closed'].includes(report.status)
+              : report.status !== 'open') ? (
+              <div className="flex flex-wrap items-center gap-3">
+                {(['csv', 'pdf'] as const).map((format) => (
+                  <Button
+                    variant="secondary"
+                    key={format}
+                    type="button"
+                    onClick={() => void download(format)}
+                    disabled={busy || exporting !== null}
+                  >
+                    {exporting === format ? 'Exporting…' : `Export ${format.toUpperCase()}`}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
+            {message ? (
+              <p role="status" className="text-sm">
+                {message}
+              </p>
+            ) : null}
 
             {report.tripItems.length > 0 ? (
               <section aria-labelledby="trips-title" className="flex flex-col gap-2">
@@ -446,52 +504,6 @@ export default function ReportPage() {
                   ))}
                 </Card>
               </section>
-            ) : null}
-
-            <div className="flex flex-wrap items-center gap-3">
-              {open ? (
-                <Button
-                  type="button"
-                  onClick={() => void act('close', 'Closed. Submitting it comes next.')}
-                  disabled={busy || !report.canClose}
-                >
-                  {busy ? 'Working…' : 'Close the report'}
-                </Button>
-              ) : null}
-              {report.status === 'closed' ? (
-                <Button
-                  variant="secondary"
-                  type="button"
-                  onClick={() => void act('reopen', 'Reopened.')}
-                  disabled={busy}
-                >
-                  {busy ? 'Working…' : 'Reopen'}
-                </Button>
-              ) : null}
-              <span className="text-xs text-ink-2">Opened {showDate(report.openedAt)}</span>
-            </div>
-            {features('reports.export') &&
-            (features(APPROVAL_FLAG)
-              ? !['open', 'closed'].includes(report.status)
-              : report.status !== 'open') ? (
-              <div className="flex flex-wrap items-center gap-3">
-                {(['csv', 'pdf'] as const).map((format) => (
-                  <Button
-                    variant="secondary"
-                    key={format}
-                    type="button"
-                    onClick={() => void download(format)}
-                    disabled={busy || exporting !== null}
-                  >
-                    {exporting === format ? 'Exporting…' : `Export ${format.toUpperCase()}`}
-                  </Button>
-                ))}
-              </div>
-            ) : null}
-            {message ? (
-              <p role="status" className="text-sm">
-                {message}
-              </p>
             ) : null}
           </>
         ) : null}

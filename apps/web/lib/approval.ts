@@ -1,3 +1,4 @@
+import type { ExpenseCategory } from './categories';
 import type { PaidBy } from './company-paid';
 import type { ExpenseAmount, ExpenseField } from './expenses';
 import type { ReportStatus } from './reports';
@@ -37,6 +38,8 @@ export interface ReviewedExpense {
   rejection: { reason: string; automatic: boolean } | null;
   /** Who paid it, while Paid by the company is on: the company's is never claimed (FR-EXP-17). */
   paidBy?: PaidBy;
+  /** Its category and type, while categories are on. */
+  category?: ExpenseCategory;
 }
 
 /** A report's approval as the caller sees it (#24). */

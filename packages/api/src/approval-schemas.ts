@@ -1,5 +1,6 @@
 import { APPROVAL_NOTE_MAX } from '@expensewise/domain';
 import { z } from '@hono/zod-openapi';
+import { ExpenseCategorySchema } from './category-schemas.ts';
 import {
   ExpenseAmountSchema,
   PaidBySchema,
@@ -52,6 +53,11 @@ const ReviewedExpenseSchema = z
     // Only while Paid by the company is switched on (FR-EXP-17): one the company paid is never
     // claimed, and is rejected like any other.
     paidBy: PaidBySchema.optional(),
+    category: ExpenseCategorySchema.optional().openapi({
+      description:
+        'Its category and type, chosen, suggested or missing, to check before the report is ' +
+        'submitted. Only until then, and only while expenses.categories is on.',
+    }),
   })
   .openapi('ReviewedExpense');
 

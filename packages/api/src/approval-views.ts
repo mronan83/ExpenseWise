@@ -8,6 +8,7 @@ import {
 } from '@expensewise/domain';
 import type { ApprovalData, ReviewedExpense } from './approval.ts';
 import type { Identity } from './auth.ts';
+import type { ExpenseCategory } from './category-views.ts';
 import { proofOf } from './expense-views.ts';
 import { amountView } from './receipt-views.ts';
 
@@ -27,6 +28,7 @@ function expenseView(
   { expense, proof, check }: ReviewedExpense,
   rejection: { reason: string; automatic: boolean } | undefined,
   companyPaid: boolean,
+  category: ExpenseCategory | undefined,
 ) {
   const shown = proof ? proofOf(proof).values : null;
   return {
@@ -47,13 +49,15 @@ function expenseView(
     claimReason: expense.claimReason ?? null,
     excludedLines: expense.excludedLines,
     rejection: rejection ?? null,
+    // While categories are on, so a claim is seen with them before it is submitted (US-UX-11).
+    ...(category ? { category } : {}),
     // Who paid it, while Paid by the company is on: one the company paid is never claimed.
     ...(companyPaid ? { paidBy: paidByOf(expense.companyPaid ?? false) } : {}),
   };
 }
 
 const WHY = {
-  not_closed: 'Once it is closed, submit it here for approval.',
+  not_closed: 'Once everything on it is ready, check it and submit it.',
   differs:
     'An expense on it differs from its receipt without a reason. Fix it, or say why it claims less.',
   no_approver:
@@ -72,13 +76,15 @@ type Why = keyof typeof WHY;
 /**
  * A report's approval as the caller sees it (#24): who it is with, each expense against its
  * receipt, a return's comment and rejections while it is back, and what the caller may do.
- * With `companyPaid`, each expense says who paid it (FR-EXP-17).
+ * With `companyPaid`, each expense says who paid it (FR-EXP-17); with `categories`, its
+ * category and type, for a report not submitted yet.
  */
 export function approvalView(
   data: ApprovalData,
   caller: Membership,
   identity: Pick<Identity, 'assuranceLevel'>,
   companyPaid = false,
+  categories: ReadonlyMap<string, ExpenseCategory> = new Map(),
 ) {
   const { report } = data.contents;
   const mine = report.memberId === caller.memberId;
@@ -149,7 +155,9 @@ export function approvalView(
       createdAt: s.createdAt.toISOString(),
     })),
     returned,
-    expenses: data.expenses.map((e) => expenseView(e, rejected.get(e.expense.id), companyPaid)),
+    expenses: data.expenses.map((e) =>
+      expenseView(e, rejected.get(e.expense.id), companyPaid, categories.get(e.expense.id)),
+    ),
     can,
     why: why ? { code: why, detail: WHY[why] } : null,
     secondFactor,

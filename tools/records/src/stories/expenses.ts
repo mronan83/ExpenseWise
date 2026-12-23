@@ -1155,7 +1155,7 @@ export const EXPENSE_STORIES: readonly Story[] = [
       {
         id: 'AC2',
         given: 'a suggestion',
-        when: 'I tap Use this, or choose another',
+        when: 'I tap Use this, or choose another, or tap Looks right on its receipt with it shown',
         then: 'what I chose is the expense’s, recorded as mine; until then nothing is stored',
         decided: { by: 'blueprint', source: 'arch §6.5' },
         checks: [

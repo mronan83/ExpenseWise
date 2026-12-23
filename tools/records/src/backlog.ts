@@ -661,16 +661,14 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'Try a rebuilt receipt review on your iPhone before the main path is rebuilt',
     type: 'Decision',
     detail:
-      'The gate before phase 3 (Q65): a prototype of the receipt review you can use on your iPhone, with the taps the main path takes today counted. You decide whether phase 3 goes ahead as drawn, and the tap count it has to beat (NFR-UX-12).',
+      'The gate before phase 3 (Q65): a prototype of the receipt review you can use on your iPhone, with the taps the main path takes today counted. You decide whether phase 3 goes ahead as drawn, and the tap count it has to beat (NFR-UX-12). Your answer of Dec 23: “Go”, as drawn.',
     priority: 'P2',
     effort: 'S',
     severity: 'Low',
-    blocker: {
-      kind: 'owner',
-      ask: 'Ready for you: the prototype is built (5 and 7 taps) and today’s taps are counted (9 and 12, PR #114). Try it on your iPhone and decide',
-    },
+    blocker: { kind: 'none' },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-12'],
+    done: { date: '2026-12-23', in: 'PR #114' },
   },
   {
     num: 102,
@@ -996,6 +994,19 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 127,
+    title: 'Needs you rows handled with a swipe',
+    type: 'Feature',
+    detail:
+      'Split from #121: the prototype you said Go to doesn’t draw it. A row in Needs you is dealt with where it is, by a swipe or the button that does the same (WCAG 2.5.7), with a way to undo it, such as confirming a suggested category or dismissing an email (US-UX-14). Undo needs a way to take a category back, which the API doesn’t have.',
+    priority: 'P3',
+    effort: 'M',
+    severity: 'Low',
+    blocker: { kind: 'none' },
+    source: 'Claude, building #121',
+    affects: ['NFR-UX-09', 'NFR-UX-04'],
+  },
+  {
     num: 126,
     title: 'Correct an approved expense from a receipt',
     type: 'Gap',
@@ -1027,13 +1038,14 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'A report’s buttons stay put while the rest of it loads',
     type: 'Gap',
     detail:
-      'GAP-64, found counting the main path’s taps. Close the report drops as the approval and the breakdown by category arrive above it, so a tap can miss. The report shows once all of it is read, or keeps the room the late parts need, with a check that its buttons don’t move after they appear; the other screens that read a part late are looked over for the same.',
+      'GAP-64, found counting the main path’s taps. Close the report drops as the approval and the breakdown by category arrive above it, so a tap can miss. The buttons now sit under the report’s totals, above every part read later, and a check sees that they don’t move.',
     priority: 'P2',
     effort: 'S',
     severity: 'Low',
     blocker: { kind: 'none' },
     source: 'Claude Dec 22',
     affects: ['NFR-UX-02'],
+    done: { date: '2026-12-23', in: 'PR #118' },
   },
   {
     num: 123,
@@ -1053,13 +1065,14 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'The main path rebuilt: Home, the receipt review and an expense, in fewer taps',
     type: 'Feature',
     detail:
-      'Phase 3 (Q62, Q65): the native iPhone app is not for a while, so the main path gets the gesture work in full. Corrections open in sheets beside their evidence, Needs you rows can be swiped, with undo (NFR-UX-04), and the taps from capture to submit are fewer than the count #120 sets (US-UX-11).',
+      'Phase 3 (Q62, Q65): the native iPhone app is not for a while, so the main path gets the gesture work in full. Corrections open in sheets beside their evidence, one Looks right covers everything shown, and one look at the claim submits it: 5 taps and 7, from 9 and 12 (US-UX-11). Swiping rows in Needs you is #127.',
     priority: 'P3',
     effort: 'L',
     severity: 'Medium',
-    blocker: { kind: 'items', items: [120] },
+    blocker: { kind: 'none' },
     source: 'Product owner Dec 16',
     affects: ['NFR-UX-09', 'NFR-UX-12'],
+    done: { date: '2026-12-23', in: 'PR #118' },
   },
   {
     num: 122,

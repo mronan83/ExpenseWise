@@ -7510,6 +7510,16 @@
           },
           "paidBy": {
             "$ref": "#/components/schemas/PaidBy"
+          },
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              },
+              {
+                "description": "Its category and type, chosen, suggested or missing, to check before the report is submitted. Only until then, and only while expenses.categories is on."
+              }
+            ]
           }
         },
         "required": [

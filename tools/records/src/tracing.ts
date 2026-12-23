@@ -357,6 +357,10 @@ export const GAPS: readonly Gap[] = [
       'Found counting the taps of the main path (#120): about 1 walk in 15 missed the button. A report’s approval and its breakdown by category are read after the report itself and show nothing until they arrive, then push the buttons below them down by 118 to 163 px. The tap lands on the breakdown and does nothing, so nothing is harmed but the tap is lost.',
     fix: 'The report’s buttons stay where they first appear (#124).',
     backlog: 124,
+    closed: {
+      date: '2026-12-23',
+      note: 'PR #118: a report’s buttons sit under its totals, above everything read later, and a check holds the later parts back to see that they don’t move.',
+    },
   },
   {
     id: 'GAP-63',
@@ -368,6 +372,10 @@ export const GAPS: readonly Gap[] = [
       'Counted in the app on Dec 22 (#120). Of a well-read receipt’s 9, two only confirm its category, on a page of its own; three of the 5 that submit the claim follow one another on the report. A misread total adds 3 taps and 11 keys.',
     fix: 'The main path rebuilt, once you have tried its prototype, which takes 5 and 7 (#121).',
     backlog: 121,
+    closed: {
+      date: '2026-12-23',
+      note: 'PR #118: 5 taps and 7, as the prototype. One Looks right files the receipt and confirms its category, and one look at the claim replaces Close, Submit for approval and Submit it.',
+    },
   },
   {
     id: 'GAP-62',
@@ -1635,6 +1643,12 @@ export const QUESTIONS: readonly Question[] = [
 
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
+  {
+    date: '2026-12-23',
+    change:
+      'The main path rebuilt, at your “Go” of Dec 23 on the prototype (#120, #121, PR #118). From capture to a submitted claim, a receipt read well takes 5 taps, from 9, and one whose total was misread takes 7, from 12, and 5 keys, from 11 (R-TAPS-CLEAN, R-TAPS-CORRECTED). The receipt page asks “Is this right?” under the photo, with the total, date, category and merchant each opening a sheet to correct it; one Looks right covers them all and goes Home. Check and submit, on Home and on the report, shows the whole claim on a sheet and submits it with one more tap (US-UX-11). Your rule of Dec 22 is checked at both: nothing is confirmed or submitted before its amount, date and category are on screen. Different from the prototype: after filing, the notice offers Change, not Undo, since a confirmation is never erased. A report’s buttons no longer move as it loads (GAP-64, #124). GAP-63 is closed. Swiping rows in Needs you wasn’t in the prototype, so it is its own item (#127, US-UX-14).',
+    by: 'Claude, at your direction',
+  },
   {
     date: '2026-12-22',
     change:

@@ -48,7 +48,16 @@ Home is an inbox: three items need Alex, and everything else is handled.
 
 ### Receipt review
 
-Evidence beside every field. The line behind the unsure field is highlighted on the receipt.
+One question, "Is this right?", under the receipt itself. Rebuilt in Dec 2026 to take fewer taps (US-UX-11, #121): 5 from capture to a submitted claim for a receipt read well, and 7 with its total to correct.
+
+- **Receipt:** the top of the photo. A tap shows all of it.
+- **Rows:** total, date, category and merchant, each saying when it is unsure, suggested or corrected. A tap opens it in a sheet over the receipt, with the line it was read from. The total has its own keypad, so the phone's keyboard never covers the receipt.
+- **Looks right:** held above the tab bar, always with the amount, date and category in view. One tap confirms them all and goes Home, which says what was filed.
+- **Below:** tax, tip and currency, why it is Ready or needs a look, and what each model read.
+
+The claim is checked the same way. **Check and submit**, on Home or the report, opens the whole claim on a sheet: every expense with its amount, date and category, the total, and **Submit the claim**.
+
+The first sketch, for comparison:
 
 - **Header:** "Check 1 field", read in 4 s.
 - **Receipt text,** with the TAX line highlighted:

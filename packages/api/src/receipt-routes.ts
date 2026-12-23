@@ -170,7 +170,7 @@ export function registerReceiptRoutes(
   const notReady = () =>
     new ProblemError(409, 'not-ready', 'This receipt is not Ready', {
       code: 'not_ready',
-      detail: 'It is being read, or it needs a look: confirm it with Edit a field instead.',
+      detail: 'It is being read, or it needs a look: put it right and tap Looks right instead.',
     });
 
   /**
@@ -386,7 +386,7 @@ export function registerReceiptRoutes(
       const { error } = result;
       throw error.kind === 'missing'
         ? unprocessable('missing_fields', 'Some filing fields are still missing', {
-            detail: 'Enter them with Edit a field.',
+            detail: 'Add each one, then file it.',
             fields: error.fields,
           })
         : unprocessable('invalid_value', 'A value is not valid', {

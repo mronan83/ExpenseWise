@@ -55,10 +55,12 @@ function findProblems(): LayoutProblem[] {
       (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent')
     );
   };
-  // The tab bar and a screen's header stay put while the page scrolls under them (#119), so
+  // The tab bar, a screen's header and its one action above the tab bar (#121) stay put while the
+  // page scrolls under them (#119), so
   // what is under them is meant to be covered, not overlapping.
   const inTabBar = (el: Element) =>
-    el.closest('nav[aria-label="Main"], [data-screen-header]') !== null;
+    el.closest('nav[aria-label="Main"], [data-screen-header], [data-action-bar], [data-notice]') !==
+    null;
 
   if (document.documentElement.scrollWidth > width + 1) {
     out.push({
@@ -94,11 +96,14 @@ function findProblems(): LayoutProblem[] {
   const controls = all.filter(
     (el) => el.matches('input:not([type=hidden]),select,textarea,button,a[href]') && !inTabBar(el),
   );
+  const sheet = document.querySelector('dialog[open]');
   for (let i = 0; i < controls.length; i++) {
     for (let j = i + 1; j < controls.length; j++) {
       const a = controls[i]!;
       const b = controls[j]!;
       if (a.contains(b) || b.contains(a)) continue;
+      // An open sheet is modal: what is behind it can't be reached until it goes (#121).
+      if (sheet && sheet.contains(a) !== sheet.contains(b)) continue;
       const p = a.getBoundingClientRect();
       const q = b.getBoundingClientRect();
       const across = Math.min(p.right, q.right) - Math.max(p.left, q.left);

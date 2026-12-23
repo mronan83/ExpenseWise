@@ -1,6 +1,8 @@
 import type { Membership } from '@expensewise/db';
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { ApprovalStore } from './approval.ts';
+import type { CategoryStore } from './categories.ts';
+import { categorize } from './category-views.ts';
 import { approvalView } from './approval-views.ts';
 import { requireIdentity, type AuthVariables, type Identity, type TokenVerifier } from './auth.ts';
 import { notYours } from './caller.ts';
@@ -24,6 +26,8 @@ export interface ApprovalRouteOptions {
   readonly verifyToken?: TokenVerifier;
   readonly workspace?: WorkspaceStore;
   readonly approvals?: ApprovalStore;
+  /** Categories and types; while they are switched on, each expense shows its own. */
+  readonly categories?: CategoryStore;
   /** Which features are on. Built from `workspace` when not given. */
   readonly features?: FeatureGate;
   readonly now?: () => Date;
@@ -92,7 +96,14 @@ export function registerApprovalRoutes(
       who.orgId,
       readPaidBy(data.expenses.map((e) => e.expense)),
     );
-    return approvalView(data, who, identity, paid);
+    // For the member to see before it goes; once submitted, a claim keeps the names it went in
+    // with (NFR-DAT-04), which these may no longer be.
+    const unsubmitted = ['open', 'closed'].includes(data.contents.report.status);
+    const categories =
+      unsubmitted && options.categories && (await features.isOn(who.orgId, 'expenses.categories'))
+        ? await categorize(options.categories, who.orgId, data.expenses)
+        : undefined;
+    return approvalView(data, who, identity, paid, categories);
   };
   const differences = (list: readonly { expenseId: string; reason: string }[]) =>
     list.map((d) => ({ expenseId: d.expenseId, reason: d.reason }));

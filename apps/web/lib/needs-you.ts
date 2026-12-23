@@ -32,6 +32,8 @@ export interface InboxCard {
   edge: 'warn' | 'bad' | 'ok';
   /** Where to post to take it out of Needs you, for what the person can dismiss (#59). */
   dismiss?: string;
+  /** A report ready to submit: its action opens the claim here, on a sheet (US-UX-11). */
+  claim?: string;
 }
 
 const totalsText = (report: ReportSummary) =>
@@ -135,8 +137,11 @@ function statementCard({ statement }: CardStatementInboxItem): InboxCard {
   };
 }
 
-/** What an inbox item says, and the one thing to do about it (FR-EXP-02). */
-export function inboxCard(item: InboxItem): InboxCard {
+/**
+ * What an inbox item says, and the one thing to do about it (FR-EXP-02). With `approval` on, a
+ * report with nothing left to do is checked and submitted where it is listed.
+ */
+export function inboxCard(item: InboxItem, approval = false): InboxCard {
   switch (item.kind) {
     case 'receipt': {
       const { receipt } = item;
@@ -223,6 +228,20 @@ export function inboxCard(item: InboxItem): InboxCard {
           action: 'Review it',
           href: `/reports/${report.id}`,
           edge: 'warn',
+        };
+      }
+      if (reason.code === 'ready_to_close' && approval) {
+        return {
+          key: `report-${report.id}`,
+          title: reportName(report),
+          amount: totalsText(report),
+          when: reportHolds(report),
+          status: { label: 'Ready to submit', tone: 'ok' },
+          text: 'Everything on it is ready. Look it over, then submit it.',
+          action: 'Check and submit',
+          href: `/reports/${report.id}`,
+          edge: 'ok',
+          claim: report.id,
         };
       }
       const close = day(report.closesAt);

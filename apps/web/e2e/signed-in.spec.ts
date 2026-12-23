@@ -84,7 +84,7 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 type Step = (page: Page) => Promise<unknown>;
 const press =
-  (name: string): Step =>
+  (name: string | RegExp): Step =>
   (page) =>
     page.getByRole('button', { name }).first().click();
 const fill =
@@ -353,11 +353,25 @@ const SCREENS: [string, (s: Seeded) => string, Step[], (() => string)?, RegExp?]
   [
     'correcting a field of a Ready receipt',
     (s) => `/receipts/${s.receipts.coffee}`,
-    [press('Correct the total')],
+    [press(/^Total/)],
   ],
   ['a Ready receipt corrected with a tap', (s) => `/receipts/${s.receipts.parking}`, []],
   ['a receipt the models read differently', (s) => `/receipts/${s.receipts.folio}`, []],
-  ['correcting a reading', (s) => `/receipts/${s.receipts.folio}`, [press('Edit a field')]],
+  ['correcting a reading’s date', (s) => `/receipts/${s.receipts.folio}`, [press(/^Date/)]],
+  [
+    'choosing a receipt’s category',
+    (s) => `/receipts/${s.receipts.coffee}`,
+    [
+      press(/^Category/),
+      (page) =>
+        expect(page.getByRole('dialog').getByRole('heading', { level: 3 }).first()).toBeVisible(),
+    ],
+  ],
+  [
+    'the whole receipt, from its review',
+    (s) => `/receipts/${s.receipts.coffee}`,
+    [press('See the whole receipt')],
+  ],
   ['a reading confirmed with corrections', (s) => `/receipts/${s.receipts.steak}`, []],
   ['a receipt only the fallback read', (s) => `/receipts/${s.receipts.fallback}`, []],
   ['a receipt nothing could read', (s) => `/receipts/${s.receipts.failed}`, []],
@@ -632,7 +646,10 @@ const SCREENS: [string, (s: Seeded) => string, Step[], (() => string)?, RegExp?]
   [
     'submitting a report for approval',
     (s) => `/reports/${s.reports.closed}`,
-    [press('Submit for approval')],
+    [
+      press('Check and submit'),
+      (page) => expect(page.getByRole('button', { name: 'Submit the claim' })).toBeVisible(),
+    ],
   ],
   ['a report waiting for your approval', (s) => `/reports/${s.reports.toApprove}`, []],
   [
@@ -1159,7 +1176,7 @@ for (const [title, path, steps, at, expected] of SCREENS) {
       // its place instead, and focus never stops behind one (scroll-padding in globals.css).
       await page.addStyleTag({
         content:
-          'div:has(> nav[aria-label="Main"]), [data-screen-header] { position: static !important; }',
+          'div:has(> nav[aria-label="Main"]), [data-screen-header], [data-action-bar] { position: static !important; }',
       });
       const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
       expect(
@@ -1295,12 +1312,14 @@ test('allows notifications on this device, sends a test, and switches a kind', a
   await page.goto('/settings/notifications', { waitUntil: 'networkidle' });
   await pushAllowed(page);
   await page.getByRole('button', { name: 'Allow notifications on this device' }).click();
-  await expect(page.getByRole('status')).toHaveText('This device gets your notifications now.');
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(
+    'This device gets your notifications now.',
+  );
   await expect(page.getByText('It gets your notifications.')).toBeVisible();
   await expect(page.getByText(/^(One|\d+) of your devices gets? notifications\.$/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Send a test notification' }).click();
-  await expect(page.getByRole('status')).toHaveText(
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(
     'A test notification is on its way. It takes a few seconds.',
   );
 
@@ -1318,7 +1337,9 @@ test('allows notifications on this device, sends a test, and switches a kind', a
   // The page loads again with the stand-in's subscription gone, so allow it once more to stop it.
   await page.getByRole('button', { name: 'Allow notifications on this device' }).click();
   await page.getByRole('button', { name: 'Stop on this device' }).click();
-  await expect(page.getByRole('status')).toHaveText('This device gets no more notifications.');
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(
+    'This device gets no more notifications.',
+  );
   await expect(
     page.getByRole('button', { name: 'Allow notifications on this device' }),
   ).toBeVisible();

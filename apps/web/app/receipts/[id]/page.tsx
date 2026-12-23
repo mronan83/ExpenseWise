@@ -33,9 +33,10 @@ import {
   type ReceiptDetail,
   type TextField,
 } from '../../../lib/receipts';
-import { placeOf } from '../../../lib/expenses';
+import { placeOf, type ExpenseDetail } from '../../../lib/expenses';
 import { supabase } from '../../../lib/supabase';
 import { HistoryLink } from '../../history-link';
+import { BeingRead, ReceiptReview } from './review';
 import { RefreshButton } from '../../refresh';
 import {
   BackLink,
@@ -55,7 +56,8 @@ type Load =
   | { state: 'loading' }
   | { state: 'signed-out' }
   | { state: 'error'; message: string }
-  | { state: 'ready'; receipt: ReceiptDetail };
+  /** With the expense it proves, for its category and trip; null when that can't be read. */
+  | { state: 'ready'; receipt: ReceiptDetail; expense: ExpenseDetail | null };
 
 const describeError = (error: unknown) =>
   error instanceof ApiProblem
@@ -90,6 +92,12 @@ const JOURNEY_ROWS: typeof ROWS = [
   { key: 'checkOut', label: 'Check-out' },
 ];
 
+/** The expense a read receipt proves; the receipt still shows when it can't be read. */
+const expenseOf = (receipt: ReceiptDetail) =>
+  receipt.expenseId && receipt.status !== 'processing'
+    ? api<ExpenseDetail>(`/v1/expenses/${receipt.expenseId}`).catch(() => null)
+    : Promise.resolve(null);
+
 /** Gives up refreshing after this long; the page offers to read it again instead. */
 const POLL_LIMIT_MS = 3 * 60 * 1000;
 
@@ -115,7 +123,8 @@ export default function ReceiptPage() {
       return;
     }
     try {
-      setLoad({ state: 'ready', receipt: await api<ReceiptDetail>(`/v1/receipts/${id}`) });
+      const receipt = await api<ReceiptDetail>(`/v1/receipts/${id}`);
+      setLoad({ state: 'ready', receipt, expense: await expenseOf(receipt) });
     } catch (error) {
       setLoad({ state: 'error', message: describeError(error) });
     }
@@ -163,7 +172,19 @@ export default function ReceiptPage() {
   }
 
   const receipt = load.state === 'ready' ? load.receipt : null;
+  const expense = load.state === 'ready' ? load.expense : null;
   const held = receipt?.duplicates.some((d) => d.held) ?? false;
+  // Read, or filed by hand: what it says is checked and corrected in the receipt review.
+  const reviewable =
+    receipt !== null &&
+    !held &&
+    (receipt.status === 'extracted' ||
+      (receipt.status !== 'processing' && receipt.readings.some((r) => r.fields)));
+
+  /** Shows the receipt as it now stands, with its expense, which changes when it does. */
+  async function changed(next: ReceiptDetail) {
+    setLoad({ state: 'ready', receipt: next, expense: await expenseOf(next) });
+  }
 
   /** After a decision: this page if this receipt was kept, else the one that was. */
   async function decided(result: Resolution, note?: string) {
@@ -182,7 +203,7 @@ export default function ReceiptPage() {
         </span>
       </ScreenHeader>
       <ScreenMain>
-        <Title>{receipt?.merchant ?? 'Receipt'}</Title>
+        {reviewable || reading ? null : <Title>{receipt?.merchant ?? 'Receipt'}</Title>}
         {load.state === 'loading' ? <p className="text-sm text-ink-2">Loading…</p> : null}
         {load.state === 'signed-out' ? (
           <p className="text-sm">
@@ -200,7 +221,20 @@ export default function ReceiptPage() {
 
         {receipt ? (
           <>
-            <Verdict receipt={receipt} stale={reading && stale} />
+            {reading ? <BeingRead receipt={receipt} /> : null}
+            {reviewable ? (
+              <ReceiptReview
+                key={receipt.readings.map((r) => r.model + r.state).join()}
+                receipt={receipt}
+                expense={expense}
+                sources={sources}
+                verdict={<Verdict receipt={receipt} stale={false} />}
+                onReceipt={(next) => void changed(next)}
+                onExpense={(next) => setLoad({ state: 'ready', receipt, expense: next })}
+              />
+            ) : (
+              <Verdict receipt={receipt} stale={reading && stale} />
+            )}
             {receipt.duplicates.map((pair) => (
               <Duplicate
                 key={pair.other.receiptId}
@@ -208,21 +242,8 @@ export default function ReceiptPage() {
                 onDecided={(result) => void decided(result)}
               />
             ))}
-            {!held && (receipt.status === 'needs_review' || receipt.status === 'failed') ? (
-              <Review
-                key={receipt.readings.map((r) => r.model + r.state).join()}
-                receipt={receipt}
-                onConfirmed={(next) => setLoad({ state: 'ready', receipt: next })}
-              />
-            ) : null}
-            {sources && receipt.status === 'extracted' ? (
-              <Correct
-                key={receipt.readings.map((r) => r.model + r.state).join()}
-                receipt={receipt}
-                onCorrected={(next) => setLoad({ state: 'ready', receipt: next })}
-              />
-            ) : receipt.confirmation ? (
-              <Filed confirmation={receipt.confirmation} />
+            {!held && !reviewable && !reading ? (
+              <FillIn receipt={receipt} onConfirmed={(next) => void changed(next)} />
             ) : null}
             {receipt.readings.length > 0 ? (
               <Comparison receipt={receipt} sources={sources} journeys={journeys} />
@@ -257,7 +278,10 @@ export default function ReceiptPage() {
             {deletable && !reading ? (
               <DeleteReceipt receiptId={id} onDeleted={() => router.replace('/receipts')} />
             ) : null}
-            <Original receipt={receipt} />
+            {/* The receipt review shows a photo at its top; a PDF opens from here. */}
+            {(reviewable || reading) && receipt.contentType !== 'application/pdf' ? null : (
+              <Original receipt={receipt} />
+            )}
           </>
         ) : null}
       </ScreenMain>
@@ -830,309 +854,46 @@ function Duplicate({
   );
 }
 
-const MONEY_FIELDS: CorrectableField[] = ['total', 'taxTotal', 'tip'];
-
-/** What a confirmed receipt is filed with; a corrected field shows what was read. */
-function Filed({ confirmation }: { confirmation: NonNullable<ReceiptDetail['confirmation']> }) {
-  const { values, corrections } = confirmation;
-  const shown: [CorrectableField, string | null][] = [
-    ['merchant', values.merchant],
-    ['date', values.date && dateText(values.date)],
-    ['total', values.total ? formatMoney(values.total) : null],
-    ['taxTotal', values.taxTotal ? formatMoney(values.taxTotal) : null],
-    ['tip', values.tip ? formatMoney(values.tip) : null],
-  ];
-  return (
-    <section
-      aria-labelledby="filed-title"
-      className="rounded-xl border border-rule bg-sheet p-4 text-sm"
-    >
-      <h2 id="filed-title" className="mb-2 text-base font-semibold">
-        Filed as
-      </h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        {shown.map(([field, value]) => {
-          const fix = corrections.find((c) => c.field === field);
-          return (
-            <div key={field} className="contents">
-              <dt className="text-xs font-medium text-ink-2">{FIELD_LABELS[field]}</dt>
-              <dd className="flex flex-col">
-                <span className="tabular-nums">{value ?? '–'}</span>
-                {fix ? (
-                  <span className="text-xs text-ink-2">
-                    {fix.read === null
-                      ? 'entered by hand'
-                      : `corrected; read as ${
-                          MONEY_FIELDS.includes(field)
-                            ? formatMoney({ decimal: fix.read, currency: values.currency })
-                            : field === 'date'
-                              ? dateText(fix.read)
-                              : fix.read
-                        }`}
-                  </span>
-                ) : null}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-    </section>
-  );
-}
-
-/** The values a person can confirm or correct, as text, from one reading. */
-function draftOf(reading: Reading | undefined): Record<CorrectableField, string> {
-  const f = reading?.fields;
-  return {
-    merchant: f?.merchant?.value ?? '',
-    date: f?.date?.value ?? '',
-    currency: f?.currency?.value ?? f?.total?.currency ?? '',
-    total: f?.total?.decimal ?? '',
-    taxTotal: f?.taxTotal?.decimal ?? '',
-    tip: f?.tip?.decimal ?? '',
-  };
-}
-
-const FILED_FIELDS: CorrectableField[] = [
-  'merchant',
-  'date',
-  'currency',
-  'total',
-  'taxTotal',
-  'tip',
-];
-
-/** How to type each field when correcting it. */
-const FIELD_INPUT: Record<CorrectableField, Record<string, string | number>> = {
-  merchant: { autoComplete: 'off', maxLength: 200 },
-  date: { type: 'date' },
-  currency: { maxLength: 3, autoCapitalize: 'characters', autoComplete: 'off' },
-  total: { inputMode: 'decimal', autoComplete: 'off' },
-  taxTotal: { inputMode: 'decimal', autoComplete: 'off' },
-  tip: { inputMode: 'decimal', autoComplete: 'off' },
-};
-
-/**
- * What a Ready receipt is filed with, each field beside the line of the receipt it was read
- * from, and one tap to correct it (GAP-14). The correction changes its expense too, so it waits
- * for the expense: once that is submitted it is locked, and correcting an approved one is a
- * reversal, built for drives only so far (#126).
- */
-function Correct({
-  receipt,
-  onCorrected,
-}: {
-  receipt: ReceiptDetail;
-  onCorrected: (receipt: ReceiptDetail) => void;
-}) {
-  const { confirmation } = receipt;
-  // The reading it is filed with: the one confirmed, else the most capable that read it.
-  const reading = confirmation
-    ? receipt.readings.find((r) => r.model === confirmation.model)
-    : ([...receipt.readings].reverse().find((r) => r.role === 'compared' && r.fields) ??
-      receipt.readings.find((r) => r.fields));
-  const filed: Record<CorrectableField, string> = confirmation
-    ? {
-        merchant: confirmation.values.merchant,
-        date: confirmation.values.date,
-        currency: confirmation.values.currency,
-        total: confirmation.values.total?.decimal ?? '',
-        taxTotal: confirmation.values.taxTotal?.decimal ?? '',
-        tip: confirmation.values.tip?.decimal ?? '',
-      }
-    : draftOf(reading);
-  const [editable, setEditable] = useState<boolean | null>(null);
-  const [editing, setEditing] = useState<CorrectableField | null>(null);
-  const [draft, setDraft] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!receipt.expenseId) return;
-    let live = true;
-    void api<{ editable: boolean }>(`/v1/expenses/${receipt.expenseId}`)
-      .then((expense) => live && setEditable(expense.editable))
-      .catch(() => live && setEditable(null));
-    return () => {
-      live = false;
-    };
-  }, [receipt.expenseId]);
-
-  const shown = (field: CorrectableField) => {
-    const value = filed[field];
-    if (value === '') return null;
-    if (field === 'date') return dateText(value);
-    return MONEY_FIELDS.includes(field)
-      ? formatMoney({ decimal: value, currency: filed.currency })
-      : value;
-  };
-
-  function start(field: CorrectableField) {
-    setEditing(field);
-    setDraft(filed[field]);
-    setError(null);
-  }
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!editing) return;
-    setBusy(true);
-    setError(null);
-    try {
-      onCorrected(
-        await api<ReceiptDetail>(`/v1/receipts/${receipt.id}/corrections`, {
-          method: 'POST',
-          body: JSON.stringify({ corrections: { [editing]: draft.trim() } }),
-        }),
-      );
-      setEditing(null);
-    } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Card variant="compact" aria-labelledby="filed-title">
-      <h2 id="filed-title" className="text-base font-semibold">
-        Filed as
-      </h2>
-      {editable === false ? (
-        <p className="text-xs text-ink-2">
-          Its expense is submitted, so these are locked. Correcting an approved one is a reversal,
-          which isn’t built yet for an expense from a receipt.
-        </p>
-      ) : (
-        <p className="text-xs text-ink-2">
-          Something read wrong? Correct it with a tap; its expense changes too, and what the model
-          read is kept.
-        </p>
-      )}
-      <dl className="flex flex-col divide-y divide-rule">
-        {FILED_FIELDS.map((field) => {
-          const fix = confirmation?.corrections.find((c) => c.field === field);
-          const source = reading?.sources?.[field] ?? null;
-          const label = FIELD_LABELS[field];
-          return (
-            <div key={field} className="flex flex-col gap-1 py-2">
-              <dt className="text-xs font-medium text-ink-2">{label}</dt>
-              <dd className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-1 flex-col">
-                  {editing === field ? (
-                    <form onSubmit={(e) => void save(e)} className="flex flex-col gap-2">
-                      <Field>
-                        {`${label}, corrected`}
-                        <input
-                          name={field}
-                          value={draft}
-                          onChange={(e) => setDraft(e.target.value)}
-                          required={field !== 'taxTotal' && field !== 'tip'}
-                          className={inputClass}
-                          {...FIELD_INPUT[field]}
-                        />
-                      </Field>
-                      <div className="flex flex-wrap gap-2">
-                        <Button type="submit" disabled={busy}>
-                          {busy ? 'Saving…' : 'Save'}
-                        </Button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditing(null);
-                            setError(null);
-                          }}
-                          disabled={busy}
-                          className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <span className="tabular-nums break-words">{shown(field) ?? '–'}</span>
-                  )}
-                  {source ? <SourceLine line={source} /> : null}
-                  {fix ? (
-                    <span className="text-xs text-ink-2">
-                      {fix.read === null
-                        ? 'entered by hand'
-                        : `corrected; read as ${
-                            MONEY_FIELDS.includes(field)
-                              ? formatMoney({ decimal: fix.read, currency: filed.currency })
-                              : fix.read
-                          }`}
-                    </span>
-                  ) : null}
-                </div>
-                {editable && editing !== field ? (
-                  <button
-                    type="button"
-                    onClick={() => start(field)}
-                    disabled={busy}
-                    aria-label={`Correct the ${label.toLowerCase()}`}
-                    className="min-h-11 shrink-0 rounded-lg border border-rule px-3 text-xs font-semibold"
-                  >
-                    Correct
-                  </button>
-                ) : null}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-      {error ? (
-        <p role="alert" className="text-sm text-warn">
-          {error}
-        </p>
-      ) : null}
-    </Card>
-  );
-}
-
 const REQUIRED: CorrectableField[] = ['merchant', 'date', 'currency', 'total'];
 
 /**
- * Looks right / Edit a field (FR-INT-15): the next step for a receipt that needs a look.
- * Either files it as Ready with the chosen reading, corrected where the person changed it.
+ * A receipt no model could read (FR-INT-15, FR-INT-16): its details typed by hand, then filed.
+ * One with a reading to start from is checked in the receipt review instead (US-UX-11).
  */
-function Review({
+function FillIn({
   receipt,
   onConfirmed,
 }: {
   receipt: ReceiptDetail;
   onConfirmed: (receipt: ReceiptDetail) => void;
 }) {
-  const choices = receipt.readings.filter((r) => r.fields);
-  // Start from the reading the headline shows: the most capable compared model, else fallback.
-  const preferred =
-    [...choices].reverse().find((r) => r.role === 'compared') ?? choices[0] ?? undefined;
-  // With no reading to start from, any model's failed reading stands in: every field is typed.
-  const [model, setModel] = useState(preferred?.model ?? receipt.readings[0]?.model ?? '');
-  const chosen = choices.find((r) => r.model === model);
-  const [editing, setEditing] = useState(choices.length === 0);
-  const [draft, setDraft] = useState(() => draftOf(chosen));
+  // Any model's failed reading stands in; with every model off there is none to name.
+  const model = receipt.readings[0]?.model;
+  const [draft, setDraft] = useState<Record<CorrectableField, string>>({
+    merchant: '',
+    date: '',
+    currency: '',
+    total: '',
+    taxTotal: '',
+    tip: '',
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const read = draftOf(chosen);
-  const missing = REQUIRED.filter((f) => read[f] === '');
-
-  function choose(next: string) {
-    setModel(next);
-    setDraft(draftOf(choices.find((r) => r.model === next)));
-    setError(null);
-  }
-
-  async function confirm(corrections: Partial<Record<CorrectableField, string>>) {
+  async function save(event: FormEvent) {
+    event.preventDefault();
     setBusy(true);
     setError(null);
+    const corrections: Partial<Record<CorrectableField, string>> = {};
+    for (const field of Object.keys(draft) as CorrectableField[]) {
+      const value = draft[field].trim();
+      if (value !== '') corrections[field] = value;
+    }
     try {
       onConfirmed(
         await api<ReceiptDetail>(`/v1/receipts/${receipt.id}/confirm`, {
           method: 'POST',
-          // With nothing read (every AI model off), no model is named: every field is typed.
-          body: JSON.stringify({ model: chosen?.model ?? (model || undefined), corrections }),
+          body: JSON.stringify({ model, corrections }),
         }),
       );
     } catch (e) {
@@ -1140,16 +901,6 @@ function Review({
     } finally {
       setBusy(false);
     }
-  }
-
-  function save(event: FormEvent) {
-    event.preventDefault();
-    const changed = Object.fromEntries(
-      (Object.keys(draft) as CorrectableField[])
-        .filter((f) => draft[f].trim() !== read[f])
-        .map((f) => [f, draft[f].trim()]),
-    );
-    void confirm(changed);
   }
 
   const input = (field: CorrectableField, extra: Record<string, string | number> = {}) => (
@@ -1168,93 +919,28 @@ function Review({
 
   return (
     <section
-      aria-labelledby="review-title"
+      aria-labelledby="fill-in-title"
       className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-4"
     >
-      <h2 id="review-title" className="text-base font-semibold">
-        Is this right?
+      <h2 id="fill-in-title" className="text-base font-semibold">
+        Fill it in
       </h2>
-      {choices.length > 1 ? (
-        <fieldset className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-          <legend className="mb-1 text-xs font-medium text-ink-2">Use the reading from</legend>
-          {choices.map((r) => (
-            <label key={r.model} className="flex min-h-11 items-center gap-2">
-              <input
-                type="radio"
-                name="reading"
-                value={r.model}
-                checked={r.model === model}
-                onChange={() => choose(r.model)}
-              />
-              {r.label}
-            </label>
-          ))}
-        </fieldset>
-      ) : chosen ? (
-        <p className="text-xs text-ink-2">From {chosen.label}&apos;s reading, shown below.</p>
-      ) : (
-        <p className="text-xs text-ink-2">No model read it, so enter the details yourself.</p>
-      )}
-
-      {editing ? (
-        <form onSubmit={save} className="flex flex-col gap-3">
-          {input('merchant', { autoComplete: 'off', maxLength: 200 })}
-          <FieldRow>
-            {input('date', { type: 'date' })}
-            {input('currency', { maxLength: 3, autoCapitalize: 'characters', autoComplete: 'off' })}
-          </FieldRow>
-          <div className="grid grid-cols-3 gap-3">
-            {input('total', { inputMode: 'decimal', autoComplete: 'off' })}
-            {input('taxTotal', { inputMode: 'decimal', autoComplete: 'off' })}
-            {input('tip', { inputMode: 'decimal', autoComplete: 'off' })}
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Save and file'}
-            </Button>
-            {choices.length > 0 ? (
-              <Button
-                variant="secondary"
-                type="button"
-                onClick={() => {
-                  setEditing(false);
-                  setDraft(draftOf(chosen));
-                  setError(null);
-                }}
-              >
-                Cancel
-              </Button>
-            ) : null}
-          </div>
-        </form>
-      ) : (
-        <>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              type="button"
-              onClick={() => void confirm({})}
-              disabled={busy || missing.length > 0}
-            >
-              {busy ? 'Saving…' : 'Looks right'}
-            </Button>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              disabled={busy}
-              className="rounded-lg border border-rule px-4 py-2 text-sm font-semibold"
-            >
-              Edit a field
-            </button>
-          </div>
-          {missing.length > 0 ? (
-            <p className="text-xs text-warn">
-              {chosen?.label ?? 'The reading'} has no{' '}
-              {missing.map((f) => FIELD_LABELS[f].toLowerCase()).join(', ')}. Enter it with Edit a
-              field.
-            </p>
-          ) : null}
-        </>
-      )}
+      <p className="text-xs text-ink-2">No model read it, so enter the details yourself.</p>
+      <form onSubmit={(e) => void save(e)} className="flex flex-col gap-3">
+        {input('merchant', { autoComplete: 'off', maxLength: 200 })}
+        <FieldRow>
+          {input('date', { type: 'date' })}
+          {input('currency', { maxLength: 3, autoCapitalize: 'characters', autoComplete: 'off' })}
+        </FieldRow>
+        <div className="grid grid-cols-3 gap-3">
+          {input('total', { inputMode: 'decimal', autoComplete: 'off' })}
+          {input('taxTotal', { inputMode: 'decimal', autoComplete: 'off' })}
+          {input('tip', { inputMode: 'decimal', autoComplete: 'off' })}
+        </div>
+        <Button type="submit" disabled={busy} className="self-start">
+          {busy ? 'Saving…' : 'Save and file'}
+        </Button>
+      </form>
       {error ? (
         <p role="alert" className="text-sm text-warn">
           {error}

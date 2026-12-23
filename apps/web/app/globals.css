@@ -143,6 +143,22 @@ html {
   scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 }
 
+/* With a screen's one action held above the tab bar (#121), focus stops above that too. */
+html:has([data-action-bar]) {
+  scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+}
+
+/*
+ * A screen's one action, such as Looks right, held just above the tab bar while the screen
+ * scrolls (#121): solid, never glass, since what it covers is what the person is checking.
+ * 3rem is the tab bar's own height, which follows the text size with it.
+ */
+@utility action-bar {
+  position: sticky;
+  bottom: calc(3rem + max(0.25rem, env(safe-area-inset-bottom)) + 1px);
+  z-index: 10;
+}
+
 /*
  * Glass for the bars (#119, NFR-UX-10, Q64): the tab bar and each screen's header, near solid,
  * with the screen showing faintly through as it scrolls under them. Solid when the phone asks
