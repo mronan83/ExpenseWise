@@ -1646,6 +1646,12 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-23',
     change:
+      'CI no longer depends on a public registry’s download limit, at your word of Dec 23 (#129, PR #124). The gates that test against a real Postgres failed before any test ran when Amazon’s registry turned the download away, as Docker’s had. They now use our own copy in GitHub’s registry, refreshed monthly.',
+    by: 'Claude, at your direction',
+  },
+  {
+    date: '2026-12-23',
+    change:
       'Signing in opens Home, at your word of Dec 23 (#130, PR #125). It opened AI providers, which members and approvers aren’t allowed to use, so a refusal was the first thing they met. An invite link still brings its person back to it. Signing in through the page itself has tests for the first time, a wrong password among them (US-ACC-01).',
     by: 'Claude, at your direction',
   },

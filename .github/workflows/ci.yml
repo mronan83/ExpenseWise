@@ -63,11 +63,17 @@ jobs:
     name: G3 · Integration & contract
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read # our copy of Postgres
     services:
       postgres:
-        # Docker's official image, from its mirror on Amazon ECR Public: Docker Hub throttles
-        # anonymous pulls from shared runners, which failed G3 and G5 before any test ran.
-        image: public.ecr.aws/docker/library/postgres:16
+        # Docker's official image, from our own copy (ci-postgres.yml): public registries limit
+        # downloads from shared runners, which failed G3 and G5 before any test ran.
+        image: ghcr.io/mronan83/expensewise-ci-postgres:16
+        credentials:
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -118,12 +124,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: static
+    permissions:
+      contents: read
+      packages: read # our copy of Postgres
     # The signed-in checks run the real API on its own database (apps/web/e2e/bench).
     services:
       postgres:
-        # Docker's official image, from its mirror on Amazon ECR Public: Docker Hub throttles
-        # anonymous pulls from shared runners, which failed G3 and G5 before any test ran.
-        image: public.ecr.aws/docker/library/postgres:16
+        # Docker's official image, from our own copy (ci-postgres.yml): public registries limit
+        # downloads from shared runners, which failed G3 and G5 before any test ran.
+        image: ghcr.io/mronan83/expensewise-ci-postgres:16
+        credentials:
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
