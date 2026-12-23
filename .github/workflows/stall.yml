@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [home, bareroute, bare, newbrowser]
+        variant: [sheet, sheetnotap, taponly, newbrowser]
         part: [1, 2]
     services:
       postgres:

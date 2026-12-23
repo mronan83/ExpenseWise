@@ -40,7 +40,7 @@ for (let part = 0; part < 30; part++) {
   test(`part ${part}`, async ({ page }) => {
     test.setTimeout(400_000);
     await page.addInitScript(([k, v]) => localStorage.setItem(k!, v!), [E2E_SESSION_KEY, JSON.stringify(session)]);
-    const app = VARIANT === 'home' || VARIANT === 'newbrowser';
+    const app = true;
     if (app) {
       await page.route('**/api/v1/**', async (route) => {
         const url = new URL(route.request().url());
@@ -56,17 +56,34 @@ for (let part = 0; part < 30; part++) {
     // One page of the app's server that holds none of its script.
     const path = app ? '/' : VARIANT === 'bareroute' ? '/bare' : '/api/v1/health';
     let step = 'start';
-    const until = Date.now() + 110_000;
+    const until = Date.now() + 130_000;
     let loads = 0;
     while (Date.now() < until) {
       const go = async () => {
         step = 'load';
         await page.goto(path, { waitUntil: 'networkidle' });
-        step = 'script';
-        await page.evaluate(async (fetches) => {
-          if (fetches) await Promise.all([1, 2, 3, 4, 5].map((n) => fetch(`/data/${n}`).then((r) => r.json())));
-          for (let i = 0; i < 10; i++) await new Promise((r) => requestAnimationFrame(r));
-        }, VARIANT === 'bareroute');
+        const button = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Capture' });
+        const sheet = page.getByRole('dialog', { name: 'Bring something in' });
+        const still = () => page.waitForFunction(() => !document.querySelector('[data-moving]'), undefined, { polling: 50 });
+        if (VARIANT === 'taponly') {
+          // Taps that open nothing, as many as opening and closing the sheet takes.
+          step = 'tap';
+          await page.getByRole('heading', { level: 1 }).first().click();
+          await page.waitForTimeout(400);
+          await page.getByRole('heading', { level: 1 }).first().click();
+          await page.waitForTimeout(400);
+          return;
+        }
+        const press = async (what: typeof button) =>
+          VARIANT === 'sheetnotap' ? what.evaluate((el) => (el as HTMLElement).click()) : what.click();
+        step = 'open';
+        await press(button);
+        await expect(sheet).toBeVisible();
+        step = 'settle';
+        await still();
+        step = 'close';
+        await press(sheet.getByRole('button', { name: 'Close' }));
+        await expect(sheet).toBeHidden();
       };
       if (!(await within(go(), 25_000))) {
         const now = await alive(page);
