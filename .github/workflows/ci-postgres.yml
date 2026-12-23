@@ -1,0 +1,54 @@
+# Keeps the repository's own copy of the Postgres image that G3 and G5 test against (ci.yml).
+# Docker Hub and Amazon ECR Public both limit downloads from GitHub's shared runners, and each
+# has failed those gates before any test ran. GitHub's registry serves ours to a job that signs
+# in with its own token.
+#
+# Monthly, for Postgres's own fixes. If a copy fails, the last one stays and CI carries on.
+name: CI Postgres image
+
+on:
+  schedule:
+    - cron: '37 12 4 * *' # the 4th of each month, about 05:37 in California
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/ci-postgres.yml']
+
+permissions:
+  packages: write
+
+concurrency:
+  group: ci-postgres
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    name: Copy Postgres 16 into GitHub's registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE: public.ecr.aws/docker/library/postgres:16
+      COPY: ghcr.io/mronan83/expensewise-ci-postgres:16
+    steps:
+      - name: Download it, waiting out a download limit
+        run: |
+          for wait in 30 60 120 240 0; do
+            docker pull "$SOURCE" && exit 0
+            sleep "$wait"
+          done
+          exit 1
+      - name: Check that it starts
+        run: |
+          docker run -d --name check -e POSTGRES_PASSWORD=postgres "$SOURCE"
+          for _ in $(seq 30); do
+            docker exec check pg_isready -h 127.0.0.1 && exit 0
+            sleep 1
+          done
+          docker logs check
+          exit 1
+      - name: Keep it as ours
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$SOURCE" "$COPY"
+          docker push "$COPY"
