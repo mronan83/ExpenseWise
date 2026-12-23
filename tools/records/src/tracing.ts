@@ -1646,6 +1646,12 @@ export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
     date: '2026-12-23',
     change:
+      'Signing in opens Home, at your word of Dec 23 (#130, PR #125). It opened AI providers, which members and approvers aren’t allowed to use, so a refusal was the first thing they met. An invite link still brings its person back to it. Signing in through the page itself has tests for the first time, a wrong password among them (US-ACC-01).',
+    by: 'Claude, at your direction',
+  },
+  {
+    date: '2026-12-23',
+    change:
       'The main path rebuilt, at your “Go” of Dec 23 on the prototype (#120, #121, PR #118). From capture to a submitted claim, a receipt read well takes 5 taps, from 9, and one whose total was misread takes 7, from 12, and 5 keys, from 11 (R-TAPS-CLEAN, R-TAPS-CORRECTED). The receipt page asks “Is this right?” under the photo, with the total, date, category and merchant each opening a sheet to correct it; one Looks right covers them all and goes Home. Check and submit, on Home and on the report, shows the whole claim on a sheet and submits it with one more tap (US-UX-11). Your rule of Dec 22 is checked at both: nothing is confirmed or submitted before its amount, date and category are on screen. Different from the prototype: after filing, the notice offers Change, not Undo, since a confirmation is never erased. A report’s buttons no longer move as it loads (GAP-64, #124). GAP-63 is closed. Swiping rows in Needs you wasn’t in the prototype, so it is its own item (#127, US-UX-14).',
     by: 'Claude, at your direction',
   },
