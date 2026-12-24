@@ -994,6 +994,32 @@ export const BACKLOG: readonly BacklogItem[] = [
 
   // P3: this quarter
   {
+    num: 131,
+    title: 'iPhone Safari freezes now and then in CI',
+    type: 'Verify',
+    detail:
+      'On Dec 23, in four CI runs, the page froze in one of about 250 iPhone WebKit tests: no script, no frames, no answer taken, until the test’s time ran out. Twice as the Capture sheet moved, once with the claim sheet open, and once on an expense screen with nothing touched. No run looked at from Dec 16 to 22 did, on the same machine image from Dec 22. Its cause isn’t known, nor whether a real iPhone could do it. Made on purpose in CI it came 6 times in about 5,400 loads of Home, each with the Capture sheet opened and closed. It came with the glass bars off, with the backdrop held still, and with recording off, so none of those is the cause alone. It didn’t come in about 12,300 loads with nothing opened, 19,600 of a bare page, 5,200 more with the sheet or 4,200 with taps alone, nor in 15 full runs of the signed-in checks, 8 from before the main path (#121) and 7 from after. Next: keep the trace of each freeze, look for what they share, and try a newer Playwright. A sheet already finishes when frames stop (US-UX-08), which doesn’t help a page that is frozen.',
+    priority: 'P3',
+    effort: 'M',
+    severity: 'Medium',
+    blocker: { kind: 'none' },
+    source: 'Claude, from the CI runs of Dec 23',
+    affects: ['NFR-DEL-06', 'NFR-DEL-01'],
+  },
+  {
+    num: 132,
+    title: 'CI downloads its test browsers each time, sometimes for half an hour',
+    type: 'Ops',
+    detail:
+      'G5 downloads Chromium, WebKit and their system packages on every run. It usually takes under a minute, but took 5 to 15 minutes in three of about 30 runs, and 28 in a trial run, where it used up the job’s time. G5 stops at 45 minutes and its tests take 20 to 24, so a slow download can fail a release with nothing wrong. Playwright’s own image has the browsers in it; a copy in GitHub’s registry, as for Postgres (#129), would end the download.',
+    priority: 'P3',
+    effort: 'S',
+    severity: 'Low',
+    blocker: { kind: 'none' },
+    source: 'Claude, from the CI runs of Dec 23',
+    affects: ['NFR-DEL-01'],
+  },
+  {
     num: 129,
     title: 'CI tests against our own copy of the Postgres image',
     type: 'Ops',
