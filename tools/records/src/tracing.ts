@@ -1644,6 +1644,12 @@ export const QUESTIONS: readonly Question[] = [
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
+    date: '2026-12-24',
+    change:
+      'Two problems of CI’s, logged (PR #127). iPhone Safari froze in four of Dec 23’s runs, and measuring it didn’t find why: #131 says what was ruled out. The test browsers are downloaded on every run, which has taken up to 28 minutes (#132).',
+    by: 'Claude',
+  },
+  {
     date: '2026-12-23',
     change:
       'Settings opens on a list, at your word of Dec 23 (#128, PR #126, FR-PLT-13, US-UX-15). It takes the place of eleven tabs over every settings screen. Four groups say whose each setting is, and each row how it stands, such as which model reads or an approver who can’t approve now. A person sees only what their role can open; a test holds that to what the API allows, for every role. Sign out moved from two of the screens to the end of the list. No setting itself changed.',
