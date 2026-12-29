@@ -850,12 +850,12 @@ export const CAPTURE_STORIES: readonly Story[] = [
       {
         id: 'AC4',
         given: 'our own rate is in force',
-        when: 'a drive is dated after the last day ExpenseWise knows the IRS rate for, such as in 2027',
+        when: 'a drive is dated after the last day ExpenseWise knows the IRS rate for, such as in 2028',
         then: 'it is paid at our own rate, which has no last day; at the IRS rate it would be refused until that year’s rate is added',
         decided: { by: 'claude' },
         rules: ['R-MILEAGE-RATE'],
         checks: [
-          'domain/mileage › pays its own rate in 2027, which has no last day known, and the IRS rate there only once known',
+          'domain/mileage › pays its own rate in 2028, which has no last day known, and the IRS rate there only once known',
           'api/mileage-rates › quotes a drive at the organization’s own rate, which has no last day known',
         ],
       },

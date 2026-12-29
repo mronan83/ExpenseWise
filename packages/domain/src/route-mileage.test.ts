@@ -109,8 +109,8 @@ describe('a route drive, logged and changed', () => {
       error: { field: 'date', message: /can’t be after today/ },
     });
     expect(
-      applyRouteDriveInput(null, { ...drive, date: '2027-01-02' }, '2027-01-02'),
-    ).toMatchObject({ ok: false, error: { field: 'date', message: /after 2026-12-31 yet/ } });
+      applyRouteDriveInput(null, { ...drive, date: '2028-01-02' }, '2028-01-02'),
+    ).toMatchObject({ ok: false, error: { field: 'date', message: /after 2027-12-31 yet/ } });
     expect(applyRouteDriveInput(null, { date: drive.date, purpose: 'x' }, TODAY)).toMatchObject({
       ok: false,
       error: { field: 'stops' },

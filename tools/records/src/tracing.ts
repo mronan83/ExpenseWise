@@ -1644,6 +1644,12 @@ export const QUESTIONS: readonly Question[] = [
 /** What changed in these records, newest first. */
 export const CHANGE_LOG: readonly ChangeLogEntry[] = [
   {
+    date: '2026-12-29',
+    change:
+      'The IRS mileage rate for 2027 (#76, PR #128): 76.5 cents a mile from January 1, half a cent more, announced on Dec 28 (IR-2026-155, Notice 2027-2). A drive in 2026 keeps 2026’s rate. The last day known is now December 31, 2027.',
+    by: 'Claude, at your direction',
+  },
+  {
     date: '2026-12-24',
     change:
       'Two problems of CI’s, logged (PR #127). iPhone Safari froze in four of Dec 23’s runs, and measuring it didn’t find why: #131 says what was ruled out. The test browsers are downloaded on every run, which has taken up to 28 minutes (#132).',

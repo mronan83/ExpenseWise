@@ -968,13 +968,14 @@ export const BACKLOG: readonly BacklogItem[] = [
     title: 'Add the 2027 IRS mileage rate before January',
     type: 'Ops',
     detail:
-      'Mileage is paid at the IRS business rate on the drive’s date (R-MILEAGE-RATE, ADR-0038), known through Dec 31, 2026. A drive dated in 2027 is refused, not paid at the old rate, until the IRS announces the 2027 rate, usually in mid-December, and it is added. On Dec 22, 2026 it was not announced: no IRS notice or page gives it. Until it is, an owner can set your own rate from Jan 1 in Settings › Mileage. The IRS page is checked again each July too, as the rate can change mid-year (GAP-65). Each year the same: a one-line change and its test. From Jan 9 the signed-in checks’ bench stops too, naming this, since its drives are dated from the day it runs (PR #78).',
+      'Mileage is paid at the IRS business rate on the drive’s date (R-MILEAGE-RATE, ADR-0038), and a drive dated past the last day known is refused rather than paid at the old rate. The IRS announced 2027’s on Dec 28, 2026: 76.5 cents a mile from Jan 1 (IR-2026-155, Notice 2027-2). It is in, so drives are paid through Dec 31, 2027, and the signed-in checks’ bench, which would have stopped on Jan 9, runs on. The IRS page is still to be checked each July, as the rate can change mid-year (GAP-65), and each December for the next year’s.',
     priority: 'P2',
     effort: 'S',
     severity: 'Medium',
     blocker: { kind: 'none' },
     source: 'Found merging PR #58',
     affects: ['FR-CAP-03', 'F-13'],
+    done: { date: '2026-12-29', in: 'PR #128' },
   },
 
   {

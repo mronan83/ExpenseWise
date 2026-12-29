@@ -125,7 +125,7 @@ describe('the organization’s own rate a mile (Q28, #77)', () => {
     await w.set('2026-03-01', '0.60');
     expect((await w.set('2026-06-01', null)).status).toBe('set');
     const policy = await w.inOrg((tx) => mileagePolicy(tx));
-    expect(policy.irs.through).toBe('2026-12-31');
+    expect(policy.irs.through).toBe('2027-12-31');
     expect(
       [...policy.own]
         .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom))
