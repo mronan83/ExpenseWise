@@ -102,12 +102,12 @@ export interface MileageRateTable {
  * The last day ExpenseWise holds the IRS rate for. The IRS announces each year's rate in
  * December; until it is added below, a later drive is refused rather than paid at last year's.
  */
-export const IRS_BUSINESS_RATES_THROUGH = '2026-12-31';
+export const IRS_BUSINESS_RATES_THROUGH = '2027-12-31';
 
 /**
  * The rates mileage is paid at (ADR-0038): the IRS standard mileage rate for business use, in
  * dollars a mile, each from the day it took effect. The IRS can change it part-way through a year,
- * as it did on 1 July 2022 and on 1 July 2026 (Announcement 2026-11).
+ * as it did on 1 July 2022 and on 1 July 2026 (Announcement 2026-11). 2027's is Notice 2027-2.
  */
 export const IRS_BUSINESS_RATES: MileageRateTable = Object.freeze({
   rates: Object.freeze([
@@ -118,6 +118,7 @@ export const IRS_BUSINESS_RATES: MileageRateTable = Object.freeze({
     irs('0.70', '2025-01-01'),
     irs('0.725', '2026-01-01'),
     irs('0.76', '2026-07-01'),
+    irs('0.765', '2027-01-01'),
   ]),
   through: IRS_BUSINESS_RATES_THROUGH,
 });

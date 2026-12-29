@@ -110,7 +110,7 @@ describe('the organization’s rate a mile (Q28, #77)', () => {
         inForce: { rate: IRS_TODAY, problem: null },
         changes: [],
         homeCurrency: 'USD',
-        irsThrough: '2026-12-31',
+        irsThrough: '2027-12-31',
         canChange: false,
       },
     });

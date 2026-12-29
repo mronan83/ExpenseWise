@@ -94,7 +94,10 @@ describe('the IRS business rate (ADR-0038)', () => {
     expect(on('2026-06-30').perUnit).toBe('0.725');
     expect(on('2026-07-01')).toMatchObject({ perUnit: '0.76', effectiveFrom: '2026-07-01' });
     expect(on('2026-12-31').perUnit).toBe('0.76');
-    expect(IRS_BUSINESS_RATES.through).toBe('2026-12-31');
+    // Notice 2027-2: 76.5 cents from January 1, 2027.
+    expect(on('2027-01-01')).toMatchObject({ perUnit: '0.765', effectiveFrom: '2027-01-01' });
+    expect(on('2027-12-31').perUnit).toBe('0.765');
+    expect(IRS_BUSINESS_RATES.through).toBe('2027-12-31');
   });
 
   it('has no rate before the first it holds, or after the last day it knows', () => {
@@ -102,9 +105,9 @@ describe('the IRS business rate (ADR-0038)', () => {
       ok: false,
       error: { field: 'date', message: 'There is no mileage rate before 2022-01-01.' },
     });
-    const later = rateOn('2027-01-01');
+    const later = rateOn('2028-01-01');
     expect(later.ok).toBe(false);
-    if (!later.ok) expect(later.error.message).toMatch(/after 2026-12-31 yet/);
+    if (!later.ok) expect(later.error.message).toMatch(/after 2027-12-31 yet/);
   });
 
   it('shows a rate with its cents and no trailing zeros beyond them', () => {
@@ -249,14 +252,14 @@ describe('the organization’s own rate a mile (Q28, #77)', () => {
     expect(changeOn(rates, '2026-06-01')).toEqual({ effectiveFrom: '2026-06-01', rate: null });
   });
 
-  it('pays its own rate in 2027, which has no last day known, and the IRS rate there only once known', () => {
+  it('pays its own rate in 2028, which has no last day known, and the IRS rate there only once known', () => {
     const rates = policy(own('2026-12-01', '0.66'));
-    expect(on('2027-03-15', rates)).toMatchObject({ perUnit: '0.66', source: 'organization' });
-    const back = policy(own('2026-12-01', '0.66'), own('2027-01-01', null));
-    const later = rateOn('2027-03-15', back);
+    expect(on('2028-03-15', rates)).toMatchObject({ perUnit: '0.66', source: 'organization' });
+    const back = policy(own('2026-12-01', '0.66'), own('2028-01-01', null));
+    const later = rateOn('2028-03-15', back);
     expect(later.ok).toBe(false);
     if (!later.ok)
-      expect(later.error).toMatchObject({ field: 'date', message: /after 2026-12-31/ });
+      expect(later.error).toMatchObject({ field: 'date', message: /after 2027-12-31/ });
   });
 
   it('logs, quotes and prices a drive again at its own rate, in its currency, from the policy', () => {
@@ -325,6 +328,6 @@ describe('a drive logged before its IRS rate was added (GAP-65)', () => {
 
   it('leaves a drive paid at the organization’s own rate, or one past the last day known', () => {
     expect(newerIrsRate({ date: '2026-09-22', rate: at('organization', '2026-01-01') })).toBeNull();
-    expect(newerIrsRate({ date: '2027-01-02', rate: at('irs-business', '2026-01-01') })).toBeNull();
+    expect(newerIrsRate({ date: '2028-01-02', rate: at('irs-business', '2027-01-01') })).toBeNull();
   });
 });

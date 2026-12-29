@@ -118,7 +118,7 @@ function fakeMileage() {
   return { store, entries, logged, put };
 }
 
-function setup(flags = 'expenses.mileage=on') {
+function setup(flags = 'expenses.mileage=on', now = NOW) {
   const mileage = fakeMileage();
   const memberships: Record<string, Membership> = {
     riley: { orgId: ORG, memberId: MEMBER, role: 'owner' },
@@ -137,7 +137,7 @@ function setup(flags = 'expenses.mileage=on') {
     mileage: mileage.store,
     expenses,
     flagOverrides: flags,
-    now: () => NOW,
+    now: () => now,
   });
   const call = async (method: string, path: string, body?: unknown) => {
     const res = await api.request(path, {
@@ -214,12 +214,20 @@ describe('mileage (FR-CAP-03)', () => {
     });
   });
 
+  it('pays a drive on either side of New Year at its own year’s IRS rate', async () => {
+    const s = setup('expenses.mileage=on', new Date('2027-01-02T12:00:00Z'));
+    const quoted = async (date: string) =>
+      (await s.call('GET', `/v1/mileage/quote?date=${date}&miles=100`)).body;
+    expect(await quoted('2026-12-31')).toMatchObject({ amount: { decimal: '76.00' } });
+    expect(await quoted('2027-01-01')).toMatchObject({ amount: { decimal: '76.50' } });
+  });
+
   it('names the field that is not valid, and logs nothing', async () => {
     const s = setup();
     const zero = await s.call('POST', '/v1/mileage', { ...drive, miles: '0' });
     expect(zero.status).toBe(422);
     expect(zero.body).toMatchObject({ code: 'invalid_value', field: 'miles' });
-    const later = await s.call('GET', '/v1/mileage/quote?date=2027-01-04&miles=3');
+    const later = await s.call('GET', '/v1/mileage/quote?date=2028-01-04&miles=3');
     expect(later.status).toBe(422);
     expect(later.body).toMatchObject({ field: 'date' });
     const unknown = await s.call('POST', '/v1/mileage', { ...drive, odometer: '45231' });
